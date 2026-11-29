@@ -10,7 +10,7 @@
 // side; kept in sync by hand, small enough that drifting is obvious).
 export const API_TYPE_OPTIONS = [
   { value: 'lmstudio_rest_v1', label: 'LM Studio (REST v1)', supports_mcp: true  },
-  { value: 'openai_compatible', label: 'OpenAI-compatible',  supports_mcp: true  },
+  { value: 'openai_compatible', label: 'OpenAI 兼容接口',   supports_mcp: true  },
   { value: 'openrouter',        label: 'OpenRouter',          supports_mcp: true  },
   { value: 'anthropic',         label: 'Anthropic',           supports_mcp: false },
 ]
@@ -59,12 +59,12 @@ export function isLocalOrPrivateHost(baseUrl) {
 //   reason    - short user-facing explanation when not available
 export function getToolUseStatus(profile) {
   if (!profile) {
-    return { supported: false, blocked: false, available: false, enabled: false, reason: 'No connection selected.' }
+    return { supported: false, blocked: false, available: false, enabled: false, reason: '未选择连接。' }
   }
   const opt = API_TYPE_OPTIONS.find((o) => o.value === profile.api_type)
   const supported = opt?.supports_mcp === true
   if (!supported) {
-    return { supported: false, blocked: false, available: false, enabled: false, reason: 'This connection does not support tools.' }
+    return { supported: false, blocked: false, available: false, enabled: false, reason: '当前连接不支持工具调用。' }
   }
   const isLmStudioLocal = profile.api_type === 'lmstudio_rest_v1' && isLocalOrPrivateHost(profile.base_url)
   const blocked = isLmStudioLocal && profile.lmstudio_plugin_detected !== true
@@ -76,7 +76,7 @@ export function getToolUseStatus(profile) {
     available,
     enabled,
     reason: blocked
-      ? 'LM Studio has not confirmed the NarrativeNode plugin on this local connection. Run Test Connection in MCP & API Connections settings to enable tools.'
+      ? 'LM Studio 尚未在此本地连接上确认 NarrativeNode 插件。请在「MCP 与 API 连接」设置中运行“测试连接”以启用工具。'
       : null,
   }
 }

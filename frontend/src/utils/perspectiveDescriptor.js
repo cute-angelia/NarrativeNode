@@ -38,7 +38,7 @@ export function resolvePerspectiveTargetDescriptor(kind, id, story) {
     const k = (story.knowledges || []).find((x) => x && x.id === id)
     if (!k) return null
     const name = (k.name || '').trim()
-    return name ? `the Knowledge "${name}"` : 'the Knowledge'
+    return name ? `知识「${name}」` : '该知识'
   }
 
   if (kind === 'relationship') {
@@ -54,12 +54,12 @@ export function resolvePerspectiveTargetDescriptor(kind, id, story) {
     if (uniq.length === 0) participantsStr = ''
     else if (uniq.length === 1) participantsStr = names[0]
     else if (uniq.length === 2) participantsStr = `${names[0]} ↔ ${names[1]}`
-    else participantsStr = `${names[0]} ↔ ${names[1]} + ${uniq.length - 2} more`
+    else participantsStr = `${names[0]} ↔ ${names[1]} 等 ${uniq.length} 位`
 
     if (title) {
-      return participantsStr ? `"${title}" (${participantsStr})` : `"${title}"`
+      return participantsStr ? `「${title}」（${participantsStr}）` : `「${title}」`
     }
-    return participantsStr ? `the ${participantsStr} relationship` : 'the relationship'
+    return participantsStr ? `${participantsStr} 的关系` : '该关系'
   }
 
   // Entity kinds: character / location / item / faction / custom.
@@ -109,8 +109,8 @@ export function formatPerspectiveLine(attr, story, opts = {}) {
   if (!target) return null
   const desc = (attr.description || '').trim().replace(/\s+/g, ' ')
   const hostName = opts && typeof opts.hostName === 'string' ? opts.hostName.trim() : ''
-  const head = hostName ? `${hostName}'s Perspective of ${target}` : target
-  return desc ? `${head}: "${desc}"` : head
+  const head = hostName ? `${hostName} 对 ${target} 的看法` : target
+  return desc ? `${head}：“${desc}”` : head
 }
 
 function _resolveEntityName(entityId, story) {

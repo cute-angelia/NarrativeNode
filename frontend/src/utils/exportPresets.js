@@ -193,55 +193,55 @@ export const PRESET_BUNDLES = {
 export const PRESETS = {
   native: {
     key: 'native',
-    label: 'NarrativeNode native',
+    label: 'NarrativeNode 原生格式',
     description:
-      "The writer's working copy. Includes Changes blocks at every scene, full entity reference sheets, transition notes — everything NarrativeNode tracks. " +
-      'Use for: continuity review, sharing in-progress state, your own records.',
+      '作者的工作副本。包含每个场景的变更记录块、完整实体参考表、过渡备注——即 NarrativeNode 追踪的全部信息。' +
+      '适用于：连贯性检查、分享创作中状态、个人归档。',
     supportedFormats: ['pdf', 'docx', 'markdown', 'html', 'txt'],
     defaultFormat: 'pdf',
     defaultScope: 'whole',
   },
   prose: {
     key: 'prose',
-    label: 'NarrativeNode prose',
+    label: 'NarrativeNode 纯正文',
     description:
-      'Like NarrativeNode native, but with the metadata boxes left out (scene description, the context block — POV / characters / items / circumstances & motivators / time — and the per-scene Changes block), leaving the story prose. ' +
-      'A single option below chooses whether to append the reference sheets (entity sheets + Knowledge appendix) at the end. ' +
-      'Use for: a clean reading copy.',
+      '与 NarrativeNode 原生格式类似，但移除了元数据框（场景描述、上下文块——视角/角色/物品/处境与动机/时间——以及每场景变更记录块），仅保留故事正文。' +
+      '下方单个选项可控制是否在末尾附加参考表（实体表 + 知识附录）。' +
+      '适用于：纯净阅读版。',
     supportedFormats: ['pdf', 'docx', 'markdown', 'html', 'txt'],
     defaultFormat: 'pdf',
     defaultScope: 'whole',
   },
   shunn: {
     key: 'shunn',
-    label: 'Shunn manuscript',
+    label: 'Shunn 投稿手稿',
     description:
-      'Submission-ready manuscript in the standard fiction-publishing format codified by William Shunn. ' +
-      'Title page with contact info; double-spaced Times New Roman 12pt body; chapter breaks; centred `#` scene breaks; `# # #` end marker. ' +
-      'Body-only, narrative order (Publication mode). ' +
-      'Use for: sending to agents and editors. ' +
-      '\n\nNote: the Shunn DOCX and PDF renderers ship in Phase 1.25e. Selecting this preset before then has no rendered output.',
+      '采用 William Shunn 制定的标准小说出版投稿格式。' +
+      '包含带联系信息的扉页；双倍行距 Times New Roman 12pt 正文；章节分页；居中 `#` 场景分隔符；`# # #` 结束标记。' +
+      '仅含正文，按叙事顺序排列（出版模式）。' +
+      '适用于：向编辑或文学代理投稿。' +
+      '\n\n注意：Shunn DOCX 与 PDF 渲染器将在后续版本中提供。',
     supportedFormats: ['docx', 'pdf'],
     defaultFormat: 'docx',
     defaultScope: 'pov_only',
   },
   novelcrafter: {
     key: 'novelcrafter',
-    label: 'NovelCrafter Compatible',
+    label: 'NovelCrafter 兼容格式',
     description:
-      'Clean export shaped for import into NovelCrafter. Manuscript file is body-only with `***` between scenes; ' +
-      'codex sheets capture entities (name, type, aliases, description). ' +
-      'Use for: moving the project into NovelCrafter for further drafting.',
+      '专为导入 NovelCrafter 整理的干净导出格式。手稿文件仅含正文，场景间以 `***` 分隔；' +
+      '设定集表记录实体信息（名称、类型、别名、描述）。' +
+      '适用于：将项目迁移至 NovelCrafter 继续撰写。',
     supportedFormats: ['docx', 'markdown'],
     defaultFormat: 'docx',
     defaultScope: 'whole',
   },
   customize: {
     key: 'customize',
-    label: 'Customize',
+    label: '自定义',
     description:
-      'Set every export option yourself. Pick any format, toggle any block on or off. ' +
-      'Use for: producing a specific output that doesn\'t match a preset (e.g. a chapter-only export, or a writer\'s-notes copy without entity sheets).',
+      '自行配置每一项导出选项。可自由选择任意格式并开关任意内容块。' +
+      '适用于：生成不匹配预设的特定输出（例如仅导出指定章节，或不含实体表的作者笔记副本）。',
     supportedFormats: ['pdf', 'docx', 'markdown', 'html', 'txt'],
     defaultFormat: 'pdf',
     defaultScope: 'whole',

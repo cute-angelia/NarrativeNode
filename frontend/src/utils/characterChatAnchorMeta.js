@@ -42,27 +42,27 @@ export function latestAnchorNodeIdFromPins(pins) {
 
 
 export function formatAnchorSpan(pins, nodes) {
-  if (!Array.isArray(pins) || pins.length === 0) return 'current scene'
+  if (!Array.isArray(pins) || pins.length === 0) return '当前场景'
   const titleOf = (nodeId) => {
     if (!nodeId) return ''
     const n = (nodes || []).find((x) => x.id === nodeId)
     if (!n) return ''
     if (n.type === 'entityNode') {
-      return n.data?.is_modifier ? 'modifier' : 'origin'
+      return n.data?.is_modifier ? '变更节点' : '初始节点'
     }
-    return n.data?.title || 'Untitled Scene'
+    return n.data?.title || '未命名场景'
   }
-  if (pins.length > 1) return `${pins.length} anchors`
+  if (pins.length > 1) return `${pins.length} 个锚点`
   const pin = pins[0]
   if (pin?.anchor_range) {
     const startTitle = titleOf(pin.anchor_range.start_node_id)
     const endTitle = titleOf(pin.anchor_range.end_node_id)
-    if (!startTitle && !endTitle) return 'a range'
+    if (!startTitle && !endTitle) return '指定范围'
     if (startTitle === endTitle) return startTitle
-    return `${startTitle} to ${endTitle}`
+    return `${startTitle} 至 ${endTitle}`
   }
   if (pin?.anchor_node_id) return titleOf(pin.anchor_node_id)
-  return 'current scene'
+  return '当前场景'
 }
 
 
@@ -136,7 +136,7 @@ export function buildCharacterPersonaSnapshot(characterChat, characters, nodes, 
   const ch = (characters || []).find((c) => c.id === characterChat.character_id)
   if (!ch) {
     const fallback = {
-      characterName: '(missing character)',
+      characterName: '（缺失角色）',
       characterColour: '#888888',
       characterImageRef: null,
       anchorLabel: formatAnchorSpan(characterChat.anchor_spec, nodes),
@@ -155,7 +155,7 @@ export function buildCharacterPersonaSnapshot(characterChat, characters, nodes, 
   try {
     eff = computeEffectiveState(ch, nodes, edges, latest || null)
   } catch { eff = null }
-  const resolvedName = eff?.name || ch.name || 'Untitled'
+  const resolvedName = eff?.name || ch.name || '未命名'
   const resolvedColour = eff?.colour || ch.colour || '#7c3aed'
   const resolvedImage = eff?.profile_image_ref ?? ch.profile_image_ref ?? null
   const result = {

@@ -297,7 +297,7 @@ export const useMcpControlStore = create((set, get) => ({
       const res = await axios.post(`/api/mcp/control/destructive/${approvalId}/approve`)
       get()._applyStatus(res.data)
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to approve'
+      const msg = e?.response?.data?.detail || e?.message || '批准失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -314,7 +314,7 @@ export const useMcpControlStore = create((set, get) => ({
       const res = await axios.post(`/api/mcp/control/destructive/${approvalId}/deny`)
       get()._applyStatus(res.data)
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to deny'
+      const msg = e?.response?.data?.detail || e?.message || '拒绝失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -332,7 +332,7 @@ export const useMcpControlStore = create((set, get) => ({
       const res = await axios.post('/api/mcp/control/destructive/approve_all')
       get()._applyStatus(res.data)
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to set auto-approve'
+      const msg = e?.response?.data?.detail || e?.message || '设置自动批准失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -364,7 +364,7 @@ export const useMcpControlStore = create((set, get) => ({
       const res = await axios.post('/api/mcp/control/server/start')
       get()._applyStatus(res.data)
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to start MCP server'
+      const msg = e?.response?.data?.detail || e?.message || '启动 MCP 服务失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -380,7 +380,7 @@ export const useMcpControlStore = create((set, get) => ({
       const res = await axios.post('/api/mcp/control/server/stop')
       get()._applyStatus(res.data)
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to stop MCP server'
+      const msg = e?.response?.data?.detail || e?.message || '停止 MCP 服务失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -399,7 +399,7 @@ export const useMcpControlStore = create((set, get) => ({
       get()._applyStatus(res.data)
       set({ suppressModal: false, modalRequestId: null })
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to grant request'
+      const msg = e?.response?.data?.detail || e?.message || '授权请求失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -418,7 +418,7 @@ export const useMcpControlStore = create((set, get) => ({
       // Close the modal if it was showing THIS request.
       if (get().modalRequestId === requestId) set({ modalRequestId: null })
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to deny request'
+      const msg = e?.response?.data?.detail || e?.message || '拒绝请求失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -435,7 +435,7 @@ export const useMcpControlStore = create((set, get) => ({
       get()._applyStatus(res.data)
       set({ modalRequestId: null })
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to deny requests'
+      const msg = e?.response?.data?.detail || e?.message || '批量拒绝请求失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -462,7 +462,7 @@ export const useMcpControlStore = create((set, get) => ({
       const res = await axios.post('/api/mcp/control/session/end')
       get()._applyStatus(res.data)
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to end session'
+      const msg = e?.response?.data?.detail || e?.message || '结束会话失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })
@@ -477,7 +477,7 @@ export const useMcpControlStore = create((set, get) => ({
       const res = await axios.post('/api/mcp/control/session/dismiss_review')
       get()._applyStatus(res.data)
     } catch (e) {
-      const msg = e?.response?.data?.detail || e?.message || 'Failed to dismiss review'
+      const msg = e?.response?.data?.detail || e?.message || '忽略审阅失败'
       set({ lastError: msg })
     } finally {
       set({ loading: false })

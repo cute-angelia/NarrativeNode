@@ -115,8 +115,8 @@ export function useProfileImageDropTarget({ kind, id, anchorNodeId, enabled = tr
     // confirm, upload + dispatch to the chain-aware store action.
     useUiStore.getState().openImageCropModal({
       imageSrc: dataUrl,
-      title: 'Crop Profile Image',
-      confirmLabel: 'Apply',
+      title: '裁剪头像图片',
+      confirmLabel: '应用',
       onConfirm: async (blob) => {
         try {
           const uniqueName = `profile_${crypto.randomUUID()}.jpg`

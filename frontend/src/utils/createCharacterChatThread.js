@@ -46,7 +46,7 @@ export async function createCharacterChatThread(meta, opts, deps) {
       resolvedName = character.name || null
     }
   }
-  const charName = resolvedName || 'character'
+  const charName = resolvedName || '角色'
   const titleOverride = (opts?.title_override && opts.title_override.trim()) || null
   const name = titleOverride || `🎭 ${charName}`
 
@@ -113,8 +113,8 @@ export async function createTwoCharacterChatThread(firstMeta, secondMeta, opts, 
       return character.name || null
     }
   }
-  const name1 = _resolvedNameFor(firstMeta) || 'Character 1'
-  const name2 = _resolvedNameFor(secondMeta) || 'Character 2'
+  const name1 = _resolvedNameFor(firstMeta) || '角色 1'
+  const name2 = _resolvedNameFor(secondMeta) || '角色 2'
   const titleOverride = (opts?.title_override && opts.title_override.trim()) || null
   const name = titleOverride || `🎭⇆🎭 ${name1} & ${name2}`
 

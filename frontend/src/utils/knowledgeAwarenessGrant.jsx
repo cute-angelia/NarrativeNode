@@ -60,7 +60,7 @@ function PrecisionToggle({ value, onChange }) {
   ]
   return (
     <div className="flex items-center gap-2">
-      <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">Precision</label>
+      <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">精度</label>
       <div className="inline-flex rounded border border-zinc-700 overflow-hidden">
         {opts.map((opt) => {
           const active = value === opt.key
@@ -69,7 +69,7 @@ function PrecisionToggle({ value, onChange }) {
               key={opt.key}
               type="button"
               onClick={() => onChange(opt.key)}
-              title={opt.key === 'binary' ? 'Binary — known / not known' : 'Graduated — four awareness levels'}
+              title={opt.key === 'binary' ? '二元 — 知晓 / 未知晓' : '分级 — 四个认知等级'}
               className={`inline-flex items-center gap-0.5 px-1.5 py-1 transition-colors ${
                 active
                   ? 'bg-zinc-700 ring-2 ring-inset ring-accent-500'
@@ -133,8 +133,8 @@ function GrantPickerBody({ knowledge, observerEntity, trackingOff }) {
   const resolveDialog = useDialogStore((s) => s.resolveDialog)
   const [precision, setPrecision] = useState(knowledge?.awareness_scale || 'full')
   const scale = precision === 'binary' ? SCALE_BINARY : SCALE_ALIAS
-  const knowledgeName = knowledge?.name || '(unnamed)'
-  const observerName = observerEntity?.name || 'this entity'
+  const knowledgeName = knowledge?.name || '（未命名）'
+  const observerName = observerEntity?.name || '该实体'
 
   // Top-positive first so the visually-prominent option is the historical
   // silent-grant default and the Tab-traversal order matches reading order.
@@ -147,18 +147,16 @@ function GrantPickerBody({ knowledge, observerEntity, trackingOff }) {
       <div className="text-[12px] leading-snug">
         {trackingOff ? (
           <>
-            Awareness tracking is not enabled for{' '}
-            <KnowledgeLabelChip name={knowledgeName} />.
-            {' '}Pick a level to enable tracking and grant{' '}
+            <KnowledgeLabelChip name={knowledgeName} /> 尚未启用认知追踪。
+            请选择一个认知等级，以同时启用追踪并授予{' '}
             <span className="text-zinc-200 font-medium">{observerName}</span>{' '}
-            this awareness.
+            该认知。
           </>
         ) : (
           <>
-            Pick how much{' '}
+            请选择{' '}
             <span className="text-zinc-200 font-medium">{observerName}</span>{' '}
-            knows about{' '}
-            <KnowledgeLabelChip name={knowledgeName} />.
+            对 <KnowledgeLabelChip name={knowledgeName} /> 的知晓程度。
           </>
         )}
       </div>
@@ -194,7 +192,7 @@ export async function pickKnowledgeAwarenessLevel({ knowledge, observerEntity })
   const trackingOff = knowledge?.awareness == null
 
   const result = await confirm({
-    title: trackingOff ? 'Enable awareness tracking?' : 'Grant awareness',
+    title: trackingOff ? '启用认知追踪？' : '授予认知',
     message: (
       <GrantPickerBody
         knowledge={knowledge}
@@ -202,7 +200,7 @@ export async function pickKnowledgeAwarenessLevel({ knowledge, observerEntity })
         trackingOff={trackingOff}
       />
     ),
-    buttons: [{ label: 'Cancel', value: 'cancel', style: 'neutral' }],
+    buttons: [{ label: '取消', value: 'cancel', style: 'neutral' }],
     cancelValue: 'cancel',
   })
 

@@ -159,7 +159,7 @@ export const useContextCuesStore = create((set, get) => ({
         })
       } catch (err) {
         set({
-          loadError: err?.response?.data?.detail || err.message || 'Failed to load context cues.',
+          loadError: err?.response?.data?.detail || err.message || '加载上下文线索失败。',
           loading: false,
         })
         return
@@ -224,7 +224,7 @@ export const useContextCuesStore = create((set, get) => ({
       set({ libraryLayout: next })
       return next
     } catch (err) {
-      const msg = err?.response?.data?.detail || err.message || 'Failed to save cue layout.'
+      const msg = err?.response?.data?.detail || err.message || '保存线索布局失败。'
       set({ saveError: msg })
       throw err
     }
@@ -293,7 +293,7 @@ export const useContextCuesStore = create((set, get) => ({
       } catch { /* layout refresh is best-effort; surface failures elsewhere */ }
       return next
     } catch (err) {
-      const msg = err?.response?.data?.detail || err.message || 'Failed to save context cues.'
+      const msg = err?.response?.data?.detail || err.message || '保存上下文线索失败。'
       set({ saveError: msg })
       throw err
     }
@@ -337,7 +337,7 @@ export const useContextCuesStore = create((set, get) => ({
       } catch { /* layout refresh best-effort */ }
       return persisted
     } catch (err) {
-      const msg = err?.response?.data?.detail || err.message || 'Failed to create context cue.'
+      const msg = err?.response?.data?.detail || err.message || '创建上下文线索失败。'
       set({ saveError: msg })
       throw err
     }
@@ -381,7 +381,7 @@ export const useContextCuesStore = create((set, get) => ({
       // Rollback: restore the pre-patch shape.
       set((s) => ({
         cues: s.cues.map((c) => (c.id === id ? cur : c)),
-        saveError: err?.response?.data?.detail || err.message || 'Failed to update context cue.',
+        saveError: err?.response?.data?.detail || err.message || '更新上下文线索失败。',
       }))
       throw err
     }
@@ -421,7 +421,7 @@ export const useContextCuesStore = create((set, get) => ({
       set({
         cues: prevCues,
         libraryLayout: prevLayout,
-        saveError: err?.response?.data?.detail || err.message || 'Failed to delete context cue.',
+        saveError: err?.response?.data?.detail || err.message || '删除上下文线索失败。',
       })
       throw err
     }

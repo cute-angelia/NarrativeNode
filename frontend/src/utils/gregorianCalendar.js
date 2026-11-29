@@ -26,8 +26,8 @@
  */
 export const GREGORIAN_CALENDAR = {
   weekdays: {
-    long:  ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-    short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    long:  ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
+    short: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
   },
   seasons: {
     // Indices 0..3 are the four temperate seasons; 4..5 are the
@@ -35,13 +35,13 @@ export const GREGORIAN_CALENDAR = {
     // regions can pick the latter pair without remixing the
     // temperate set. Backend `SceneNode.season` is `Optional[int]`
     // so no model migration is needed.
-    long: ['Spring', 'Summer', 'Fall', 'Winter', 'Wet', 'Dry'],
+    long: ['春季', '夏季', '秋季', '冬季', '雨季', '旱季'],
   },
   months: {
-    long:  ['January', 'February', 'March', 'April', 'May', 'June',
-            'July', 'August', 'September', 'October', 'November', 'December'],
-    short: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    long:  ['一月', '二月', '三月', '四月', '五月', '六月',
+            '七月', '八月', '九月', '十月', '十一月', '十二月'],
+    short: ['1月', '2月', '3月', '4月', '5月', '6月',
+            '7月', '8月', '9月', '10月', '11月', '12月'],
   },
   // Days-per-month base table. February uses 28 (non-leap); the 29th
   // is treated as an explicit per-scene "leap day" assertion that adds
@@ -49,9 +49,9 @@ export const GREGORIAN_CALENDAR = {
   monthDays:     [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
   februaryIndex: 1,
   timeUnits: {
-    minute: { singular: 'Minute', plural: 'Minutes', short: 'min' },
-    hour:   { singular: 'Hour',   plural: 'Hours',   short: 'hr'  },
-    day:    { singular: 'Day',    plural: 'Days',    short: 'd'   },
-    week:   { singular: 'Week',   plural: 'Weeks',   short: 'wk'  },
+    minute: { singular: '分钟', plural: '分钟', short: '分' },
+    hour:   { singular: '小时', plural: '小时', short: '时' },
+    day:    { singular: '天',   plural: '天',   short: '天' },
+    week:   { singular: '周',   plural: '周',   short: '周' },
   },
 }

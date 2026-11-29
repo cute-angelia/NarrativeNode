@@ -53,17 +53,17 @@ export const LIBRARY_HOST_ORDER = Object.freeze([
 // Display labels per host kind. The modal reads these for group
 // headers; absent entries fall back to a Title-Cased kind.
 export const LIBRARY_HOST_LABELS = Object.freeze({
-  character:     'Characters',
-  location:      'Locations',
-  item:          'Items',
-  faction:       'Factions',
-  custom:        'Customs',
-  knowledge:     'Knowledge',
-  relationship:  'Relationships',
-  cue:           'Context Cues',
-  referenceNode: 'Reference Nodes',
-  presetList:    'Preset Lists',
-  conversation:  'Conversations',
+  character:     '角色',
+  location:      '地点',
+  item:          '物品',
+  faction:       '阵营',
+  custom:        '自定义',
+  knowledge:     '知识',
+  relationship:  '关系',
+  cue:           '上下文线索',
+  referenceNode: '参考节点',
+  presetList:    '预设列表',
+  conversation:  '会话',
 })
 
 // Resolve an entity's library-tab subtype from the host id by

@@ -77,8 +77,8 @@ export function useApplyImageToOpenTarget() {
       isAtOrigin = resolvedAnchorNodeId && originNode && resolvedAnchorNodeId === originNode.id
       if (resolvedAnchorNodeId) {
         canApply = true
-        const label = entity.name || 'this entity'
-        targetLabel = `Apply as avatar for ${label} (${isAtOrigin ? 'origin' : 'at this scene'})`
+        const label = entity.name || '该实体'
+        targetLabel = `应用为「${label}」的头像（${isAtOrigin ? '初始状态' : '当前场景'}）`
       }
     }
   } else if (target?.kind === 'knowledge') {
@@ -88,8 +88,8 @@ export function useApplyImageToOpenTarget() {
       isAtOrigin = resolvedAnchorNodeId && k.source_event?.node_id && resolvedAnchorNodeId === k.source_event.node_id
       if (resolvedAnchorNodeId) {
         canApply = true
-        const label = k.name || 'this knowledge'
-        targetLabel = `Apply as avatar for ${label} (${isAtOrigin ? 'origin' : 'at this scene'})`
+        const label = k.name || '该知识'
+        targetLabel = `应用为「${label}」的头像（${isAtOrigin ? '初始状态' : '当前场景'}）`
       }
     }
   }
@@ -106,8 +106,8 @@ export function useApplyImageToOpenTarget() {
     return new Promise((resolve) => {
       useUiStore.getState().openImageCropModal({
         imageSrc: dataUrl,
-        title: 'Crop Profile Image',
-        confirmLabel: 'Apply',
+        title: '裁剪头像图片',
+        confirmLabel: '应用',
         onConfirm: async (blob) => {
           try {
             const uniqueName = `profile_${crypto.randomUUID()}.jpg`

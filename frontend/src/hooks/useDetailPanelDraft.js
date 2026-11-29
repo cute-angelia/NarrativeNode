@@ -75,9 +75,9 @@ import { confirm } from '../store/dialogStore'
 import { buildUnsavedChangesMessage } from '../components/ui/popupMessages'
 
 const UNSAVED_CHANGES_BUTTONS = [
-  { label: 'Confirm and continue', value: 'confirm', style: 'primary'  },
-  { label: 'Discard and continue', value: 'discard', style: 'danger'   },
-  { label: 'Cancel',               value: 'cancel',  style: 'neutral'  },
+  { label: '确认并继续', value: 'confirm', style: 'primary'  },
+  { label: '丢弃并继续', value: 'discard', style: 'danger'   },
+  { label: '取消',       value: 'cancel',  style: 'neutral'  },
 ]
 
 export function useDetailPanelDraft({ draftKey, save: saveFn, discard: discardFn }) {
@@ -142,7 +142,7 @@ export function useDetailPanelDraft({ draftKey, save: saveFn, discard: discardFn
   // Confirm or Discard), false to abort (user chose Cancel).
   async function resolveUnsavedChanges() {
     const result = await confirm({
-      title: 'Unsaved changes',
+      title: '未保存的更改',
       message: buildUnsavedChangesMessage(),
       buttons: UNSAVED_CHANGES_BUTTONS,
     })

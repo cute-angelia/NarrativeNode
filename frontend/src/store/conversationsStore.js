@@ -78,7 +78,7 @@ function _stringifyAxiosError(err, fallback) {
   if (detail && typeof detail === 'object') {
     try { return JSON.stringify(detail) } catch { /* noop */ }
   }
-  return err?.message || fallback || 'Request failed'
+  return err?.message || fallback || '请求失败'
 }
 
 
@@ -126,7 +126,7 @@ export const useConversationsStore = create((set, get) => ({
       })
     } catch (err) {
       set({
-        loadError: err?.response?.data?.detail || err.message || 'Failed to load conversations',
+        loadError: err?.response?.data?.detail || err.message || '加载会话列表失败',
         indexLoading: false,
       })
     }
@@ -165,7 +165,7 @@ export const useConversationsStore = create((set, get) => ({
       return map
     } catch (err) {
       set({
-        lastError: err?.response?.data?.detail || err.message || 'Failed to load conversation categories map',
+        lastError: err?.response?.data?.detail || err.message || '加载会话分类映射失败',
       })
       return get().categoriesMap
     }
@@ -200,7 +200,7 @@ export const useConversationsStore = create((set, get) => ({
       return data
     } catch (err) {
       set({
-        lastError: err?.response?.data?.detail || err.message || 'Failed to sync story folder',
+        lastError: err?.response?.data?.detail || err.message || '同步故事文件夹失败',
       })
       return null
     }
@@ -226,7 +226,7 @@ export const useConversationsStore = create((set, get) => ({
       return data || null
     } catch (err) {
       set({
-        lastError: err?.response?.data?.detail || err.message || 'Failed to rebuild thread index',
+        lastError: err?.response?.data?.detail || err.message || '重建会话索引失败',
       })
       return null
     }
@@ -242,7 +242,7 @@ export const useConversationsStore = create((set, get) => ({
       set((s) => ({ byId: { ...s.byId, [threadId]: data } }))
       return data
     } catch (err) {
-      set({ lastError: err?.response?.data?.detail || err.message || 'Failed to load conversation' })
+      set({ lastError: err?.response?.data?.detail || err.message || '加载会话失败' })
       return null
     }
   },
@@ -280,7 +280,7 @@ export const useConversationsStore = create((set, get) => ({
       return map
     } catch (err) {
       if (get()._searchSeq !== seq) return get().searchHits
-      set({ lastError: err?.response?.data?.detail || err.message || 'Search failed' })
+      set({ lastError: err?.response?.data?.detail || err.message || '搜索失败' })
       return get().searchHits
     }
   },
@@ -294,7 +294,7 @@ export const useConversationsStore = create((set, get) => ({
     const id = seed.id || newId()
     const body = {
       id,
-      name: seed.name || 'New conversation',
+      name: seed.name || '新会话',
       profile_id: seed.profile_id || null,
       model: seed.model || null,
       system_prompt_id: seed.system_prompt_id || null,
@@ -380,7 +380,7 @@ export const useConversationsStore = create((set, get) => ({
           byId: nextById,
           index: s.index.filter((e) => e.id !== id),
           activeThreadId: s.activeThreadId === id ? null : s.activeThreadId,
-          lastError: err?.response?.data?.detail || err.message || 'Failed to create conversation',
+          lastError: err?.response?.data?.detail || err.message || '创建会话失败',
         }
       })
       return null
@@ -461,7 +461,7 @@ export const useConversationsStore = create((set, get) => ({
         index: prev
           ? s.index.map((e) => (e.id === threadId ? { ...e, name: prev.name } : e))
           : s.index,
-        lastError: _stringifyAxiosError(err, 'Failed to update conversation'),
+        lastError: _stringifyAxiosError(err, '更新会话失败'),
       }))
       return null
     }
@@ -511,7 +511,7 @@ export const useConversationsStore = create((set, get) => ({
         index: prev
           ? s.index.map((e) => (e.id === threadId ? { ...e, name: prev.name } : e))
           : s.index,
-        lastError: err?.response?.data?.detail || err.message || 'Failed to rename conversation',
+        lastError: err?.response?.data?.detail || err.message || '重命名会话失败',
       }))
       return null
     }
@@ -581,7 +581,7 @@ export const useConversationsStore = create((set, get) => ({
         byId: prevById,
         index: prevIndex,
         activeThreadId: prevActive,
-        lastError: err?.response?.data?.detail || err.message || 'Failed to delete conversation',
+        lastError: err?.response?.data?.detail || err.message || '删除会话失败',
       })
     }
   },
@@ -613,7 +613,7 @@ export const useConversationsStore = create((set, get) => ({
       set((s) => ({
         byId: { ...s.byId, [threadId]: prev },
         index: bumpIndex(s.index, threadId, prev),
-        lastError: err?.response?.data?.detail || err.message || 'Failed to append message',
+        lastError: err?.response?.data?.detail || err.message || '追加消息失败',
       }))
       return null
     }
@@ -683,7 +683,7 @@ export const useConversationsStore = create((set, get) => ({
       // Roll back
       set((s) => ({
         byId: { ...s.byId, [threadId]: prev },
-        lastError: err?.response?.data?.detail || err.message || 'Failed to update message',
+        lastError: err?.response?.data?.detail || err.message || '更新消息失败',
       }))
       return null
     }
@@ -710,7 +710,7 @@ export const useConversationsStore = create((set, get) => ({
       set((s) => ({
         byId: { ...s.byId, [threadId]: prev },
         index: bumpIndex(s.index, threadId, prev),
-        lastError: err?.response?.data?.detail || err.message || 'Failed to delete message',
+        lastError: err?.response?.data?.detail || err.message || '删除消息失败',
       }))
       return null
     }

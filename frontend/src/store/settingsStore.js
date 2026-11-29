@@ -148,7 +148,7 @@ export const useSettingsStore = create((set, get) => ({
       })
     } catch (err) {
       set({
-        loadError: err?.response?.data?.detail || err.message || 'Failed to load preferences',
+        loadError: err?.response?.data?.detail || err.message || '加载偏好设置失败',
         loading: false,
       })
     }
@@ -210,7 +210,7 @@ export const useSettingsStore = create((set, get) => ({
       })
     } catch (err) {
       set({
-        saveError: err?.response?.data?.detail || err.message || 'Failed to save preferences',
+        saveError: err?.response?.data?.detail || err.message || '保存偏好设置失败',
         saving: false,
       })
     }

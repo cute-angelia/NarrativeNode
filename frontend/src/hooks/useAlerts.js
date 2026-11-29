@@ -577,7 +577,7 @@ export function computeAlerts({
         // Flashback scenes: entities are inherited from parent, skip orphan/review checks
         if (node.data.is_flashback) continue
 
-        const nodeSummary = node.data.title || node.data.description || 'Untitled Scene'
+        const nodeSummary = node.data.title || node.data.description || '未命名场景'
 
         // Scene-level review fields — Phase 1.23 loose-mode notification
         // alerts (Time Since Last Scene gap shifts). Same review-flag
@@ -604,7 +604,7 @@ export function computeAlerts({
           const refs = node.data[bucket] || []
           for (const ref of refs) {
             const entity = entityMap.get(ref.entity_id)
-            const entityName = ref.name_change || entity?.name || 'Unknown'
+            const entityName = ref.name_change || entity?.name || '未知'
 
             // Orphaned: no incoming narrative-flow edge carrying this entity
             const hasIncoming = edges.some(
@@ -647,8 +647,8 @@ export function computeAlerts({
         const reviewFields = node.data.review_fields || []
         if (reviewFields.length > 0) {
           const entity = entityMap.get(node.data.entity_id)
-          const entityName = node.data.name_change || entity?.name || 'Unknown'
-          const nodeSummary = entityName + ' (modifier)'
+          const entityName = node.data.name_change || entity?.name || '未知'
+          const nodeSummary = entityName + '（变更节点）'
           for (const f of reviewFields) {
             const detail = typeof f === 'string' ? { field: f } : f
             alerts.push({
@@ -820,13 +820,13 @@ export function computeAlerts({
       // Only create an alert for the break point (no incoming POV wire)
       const hasIncomingPov = povEdges.some((e) => e.target === node.id)
       if (hasIncomingPov) continue
-      const nodeSummary = node.data.title || node.data.description || 'Untitled Scene'
+      const nodeSummary = node.data.title || node.data.description || '未命名场景'
       alerts.push({
         id: `pov_disconnected-${node.id}`,
         type: 'pov_disconnected',
         nodeId: node.id,
         entityId: node.data.pov_entity_id,
-        entityName: entityMap.get(node.data.pov_entity_id)?.name || 'Unknown',
+        entityName: entityMap.get(node.data.pov_entity_id)?.name || '未知',
         nodeSummary,
       })
     }
@@ -851,7 +851,7 @@ export function computeAlerts({
       }
       // Check if pov_entity_id is null or doesn't match any character in the scene
       if (!node.data.pov_entity_id || !characters.some((c) => c.entity_id === node.data.pov_entity_id)) {
-        const nodeSummary = node.data.title || node.data.description || 'Untitled Scene'
+        const nodeSummary = node.data.title || node.data.description || '未命名场景'
         const sceneHasNoCharacters = characters.length === 0
         alerts.push({
           id: `pov_no_character-${node.id}`,
@@ -875,7 +875,7 @@ export function computeAlerts({
       const parentId = node.data?.parent_scene_id
       const hasValidParent = parentId && nodeIdSet.has(parentId)
       if (!hasValidParent) {
-        const nodeSummary = node.data.title || 'Untitled Flashback'
+        const nodeSummary = node.data.title || '未命名闪回'
         alerts.push({
           id: `flashback_no_parent-${node.id}`,
           type: 'flashback_no_parent',
@@ -916,7 +916,7 @@ export function computeAlerts({
         const idx = chapterIndex.get(chapterId)
         if (idx == null) continue
         if (lastChapterIdx !== -1 && idx < lastChapterIdx) {
-          const nodeSummary = node.data.title || node.data.description || 'Untitled Scene'
+          const nodeSummary = node.data.title || node.data.description || '未命名场景'
           alerts.push({
             id: `pov_chapter_order-${node.id}`,
             type: 'pov_chapter_order',
@@ -925,8 +925,8 @@ export function computeAlerts({
             entityName: null,
             nodeSummary,
             previousNodeId: lastNodeId,
-            previousChapterTitle: chapters[lastChapterIdx]?.title || `Chapter ${lastChapterIdx + 1}`,
-            currentChapterTitle: chapters[idx]?.title || `Chapter ${idx + 1}`,
+            previousChapterTitle: chapters[lastChapterIdx]?.title || `第 ${lastChapterIdx + 1} 章`,
+            currentChapterTitle: chapters[idx]?.title || `第 ${idx + 1} 章`,
           })
         }
         lastChapterIdx = idx
@@ -1191,7 +1191,7 @@ export function computeAlerts({
           3,
           rel,
           resolveSoloName,
-        ) || 'Unnamed'
+        ) || '未命名'
       }
       alerts.push({
         id: `relationship_solo-${rel.id}`,
@@ -1202,7 +1202,7 @@ export function computeAlerts({
         relationshipId: rel.id,
         relationshipName: resolvedRelName,
         entityId: soloEntityId,
-        entityName: soloEntity?.name || 'Unknown',
+        entityName: soloEntity?.name || '未知',
         entityAlias: soloAlias,
         leaverEntityId,
         leaverEntityName: leaverEntity?.name || null,
@@ -1262,7 +1262,7 @@ export function computeAlerts({
         3,
         rel,
         resolveHere,
-      ) || 'Unnamed'
+      ) || '未命名'
     }
 
     const emitted = new Set()
@@ -1540,7 +1540,7 @@ export function computeAlerts({
       const emitInconsistencyAlert = (nodeId, observerId, aliasValues, isOrigin) => {
         const node = nodeId ? nodes.find((n) => n.id === nodeId) : null
         const nodeSummary = node?.type === 'sceneNode'
-          ? (node.data?.title || node.data?.description || 'Untitled Scene')
+          ? (node.data?.title || node.data?.description || '未命名场景')
           : null
         const observer = entityMap.get(observerId)
         alerts.push({
@@ -1548,9 +1548,9 @@ export function computeAlerts({
           type: 'awareness_alias_entity_inconsistency',
           nodeId,
           entityId: entity.id,
-          entityName: entity.name || 'Entity',
+          entityName: entity.name || '实体',
           observerId,
-          observerName: observer?.name || 'Observer',
+          observerName: observer?.name || '观察者',
           aliasValues,
           isOrigin,
           nodeSummary,
@@ -1642,26 +1642,26 @@ function describeConsumer(consumer, entityMap, relationships, projectKnowledges)
   if (!consumer) return null
   if (consumer.surfaceKind === 'entity') {
     const ent = entityMap.get(consumer.surfaceId)
-    const name = ent?.name || 'Entity'
-    if (consumer.awarenessFieldPath === 'name_awareness') return `${name}'s name awareness`
-    return `${name}'s awareness`
+    const name = ent?.name || '实体'
+    if (consumer.awarenessFieldPath === 'name_awareness') return `${name} 的名称认知`
+    return `${name} 的认知`
   }
   if (consumer.surfaceKind === 'attribute') {
     const owner = entityMap.get(consumer.parentEntityId)
     const attr = (owner?.attributes || []).find((a) => a.id === consumer.surfaceId)
-    return `${owner?.name || 'Entity'}'s ${attr?.name || 'attribute'} awareness`
+    return `${owner?.name || '实体'} 的「${attr?.name || '属性'}」认知`
   }
   if (consumer.surfaceKind === 'alias') {
     const owner = entityMap.get(consumer.parentEntityId)
-    return `${owner?.name || 'Entity'}'s alias "${consumer.surfaceId}" awareness`
+    return `${owner?.name || '实体'} 的别名「${consumer.surfaceId}」认知`
   }
   if (consumer.surfaceKind === 'relationship') {
     const rel = (relationships || []).find((r) => r.id === consumer.surfaceId)
-    return `Relationship "${rel?.name?.trim() || rel?.id || 'unknown'}" awareness`
+    return `关系「${rel?.name?.trim() || rel?.id || '未知'}」认知`
   }
   if (consumer.surfaceKind === 'knowledge') {
     const k = (projectKnowledges || []).find((kk) => kk.id === consumer.surfaceId)
-    return `Knowledge "${k?.name || 'unknown'}" awareness`
+    return `知识「${k?.name || '未知'}」认知`
   }
   return null
 }

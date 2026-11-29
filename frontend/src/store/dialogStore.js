@@ -81,11 +81,11 @@ export const useDialogStore = create((set, get) => ({
     return new Promise((resolve) => {
       set({
         confirmDialog: {
-          title:        config?.title || 'Confirm',
+          title:        config?.title || '确认',
           message:      config?.message ?? '',
           buttons:      Array.isArray(config?.buttons) && config.buttons.length > 0
             ? config.buttons
-            : [{ label: 'OK', value: 'ok', style: 'primary' }],
+            : [{ label: '确定', value: 'ok', style: 'primary' }],
           accentColour: config?.accentColour || null,
           cancelValue:  config?.cancelValue ?? 'cancel',
           _resolve:     resolve,

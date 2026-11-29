@@ -44,7 +44,7 @@ export const useProgramTagsStore = create((set, get) => ({
       return pool
     } catch (err) {
       set({
-        loadError: err?.response?.data?.detail || err.message || 'Failed to load program tags.',
+        loadError: err?.response?.data?.detail || err.message || '加载全局标签失败。',
         loading: false,
       })
       return get().pool
@@ -62,7 +62,7 @@ export const useProgramTagsStore = create((set, get) => ({
       return pool
     } catch (err) {
       set({
-        loadError: err?.response?.data?.detail || err.message || 'Failed to refresh program tags.',
+        loadError: err?.response?.data?.detail || err.message || '刷新全局标签失败。',
       })
       return get().pool
     }
@@ -82,7 +82,7 @@ export const useProgramTagsStore = create((set, get) => ({
       return data
     } catch (err) {
       set({
-        saveError: err?.response?.data?.detail || err.message || 'Failed to set program tag colour.',
+        saveError: err?.response?.data?.detail || err.message || '设置全局标签颜色失败。',
       })
       throw err
     }
@@ -105,7 +105,7 @@ export const useProgramTagsStore = create((set, get) => ({
       const detail = err?.response?.data?.detail
       const msg = typeof detail === 'string'
         ? detail
-        : (err.message || 'Failed to rename program tag.')
+        : (err.message || '重命名全局标签失败。')
       set({ saveError: msg })
       throw err
     }
@@ -127,7 +127,7 @@ export const useProgramTagsStore = create((set, get) => ({
       return data
     } catch (err) {
       set({
-        saveError: err?.response?.data?.detail || err.message || 'Failed to create program tag.',
+        saveError: err?.response?.data?.detail || err.message || '创建全局标签失败。',
       })
       throw err
     }

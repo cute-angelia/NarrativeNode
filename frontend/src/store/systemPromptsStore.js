@@ -96,7 +96,7 @@ export const useSystemPromptsStore = create((set, get) => ({
       set({ prompts, loaded: true, loading: false })
     } catch (err) {
       set({
-        loadError: err?.response?.data?.detail || err.message || 'Failed to load system prompts',
+        loadError: err?.response?.data?.detail || err.message || '加载系统提示词失败',
         loading: false,
       })
     }
@@ -111,7 +111,7 @@ export const useSystemPromptsStore = create((set, get) => ({
       set({ categories: Array.isArray(data) ? data : [], categoriesLoaded: true, categoriesLoading: false })
     } catch (err) {
       set({
-        categoriesLoadError: err?.response?.data?.detail || err.message || 'Failed to load categories',
+        categoriesLoadError: err?.response?.data?.detail || err.message || '加载分类失败',
         categoriesLoading: false,
       })
     }
@@ -220,11 +220,11 @@ export const useSystemPromptsStore = create((set, get) => ({
   duplicatePrompt: async (promptId) => {
     const baseline = get().prompts
     const source = baseline.find((p) => p.id === promptId)
-    if (!source) throw new Error('Prompt not found')
+    if (!source) throw new Error('未找到提示词')
     // Compute collision-free name. Strip any existing ` (N)` suffix
     // from the source's name first so a copy of "Foo (1)" → "Foo (2)"
     // rather than "Foo (1) (1)". The base name is whatever's left.
-    const sourceName = source.name || 'Untitled'
+    const sourceName = source.name || '未命名'
     const baseMatch = sourceName.match(/^(.+?)\s*\((\d+)\)\s*$/)
     const baseName = (baseMatch ? baseMatch[1] : sourceName).trim()
     // Scan same-category prompts for `{baseName}` / `{baseName} (N)`

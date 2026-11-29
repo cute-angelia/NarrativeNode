@@ -511,40 +511,38 @@ export async function handleSaveFormatLoadError(err) {
     const capability = detail.capability || 'load'
     const isImport = capability === 'import'
     const title = isImport
-      ? 'Source project needs a newer NarrativeNode'
-      : 'This project needs a newer NarrativeNode'
+      ? '源项目需要更新版本的 NarrativeNode'
+      : '此项目需要更新版本的 NarrativeNode'
     const message = isImport
       ? (
-          `The source project you're trying to import from was saved by ` +
-          `NarrativeNode ${detail.file_version}. Importing from it requires ` +
-          `NarrativeNode ${detail.min_required} or later.\n\n` +
-          `Your version of NarrativeNode is ${detail.program_version}. ` +
-          `Please update and try again.`
+          `你尝试导入的源项目由 NarrativeNode ${detail.file_version} 保存，` +
+          `需要 NarrativeNode ${detail.min_required} 或更高版本才能导入。\n\n` +
+          `当前 NarrativeNode 版本为 ${detail.program_version}，` +
+          `请更新后再试。`
         )
       : (
-          `This project was saved by NarrativeNode ${detail.file_version}, ` +
-          `and requires NarrativeNode ${detail.min_required} or later to open.\n\n` +
-          `Your version of NarrativeNode is ${detail.program_version}. ` +
-          `Please update and try again.`
+          `此项目由 NarrativeNode ${detail.file_version} 保存，` +
+          `需要 NarrativeNode ${detail.min_required} 或更高版本才能打开。\n\n` +
+          `当前 NarrativeNode 版本为 ${detail.program_version}，` +
+          `请更新后再试。`
         )
     await confirm({
       title,
       message,
-      buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+      buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
     })
     return isImport
-      ? `Source project needs NarrativeNode ${detail.min_required} or later to import.`
-      : `This project needs NarrativeNode ${detail.min_required} or later.`
+      ? `源项目需要 NarrativeNode ${detail.min_required} 或更高版本才能导入。`
+      : `此项目需要 NarrativeNode ${detail.min_required} 或更高版本。`
   }
   if (detail.error === 'corrupt_save') {
     await confirm({
-      title: 'Project file is corrupt',
+      title: '项目文件已损坏',
       message:
-        `NarrativeNode couldn't read this file because its save format ` +
-        `metadata is malformed.\n\n${detail.detail}`,
-      buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+        `由于存档格式元数据异常，NarrativeNode 无法读取此文件。\n\n${detail.detail}`,
+      buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
     })
-    return 'Project file is corrupt.'
+    return '项目文件已损坏。'
   }
   return null
 }
@@ -565,7 +563,7 @@ function _extractErrorDetail(err, fallback) {
   if (detail && typeof detail === 'object') {
     if (detail.kind === 'missing_assets' && Array.isArray(detail.filenames)) {
       const names = detail.filenames.join(', ')
-      return `Save failed: missing assets (${names})`
+      return `保存失败：缺少资源文件（${names}）`
     }
     if (detail.message && typeof detail.message === 'string') return detail.message
     try { return JSON.stringify(detail) } catch { /* fall through */ }
@@ -2693,14 +2691,14 @@ function _checkContradictsStoryOrder(get, sourceId, targetId) {
       .map((e) => [e.id, e])
   )
   confirm({
-    title: 'Cannot create connection',
+    title: '无法创建连线',
     message: buildContradictStoryOrderMessage({
       sourceNodeId: sourceId,
       targetNodeId: targetId,
       nodes,
       entityMap,
     }),
-    buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+    buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
   })
   return true
 }
@@ -3586,7 +3584,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       usePreviewStore.getState().resetForProjectLoad()
       useEntitiesStore.getState().syncFromStory(storyRes.data)
     } catch {
-      set({ error: 'Failed to connect to backend.' })
+      set({ error: '连接后端失败。' })
     } finally {
       set({ _loadingProject: false, _loadingProjectTitle: null })
     }
@@ -3857,7 +3855,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       // (a string listing the missing asset filenames) for that
       // specific failure mode. Falls back to a network/axios message
       // when there's no backend response (e.g. uvicorn crashed).
-      const detail = _extractErrorDetail(err, 'Save failed.')
+      const detail = _extractErrorDetail(err, '保存失败。')
       set({ error: detail })
       return false
     }
@@ -3909,8 +3907,8 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       // error here makes the next silent-failure session visible
       // immediately. Prefix with "Autosave" so the writer can tell which
       // path failed.
-      const detail = _extractErrorDetail(err, 'Autosave failed.')
-      set({ error: `Autosave: ${detail}` })
+      const detail = _extractErrorDetail(err, '自动保存失败。')
+      set({ error: `自动保存：${detail}` })
       return false
     }
   },
@@ -3933,7 +3931,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       URL.revokeObjectURL(url)
       set({ error: null })
     } catch (err) {
-      const detail = _extractErrorDetail(err, 'Export failed.')
+      const detail = _extractErrorDetail(err, '导出失败。')
       set({ error: detail })
     }
   },
@@ -4001,7 +3999,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       URL.revokeObjectURL(url)
       set({ error: null })
     } catch {
-      set({ error: 'Seeds export failed.' })
+      set({ error: '导出故事种子失败。' })
     }
   },
 
@@ -4020,7 +4018,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       URL.revokeObjectURL(url)
       set({ error: null })
     } catch {
-      set({ error: 'Default seeds export failed.' })
+      set({ error: '导出默认种子失败。' })
     }
   },
 
@@ -4063,7 +4061,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       // earns an entry once the user Saves it (which yields a real path).
     } catch (err) {
       const structured = await handleSaveFormatLoadError(err)
-      set({ error: structured || 'Load failed — invalid project file.' })
+      set({ error: structured || '加载失败 — 无效的项目文件。' })
     } finally {
       set({ _loadingProject: false, _loadingProjectTitle: null })
     }
@@ -4090,7 +4088,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       chosen = data.path
     } catch (err) {
       const structured = await handleSaveFormatLoadError(err)
-      set({ error: structured || 'Load failed — could not open file.' })
+      set({ error: structured || '加载失败 — 无法打开文件。' })
       return
     }
     if (!chosen) return  // user cancelled the dialog
@@ -4120,7 +4118,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       writeRecent(updated)
       set({
         recentProjects: updated,
-        error: 'This recent project has no saved file path and can no longer be opened. It has been removed from recent projects.',
+        error: '此最近项目没有已保存的文件路径，无法再打开，已从最近项目中移除。',
       })
       return
     }
@@ -4137,7 +4135,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
           writeRecent(updated)
           set({
             recentProjects: updated,
-            error: `This project file has been moved or deleted:\n${entry.path}\nIt has been removed from recent projects.`,
+            error: `此项目文件已被移动或删除：\n${entry.path}\n已从最近项目中移除。`,
           })
           return
         }
@@ -4170,7 +4168,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       set({ recentProjects: reordered })
     } catch (err) {
       const structured = await handleSaveFormatLoadError(err)
-      set({ error: structured || 'Failed to restore recent project.' })
+      set({ error: structured || '恢复最近项目失败。' })
     } finally {
       set({ _loadingProject: false, _loadingProjectTitle: null })
     }
@@ -4204,7 +4202,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       useUiStore.getState().clearAllStoryScopeState()
       try { resetOvumBlack() } catch { /* effects must never break a load */ }
     } catch {
-      set({ error: 'Failed to create new project.' })
+      set({ error: '创建新项目失败。' })
     }
   },
 
@@ -6835,11 +6833,11 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
         hasAliases,
       })
       const result = await confirm({
-        title: 'Create duplicate relationship?',
+        title: '是否创建重复关系？',
         message,
         buttons: [
-          { label: 'Create anyway', value: 'create', style: 'primary' },
-          { label: 'Cancel', value: 'cancel', style: 'neutral' },
+          { label: '仍然创建', value: 'create', style: 'primary' },
+          { label: '取消',     value: 'cancel', style: 'neutral' },
         ],
       })
       return { ok: result === 'create', hadMatch: true }
@@ -6905,9 +6903,9 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       // Loop guard: adding source → target must not create a cycle
       if (wouldCreatePovLoop(nodes, updEdges, params.source, params.target)) {
         confirm({
-          title: 'Cannot create POV connection',
-          message: 'It would create a loop in the POV chain.',
-          buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+          title: '无法创建 POV 连线',
+          message: '这会在 POV 链中形成闭环。',
+          buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
         })
         return
       }
@@ -6915,11 +6913,11 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       // with the existing entity-chain (narrative-flow) edges.
       if (wouldCreateCycle(updEdges, params.source, params.target)) {
         confirm({
-          title: 'Cannot create POV connection',
+          title: '无法创建 POV 连线',
           message:
-            'This POV connection would run counter to an existing scene-to-scene ' +
-            'connection, creating a loop between the POV chain and the entity chains.',
-          buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+            '此 POV 连线与现有的场景间连线方向相反，' +
+            '会在 POV 链与实体链之间形成闭环。',
+          buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
         })
         return
       }
@@ -7138,11 +7136,11 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       // Block cycles
       if (wouldCreateCycle(edges, params.source, params.target)) {
         confirm({
-          title: 'Cannot create connection',
+          title: '无法创建连线',
           message:
-            'Cannot create this connection — it would create a loop in the narrative flow.\n\n' +
-            'Narrative flow must move forward. Check your existing connections and remove any that already link these nodes in the opposite direction.',
-          buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+            '无法创建此连线 — 它会在叙事流中形成闭环。\n\n' +
+            '叙事流必须向前推进。请检查现有连线，并移除反方向连接这些节点的连线。',
+          buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
         })
         return
       }
@@ -7887,11 +7885,11 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
     // a directed cycle in the flow graph (e.g. A → B → A).
     if (wouldCreateCycle(edges, params.source, params.target)) {
       confirm({
-        title: 'Cannot create connection',
+        title: '无法创建连线',
         message:
-          'Cannot create this connection — it would create a loop in the narrative flow.\n\n' +
-          'Narrative flow must move forward. Check your existing connections and remove any that already link these nodes in the opposite direction.',
-        buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+          '无法创建此连线 — 它会在叙事流中形成闭环。\n\n' +
+          '叙事流必须向前推进。请检查现有连线，并移除反方向连接这些节点的连线。',
+        buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
       })
       return
     }
@@ -9015,13 +9013,13 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
     const { nodes, edges } = get()
     const selectedIds = new Set(nodes.filter((n) => n.selected).map((n) => n.id))
     if (selectedIds.size === 0) return
-    const msg = `Delete ${selectedIds.size} selected node${selectedIds.size === 1 ? '' : 's'}?`
+    const msg = `确定要删除选中的 ${selectedIds.size} 个节点吗？`
     const result = await confirm({
-      title: 'Delete nodes',
+      title: '删除节点',
       message: msg,
       buttons: [
-        { label: 'Delete', value: 'delete', style: 'danger'  },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '删除', value: 'delete', style: 'danger'  },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result !== 'delete') return
@@ -11264,13 +11262,13 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
       const relId = node.data?.relationship_id
       const rel = relId ? get().relationships.find((r) => r.id === relId) : null
       const result = await confirm({
-        title: 'Delete relationship',
+        title: '删除关系',
         message:
-          'Removing a relationship\u2019s origin node deletes the relationship itself. ' +
-          'This removes it from the entire story \u2014 every chip, every history event, everywhere it appears.',
+          '移除关系的初始节点会同时删除该关系本身。' +
+          '这将从整个故事中移除该关系 —— 包括所有实体卡、所有历史事件及所有出现位置。',
         buttons: [
-          { label: 'Delete relationship', value: 'delete', style: 'danger' },
-          { label: 'Cancel',               value: 'cancel', style: 'neutral' },
+          { label: '删除关系', value: 'delete', style: 'danger' },
+          { label: '取消',     value: 'cancel', style: 'neutral' },
         ],
       })
       if (result !== 'delete') return
@@ -11302,15 +11300,15 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
     // Has content or wired → simple confirmation
     if (hasContent || isWired) {
       const reasons = []
-      if (hasContent) reasons.push('has changes that will be lost')
-      if (isWired) reasons.push('is wired into the narrative chain')
-      const msg = `Delete this node?\n\nThis node ${reasons.join(' and ')}.`
+      if (hasContent) reasons.push('包含将被丢失的更改')
+      if (isWired) reasons.push('已接入叙事链中')
+      const msg = `确定要删除此节点吗？\n\n此节点${reasons.join('，且')}。`
       const result = await confirm({
-        title: 'Delete node',
+        title: '删除节点',
         message: msg,
         buttons: [
-          { label: 'Delete', value: 'delete', style: 'danger'  },
-          { label: 'Cancel', value: 'cancel', style: 'neutral' },
+          { label: '删除', value: 'delete', style: 'danger'  },
+          { label: '取消', value: 'cancel', style: 'neutral' },
         ],
       })
       if (result !== 'delete') return
@@ -13701,7 +13699,7 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
         .map((e) => [e.id, e])
     )
     const result = await confirm({
-      title: 'Connect to upstream source',
+      title: '连接到上游来源',
       message: buildUpstreamConnectMessage({
         entity: entityMap.get(entityId),
         sourceNodeId: sourceNode.id,
@@ -13710,8 +13708,8 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
         entityMap,
       }),
       buttons: [
-        { label: 'Connect', value: 'connect', style: 'primary' },
-        { label: 'Cancel',  value: 'cancel',  style: 'neutral' },
+        { label: '连接', value: 'connect', style: 'primary' },
+        { label: '取消', value: 'cancel',  style: 'neutral' },
       ],
     })
     if (result !== 'connect') return  // chip stays Orphaned
@@ -15237,14 +15235,14 @@ export const useProjectStore = create(detectMutationMiddleware((set, get) => ({
     const choice = isMcpActive
       ? 'detach'
       : await confirm({
-          title: 'Knowledge attached to removed event',
+          title: '知识关联的事件已被移除',
           message: namedOrigin.length === 1
-            ? `The Knowledge "${namedOrigin[0].name || '(unnamed)'}" was created by the event you just removed. Choose what to do with it.`
-            : `${namedOrigin.length} Knowledges were created by events you just removed. Choose what to do (the same choice applies to all).`,
+            ? `知识「${namedOrigin[0].name || '（未命名）'}」由你刚刚移除的事件创建。请选择如何处理。`
+            : `有 ${namedOrigin.length} 项知识由你刚刚移除的事件创建。请选择处理方式（将统一应用到全部）。`,
           buttons: [
-            { label: 'Delete', value: 'delete', style: 'danger' },
-            { label: 'Detach', value: 'detach', style: 'default' },
-            { label: 'Cancel', value: 'cancel', style: 'default' },
+            { label: '删除', value: 'delete', style: 'danger' },
+            { label: '解绑', value: 'detach', style: 'default' },
+            { label: '取消', value: 'cancel', style: 'default' },
           ],
         })
 

@@ -672,7 +672,7 @@ export const useEntitiesStore = create((set, get) => ({
     }))
     return await get().createEntity({
       type: 'character',
-      name: draft.name || 'Imported Character',
+      name: draft.name || '导入的角色',
       colour: draft.colour || '#888888',
       description: draft.description || '',
       attributes,

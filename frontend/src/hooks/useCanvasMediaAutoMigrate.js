@@ -150,7 +150,7 @@ export default function useCanvasMediaAutoMigrate() {
         type: 'reference_node',
         nodeId,
         fileRef,
-        title: node.data.title || 'Untitled',
+        title: node.data.title || '未命名',
         colour: node.data.colour || '#40afd0',
       },
       captured,

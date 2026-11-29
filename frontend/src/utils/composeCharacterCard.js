@@ -31,7 +31,7 @@ import { formatPerspectiveLine } from './perspectiveDescriptor'
  *  character's greeting; NarrativeNode has no greeting concept, so this is
  *  authored at export time. `{{char}}` keeps it rename-safe. */
 export const DEFAULT_FIRST_MES =
-  '{{char}} looks up at you, ready to begin.\n\n"Hello there. Where would you like to start?"'
+  '{{char}} 抬起头看向你，准备开始对话。\n\n“你好。我们想从哪里开始？”'
 
 
 /** Flatten an attribute value to plain text. Strings pass through; lists
@@ -96,16 +96,16 @@ function relationshipLines(entityId, anchorNodeId, ctx) {
       .filter((p) => p.entity_id !== entityId)
       .map((p) => {
         const oe = entityById && entityById.get(p.entity_id)
-        if (!oe) return 'someone'
+        if (!oe) return '某人'
         try {
-          return computeEffectiveState(oe, nodes, edges, anchorNodeId || null)?.name || oe.name || 'someone'
+          return computeEffectiveState(oe, nodes, edges, anchorNodeId || null)?.name || oe.name || '某人'
         } catch {
-          return oe.name || 'someone'
+          return oe.name || '某人'
         }
       })
-    const label = (st.name && st.name.trim()) || 'Relationship'
-    const who = others.length ? ` with ${others.join(' and ')}` : ''
-    const perception = (me.perception && me.perception.trim()) ? ` (${me.perception.trim()})` : ''
+    const label = (st.name && st.name.trim()) || '关系'
+    const who = others.length ? `（与 ${others.join('、')}）` : ''
+    const perception = (me.perception && me.perception.trim()) ? `（${me.perception.trim()}）` : ''
     out.push(`${label}${who}${perception}`)
   }
   return out
@@ -114,7 +114,7 @@ function relationshipLines(entityId, anchorNodeId, ctx) {
 
 /** Circumstance / motivator intensity ladder (0-4). Mirrors the slider in
  *  CircumstanceMotivatorForm and the chat-context formatter. */
-const INTENSITY_LABELS = ['Faint', 'Mild', 'Moderate', 'Strong', 'Intense']
+const INTENSITY_LABELS = ['微弱', '轻度', '中等', '强烈', '极强']
 
 /** Format a circumstance or motivator attribute as one plain-text line. Their
  *  body lives in `description` (not `value`); `name` and `intensity` are
@@ -166,14 +166,14 @@ export function composeInitialDescription(eff, options = {}) {
     parts.push(`${attr.name}: ${text}`)
   }
 
-  if (circumstances.length) parts.push('Circumstances:\n' + circumstances.map((l) => `- ${l}`).join('\n'))
-  if (motivators.length) parts.push('Motivators:\n' + motivators.map((l) => `- ${l}`).join('\n'))
-  if (perspectives.length) parts.push('Perspectives:\n' + perspectives.map((l) => `- ${l}`).join('\n'))
+  if (circumstances.length) parts.push('处境：\n' + circumstances.map((l) => `- ${l}`).join('\n'))
+  if (motivators.length) parts.push('动机：\n' + motivators.map((l) => `- ${l}`).join('\n'))
+  if (perspectives.length) parts.push('看法：\n' + perspectives.map((l) => `- ${l}`).join('\n'))
 
   if (includeRelationships && relationshipCtx && entityId) {
     const rels = relationshipLines(entityId, anchorNodeId, relationshipCtx)
     if (rels.length) {
-      parts.push('Relationships:\n' + rels.map((r) => `- ${r}`).join('\n'))
+      parts.push('关系：\n' + rels.map((r) => `- ${r}`).join('\n'))
     }
   }
   return parts.join('\n\n')
@@ -211,7 +211,7 @@ export function effectiveStateForCard(entity, anchorNodeId, nodes, edges) {
  *  text + authored first message. Applies `{{char}}` substitution to the
  *  free-prose fields. */
 export function assembleCardData({ entity, eff, anchorNodeId = null, description, firstMes, projectTags = [] }) {
-  const name = (eff?.name || entity?.name || 'Character').trim() || 'Character'
+  const name = (eff?.name || entity?.name || '角色').trim() || '角色'
   const personalityHit = findPersonalityAttribute(entity, anchorNodeId ? [{ anchor_node_id: anchorNodeId }] : [])
   const personality = personalityHit
     ? substituteCharMacro(attributeValueToText(personalityHit), name)

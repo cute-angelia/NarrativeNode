@@ -180,7 +180,11 @@
  * through this module.
  */
 
-import { collapseExactToLabelled, collapseLabelledToBroad } from '../components/ui/TimeOfDayCarousel'
+import {
+  collapseExactToLabelled,
+  collapseLabelledToBroad,
+  displayTimeOfDayLabel,
+} from '../components/ui/TimeOfDayCarousel'
 import { minutesToTimeDelta, sceneStartMinutesOfDay, timeDeltaToMinutes } from './povChainTimeWalker'
 
 // ──────────────────────────────────────────────────────────────────
@@ -193,17 +197,17 @@ import { minutesToTimeDelta, sceneStartMinutesOfDay, timeDeltaToMinutes } from '
 // ──────────────────────────────────────────────────────────────────
 
 export const WEEKDAY_NAMES = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+  '星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六',
 ]
 
 export const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  '1月', '2月', '3月', '4月', '5月', '6月',
+  '7月', '8月', '9月', '10月', '11月', '12月',
 ]
 
 // Indices 0..3 = temperate seasons; 4..5 = tropical (Wet / Dry).
 // Mirrors `gregorianCalendar.GREGORIAN_CALENDAR.seasons.long`.
-export const SEASON_NAMES = ['Spring', 'Summer', 'Fall', 'Winter', 'Wet', 'Dry']
+export const SEASON_NAMES = ['春季', '夏季', '秋季', '冬季', '雨季', '旱季']
 
 const MIN_PER_DAY = 1440
 const DAYS_IN_PHANTOM_YEAR = 365  // 365-day phantom-year used by walker date math; future Feb 29 work may make this variable.
@@ -255,9 +259,9 @@ function formatExactClock(hhmm, timeFormat = '12h') {
   const h24 = Number(m[1])
   const mm = m[2]
   if (timeFormat === '24h') return `${String(h24).padStart(2, '0')}:${mm}`
-  const ampm = h24 < 12 ? 'AM' : 'PM'
+  const ampm = h24 < 12 ? '上午' : '下午'
   const h12 = h24 === 0 ? 12 : (h24 > 12 ? h24 - 12 : h24)
-  return `${h12}:${mm} ${ampm}`
+  return `${ampm} ${h12}:${mm}`
 }
 
 /**
@@ -302,12 +306,12 @@ export function formatTimeOfDay(scene, context = 'value', opts = {}) {
   const tf = opts.timeFormat || '12h'
   if (sceneTier === 'exact' && scene.time_of_day_exact) {
     if (targetTier === 'exact')    return formatExactClock(scene.time_of_day_exact, tf)
-    if (targetTier === 'labelled') return collapseExactToLabelled(scene.time_of_day_exact)
+    if (targetTier === 'labelled') return displayTimeOfDayLabel(collapseExactToLabelled(scene.time_of_day_exact))
     if (targetTier === 'broad') {
       const lab = collapseExactToLabelled(scene.time_of_day_exact)
       const broad = lab ? collapseLabelledToBroad(lab) : null
-      if (broad === 'day')   return 'Day'
-      if (broad === 'night') return 'Night'
+      if (broad === 'day')   return '白天'
+      if (broad === 'night') return '夜晚'
       return null
     }
     return formatExactClock(scene.time_of_day_exact, tf)
@@ -315,14 +319,14 @@ export function formatTimeOfDay(scene, context = 'value', opts = {}) {
   if (sceneTier === 'labelled' && scene.time_of_day_labelled) {
     if (targetTier === 'broad') {
       const broad = collapseLabelledToBroad(scene.time_of_day_labelled)
-      if (broad === 'day')   return 'Day'
-      if (broad === 'night') return 'Night'
+      if (broad === 'day')   return '白天'
+      if (broad === 'night') return '夜晚'
       return null
     }
-    return scene.time_of_day_labelled
+    return displayTimeOfDayLabel(scene.time_of_day_labelled)
   }
   if (sceneTier === 'broad' && scene.time_of_day_broad) {
-    return scene.time_of_day_broad === 'night' ? 'Night' : 'Day'
+    return scene.time_of_day_broad === 'night' ? '夜晚' : '白天'
   }
   return null
 }
@@ -345,8 +349,8 @@ export function formatTimeOfDayChange(oldVals, newVals, context = 'change-line',
   const oldDisplay = formatTimeOfDay(oldVals, context, { ...opts, targetTier: tier ?? oldTier })
   const newDisplay = formatTimeOfDay(newVals, context, { ...opts, targetTier: tier ?? newTier })
   return {
-    oldDisplay: oldDisplay ?? '(unset)',
-    newDisplay: newDisplay ?? '(unset)',
+    oldDisplay: oldDisplay ?? '（未设置）',
+    newDisplay: newDisplay ?? '（未设置）',
     hasChange: oldDisplay !== newDisplay,
   }
 }
@@ -384,9 +388,9 @@ export function formatDate(scene, context = 'value', _opts = {}) {
     ? MONTH_NAMES[scene.date_month - 1] : null
   const dd = (typeof scene.date_day_of_month === 'number') ? String(scene.date_day_of_month) : null
   let datePart = null
-  if (mm && dd) datePart = `${mm} ${dd}`
+  if (mm && dd) datePart = `${mm}${dd}日`
   else if (mm) datePart = mm
-  if (wd && datePart) return `${wd} ${datePart}`
+  if (wd && datePart) return `${datePart} ${wd}`
   if (wd) return wd
   if (datePart) return datePart
   return null
@@ -401,8 +405,8 @@ export function formatDateChange(oldVals, newVals, context = 'change-line', opts
   const oldDisplay = formatDate(oldVals, context, opts)
   const newDisplay = formatDate(newVals, context, opts)
   return {
-    oldDisplay: oldDisplay ?? '(unset)',
-    newDisplay: newDisplay ?? '(unset)',
+    oldDisplay: oldDisplay ?? '（未设置）',
+    newDisplay: newDisplay ?? '（未设置）',
     hasChange: oldDisplay !== newDisplay,
   }
 }
@@ -432,8 +436,8 @@ export function formatSeasonChange(oldVals, newVals, context = 'change-line', op
   const oldDisplay = formatSeason(oldVals, context, opts)
   const newDisplay = formatSeason(newVals, context, opts)
   return {
-    oldDisplay: oldDisplay ?? '(unset)',
-    newDisplay: newDisplay ?? '(unset)',
+    oldDisplay: oldDisplay ?? '（未设置）',
+    newDisplay: newDisplay ?? '（未设置）',
     hasChange: oldDisplay !== newDisplay,
   }
 }
@@ -481,25 +485,28 @@ export function formatSceneDuration(value, _context = 'value', opts = {}) {
       const cleaned = minutesToTimeDelta(Number(v) || 0)
       return formatTimeDelta(cleaned)
     }
-    return `${v} ${pluralUnit('minute', v)}`
+    return `${v} ${unitLabelZh('minute')}`
   }
   if (kind === 'hours') {
     if (!Number.isFinite(v)) return null
-    return `${v} ${pluralUnit('hour', v)}`
+    return `${v} ${unitLabelZh('hour')}`
   }
   if (kind === 'days') {
     if (!Number.isFinite(v)) return null
-    return `${v} ${pluralUnit('day', v)}`
+    return `${v} ${unitLabelZh('day')}`
   }
   if (kind === 'all_day') {
     const variant = value.all_day_variant || null
-    if (variant === 'all_night') return 'All night'
-    if (variant === 'until_next_evening' || variant === 'until_next_day') return 'Until next evening'
-    return 'All day'
+    if (variant === 'all_night') return '整夜'
+    if (variant === 'until_next_evening' || variant === 'until_next_day') return '直到次日傍晚'
+    return '全天'
   }
-  if (kind === 'all_period') return 'All …'
+  if (kind === 'all_period') return '整段…'
   if (kind === 'span') {
-    if (value.end_period) return `until ${capitalize(value.end_period)}`
+    if (value.end_period) {
+      const p = _BUCKET_NOUNS[String(value.end_period).toLowerCase()] || value.end_period
+      return `直到${p}`
+    }
     return null
   }
   return null
@@ -509,8 +516,8 @@ export function formatSceneDurationChange(oldVal, newVal, context = 'change-line
   const oldDisplay = formatSceneDuration(oldVal, context, opts)
   const newDisplay = formatSceneDuration(newVal, context, opts)
   return {
-    oldDisplay: oldDisplay ?? '(unset)',
-    newDisplay: newDisplay ?? '(unset)',
+    oldDisplay: oldDisplay ?? '（未设置）',
+    newDisplay: newDisplay ?? '（未设置）',
     hasChange: oldDisplay !== newDisplay,
   }
 }
@@ -541,8 +548,8 @@ export function formatGapExtensionChange(oldVal, newVal, context = 'change-line'
   const oldDisplay = formatGapExtension(oldVal, context, opts)
   const newDisplay = formatGapExtension(newVal, context, opts)
   return {
-    oldDisplay: oldDisplay ?? '(unset)',
-    newDisplay: newDisplay ?? '(unset)',
+    oldDisplay: oldDisplay ?? '（未设置）',
+    newDisplay: newDisplay ?? '（未设置）',
     hasChange: oldDisplay !== newDisplay,
   }
 }
@@ -604,19 +611,19 @@ function _renderSlotDayLabel(day, scale) {
     const monthOrdinal = Math.floor((dayWithinYear - 1) / _DAYS_PER_MONTH_AVG) + 1
     const monthStartInYear = Math.floor((monthOrdinal - 1) * _DAYS_PER_MONTH_AVG) + 1
     const dayWithinMonth = dayWithinYear - monthStartInYear + 1
-    return `Year ${yearOrdinal}, Month ${monthOrdinal}, Day ${dayWithinMonth}`
+    return `第 ${yearOrdinal} 年第 ${monthOrdinal} 月第 ${dayWithinMonth} 天`
   }
   if (scale === 'month') {
     const monthOrdinal = Math.floor((day - 1) / _DAYS_PER_MONTH_AVG) + 1
     const monthStartDay = Math.floor((monthOrdinal - 1) * _DAYS_PER_MONTH_AVG) + 1
     const dayWithinMonth = day - monthStartDay + 1
-    return `Month ${monthOrdinal}, Day ${dayWithinMonth}`
+    return `第 ${monthOrdinal} 月第 ${dayWithinMonth} 天`
   }
   if (scale === 'week') {
     const week = Math.ceil(day / 7)
-    return `Week ${week}`
+    return `第 ${week} 周`
   }
-  return `Day ${day}`
+  return `第 ${day} 天`
 }
 
 /**
@@ -658,11 +665,11 @@ export function formatSlot(minutes, _context = 'value-with-slot', opts = {}) {
   if (tier === 'exact') {
     timePart = formatExactClock(hhmm, tf)
   } else if (tier === 'labelled') {
-    timePart = collapseExactToLabelled(hhmm)
+    timePart = displayTimeOfDayLabel(collapseExactToLabelled(hhmm))
   } else if (tier === 'broad') {
     const lab = collapseExactToLabelled(hhmm)
     const broad = lab ? collapseLabelledToBroad(lab) : null
-    timePart = broad === 'day' ? 'Day' : broad === 'night' ? 'Night' : null
+    timePart = broad === 'day' ? '白天' : broad === 'night' ? '夜晚' : null
   }
   const scale = opts.scaleHint || _slotScaleForDay(day)
   const dayLabel = _renderSlotDayLabel(day, scale)
@@ -701,12 +708,12 @@ export function formatTimeAtTier(minutes, _context = 'value', opts = {}) {
   const tf = opts.timeFormat || '12h'
   const hhmm = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
   if (tier === 'exact')    return formatExactClock(hhmm, tf)
-  if (tier === 'labelled') return collapseExactToLabelled(hhmm)
+  if (tier === 'labelled') return displayTimeOfDayLabel(collapseExactToLabelled(hhmm))
   if (tier === 'broad') {
     const lab = collapseExactToLabelled(hhmm)
     const broad = lab ? collapseLabelledToBroad(lab) : null
-    if (broad === 'day')   return 'Day'
-    if (broad === 'night') return 'Night'
+    if (broad === 'day')   return '白天'
+    if (broad === 'night') return '夜晚'
     return null
   }
   return null
@@ -791,25 +798,11 @@ export function formatGap(minutes, context = 'compact-gap', opts = {}) {
 // uses; each is a noun the writer can read inline ("that morning",
 // "the next afternoon").
 const _BUCKET_NOUNS = {
-  dawn:      'dawn',
-  morning:   'morning',
-  afternoon: 'afternoon',
-  evening:   'evening',
-  night:     'night',
-}
-
-// "In the {noun}" reads natural for morning/afternoon/evening but
-// awkward for dawn/night — English uses bare "at" there. The
-// multi-day tail ("3 weeks later, in the morning" vs "3 weeks
-// later, at night") picks per-bucket via this table; sub-day
-// templates ("later that night", "the next dawn") work for all
-// five and don't need it.
-const _BUCKET_TAIL_PREP = {
-  dawn:      'at',
-  morning:   'in the',
-  afternoon: 'in the',
-  evening:   'in the',
-  night:     'at',
+  dawn:      '黎明',
+  morning:   '上午',
+  afternoon: '下午',
+  evening:   '傍晚',
+  night:     '夜晚',
 }
 
 // 5-bucket period boundaries (mirrors the walker / SceneDurationCarousel
@@ -888,7 +881,7 @@ function _matchedLabelNoun(opts) {
   const b = opts.currentLabel
   if (!a || a !== b) return null
   if (!_NATURAL_LABEL_NOUNS.has(a)) return null
-  return a.toLowerCase()
+  return displayTimeOfDayLabel(a)
 }
 
 function _gapPhraseFamily2(minutes, mode = 'compact', opts = {}) {
@@ -898,8 +891,8 @@ function _gapPhraseFamily2(minutes, mode = 'compact', opts = {}) {
   if (!Number.isFinite(minutes)) return null
   if (minutes === 0) {
     return mode === 'narrative'
-      ? 'right when the previous scene ends'
-      : 'right after'
+      ? '紧接上一场景结束'
+      : '紧接其后'
   }
   const abs = Math.abs(minutes)
   const days = abs / MIN_PER_DAY
@@ -907,61 +900,34 @@ function _gapPhraseFamily2(minutes, mode = 'compact', opts = {}) {
   const noun = _BUCKET_NOUNS[currentBucket]
   const labelNoun = _matchedLabelNoun(opts)
 
-  // Same-day: "still that morning" (same bucket continuation) or
-  // "later that morning" (different / no prior bucket). Same-day
-  // skips label preservation because "still at sunset" reads
-  // weaker than "still that evening" for a continuation feel.
   const isSameDay = dayShift != null ? dayShift === 0 : days < 0.5
   if (isSameDay) {
     if (priorBucket && priorBucket === currentBucket) {
-      return `still that ${noun}`
+      return currentBucket === 'night' ? '仍在当晚' : `仍在同一${noun}`
     }
-    return `later that ${noun}`
+    return currentBucket === 'night' ? '当晚晚些时候' : `当天${noun}`
   }
 
-  // Adjacent day. Three sub-cases:
-  //   1. Narrative-continuous-night (stayed up past midnight): a
-  //      short cross-midnight gap from an evening/night prior into
-  //      the post-midnight pre-dawn window. The 5-bucket "night"
-  //      noun is reserved for the pre-bedtime evening hours; the
-  //      writer thinks of the post-midnight period as one continuous
-  //      run from the prior scene. Split at the night/dawn bucket
-  //      boundary (03:00):
-  //        currentBucket=night (00:00 - 02:59) → "past midnight"
-  //        currentBucket=dawn  (03:00 - 05:59) → "before dawn"
-  //   2. Sub-bucket preservation: both scenes pinned the same
-  //      single-noun labelled TOD ("at sunset the next day").
-  //   3. Default: "the next morning/afternoon/evening". Dawn and
-  //      night fall back to the "at {bucket} the next day" form
-  //      because "the next dawn"/"the next night" reads awkwardly.
   const isAdjacentDay = dayShift != null ? dayShift === 1 : days < 1.5
   if (isAdjacentDay) {
     const isContinuousNight = abs <= 6 * 60
       && (priorBucket === 'evening' || priorBucket === 'night')
       && (currentBucket === 'night' || currentBucket === 'dawn')
     if (isContinuousNight) {
-      return currentBucket === 'night' ? 'past midnight' : 'before dawn'
+      return currentBucket === 'night' ? '午夜过后' : '黎明之前'
     }
     if (labelNoun) {
-      return `at ${labelNoun} the next day`
+      return `次日${labelNoun}`
     }
-    if (currentBucket === 'dawn' || currentBucket === 'night') {
-      return `${_BUCKET_TAIL_PREP[currentBucket]} ${noun} the next day`
-    }
-    return `the next ${noun}`
+    return `次日${noun}`
   }
 
-  // Multi-day. Sub-bucket preservation: "a week later, at sunset"
-  // when both pins match a single-noun labelled TOD. Otherwise
-  // collapse to the 5-bucket noun via the per-bucket preposition.
   const dayCount = dayShift != null ? dayShift : days
   const dayUnit = _dayScaleUnitPhrase(dayCount)
-  const tail = mode === 'narrative' ? 'after the previous scene ends' : 'later'
-  if (labelNoun) {
-    return `${dayUnit} ${tail}, at ${labelNoun}`
-  }
-  const prep = _BUCKET_TAIL_PREP[currentBucket] || 'in the'
-  return `${dayUnit} ${tail}, ${prep} ${noun}`
+  const moment = labelNoun || noun
+  return mode === 'narrative'
+    ? `上一场景结束 ${dayUnit}后的${moment}`
+    : `${dayUnit}后的${moment}`
 }
 
 /**
@@ -977,75 +943,36 @@ export function formatGapChange(oldMinutes, newMinutes, context = 'compact-gap',
 }
 
 function _gapMagnitude(minutes) {
-  if (!Number.isFinite(minutes) || minutes === 0) return 'no gap'
+  if (!Number.isFinite(minutes) || minutes === 0) return '无间隔'
   const sign = minutes < 0 ? '-' : '+'
   const { unit, value } = minutesToTimeDelta(Math.abs(minutes))
   const u = unit.replace(/s$/, '')
-  return `${sign}${Math.abs(value)} ${pluralUnit(u, value)}`
-}
-
-// Day-scale unit ladder for gap phrasing. Returns "N days" / "N weeks"
-// / "N months" / "N years" depending on magnitude — picks the unit
-// with the most natural reading at each scale rather than always
-// reporting days. Bucket boundaries:
-//   < 14 days       → "N days"
-//   14 to 89        → "N weeks"
-//   90 to 364       → "N months"
-//   ≥ 365           → "N years"
-// Year math uses 365.25 average so leap-year cycles round cleanly
-// (1461 / 365.25 = 4.0). Month math uses 30.4375 (= 365.25 / 12) so
-// 12 months sum to a year. Bucket cutoffs match the slot-scale
-// ladder so a single chain magnitude reads consistently across
-// formatGap and formatSlot displays.
-// Spell-out for 2..9 (English journalism convention: spell out small
-// numbers in prose, numerals from 10 up). Returns null for counts
-// outside that range so callers fall through to numeric.
-function _smallCount(n) {
-  switch (n) {
-    case 2: return 'two'
-    case 3: return 'three'
-    case 4: return 'four'
-    case 5: return 'five'
-    case 6: return 'six'
-    case 7: return 'seven'
-    case 8: return 'eight'
-    case 9: return 'nine'
-    default: return null
-  }
-}
-function _countWord(n) {
-  return _smallCount(n) ?? String(n)
+  return `${sign}${Math.abs(value)} ${unitLabelZh(u)}`
 }
 
 function _dayScaleUnitPhrase(absDays) {
-  // Idiom collapse for clean calendar boundaries: 7 days reads as
-  // "a week", 14 as "two weeks", ~30 as "a month", ~365 as "a year".
-  // Falls through to numeric counts for off-boundary values.
   const n = Math.round(absDays)
-  if (n === 7)  return 'a week'
-  if (n === 14) return 'two weeks'
-  if (n === 21) return 'three weeks'
-  if (n >= 28 && n <= 31)   return 'a month'
-  if (n >= 358 && n <= 372) return 'a year'
+  if (n === 7)  return '一周'
+  if (n === 14) return '两周'
+  if (n === 21) return '三周'
+  if (n >= 28 && n <= 31)   return '一个月'
+  if (n >= 358 && n <= 372) return '一年'
   if (absDays < 14) {
-    return `${_countWord(n)} ${pluralUnit('day', n)}`
+    return `${n} 天`
   }
-  // 14 .. 55 days: weeks reads naturally. Above 56 (~8 weeks) the
-  // writer thinks in months, so switch over earlier than the
-  // arithmetic month boundary.
   if (absDays < 56) {
     const weeks = Math.round(absDays / 7)
-    if (weeks === 1) return 'a week'
-    return `${_countWord(weeks)} ${pluralUnit('week', weeks)}`
+    if (weeks === 1) return '一周'
+    return `${weeks} 周`
   }
   if (absDays < 365) {
     const months = Math.round(absDays / (365.25 / 12))
-    if (months === 1) return 'a month'
-    return `${_countWord(months)} ${pluralUnit('month', months)}`
+    if (months === 1) return '一个月'
+    return `${months} 个月`
   }
   const years = Math.round(absDays / 365.25)
-  if (years === 1) return 'a year'
-  return `${_countWord(years)} ${pluralUnit('year', years)}`
+  if (years === 1) return '一年'
+  return `${years} 年`
 }
 
 // Slice 1 — Family 1: universal day-scale ladder.
@@ -1083,12 +1010,11 @@ function _gapPhraseFamily1(minutes, mode = 'compact', opts = {}) {
   // previous day". Negative-gap phrasing belongs in Slice 7.
   if (!Number.isFinite(minutes) || minutes === 0) {
     return mode === 'narrative'
-      ? 'right when the previous scene ends'
-      : 'right after'
+      ? '紧接上一场景结束'
+      : '紧接其后'
   }
   const abs = Math.abs(minutes)
   const days = abs / MIN_PER_DAY
-  const tail = mode === 'narrative' ? 'after the previous scene ends' : 'later'
 
   // Calendar day shift between prior_end and current_start. Prefer
   // caller-supplied `dayShift` (computed from absolute chain-day
@@ -1103,20 +1029,21 @@ function _gapPhraseFamily1(minutes, mode = 'compact', opts = {}) {
   const isSameDay = dayShift != null
     ? dayShift === 0
     : days < 0.5
-  if (isSameDay) return 'later that day'
+  if (isSameDay) return '当天晚些时候'
 
   // Adjacent day: dayShift === 1, or — fallback — magnitude lands
   // in the 0.5–1.5-day band.
   const isAdjacentDay = dayShift != null
     ? dayShift === 1
     : days < 1.5
-  if (isAdjacentDay) return 'the next day'
+  if (isAdjacentDay) return '次日'
 
   // Multi-day: prefer the integer dayShift over magnitude/1440 so
   // boundary cases (gap straddles midnight by minutes) round to the
   // calendar truth instead of the float approximation.
   const dayCount = dayShift != null ? dayShift : days
-  return `${_dayScaleUnitPhrase(dayCount)} ${tail}`
+  const dayPhrase = _dayScaleUnitPhrase(dayCount)
+  return mode === 'narrative' ? `上一场景结束 ${dayPhrase}后` : `${dayPhrase}后`
 }
 
 // Slice 3 — Family 3: current scene has a weekday pin (no TOD bucket).
@@ -1187,10 +1114,11 @@ function _gapPhraseFamily4(minutes, mode = 'compact', opts = {}) {
     && priorMm === mm && priorDd === dd
   )
   if (isAnniversary && dayShift >= 358) return null
-  const dateLabel = `${MONTH_NAMES[mm - 1]} ${dd}`
+  const dateLabel = `${MONTH_NAMES[mm - 1]}${dd}日`
   const dayUnit = _dayScaleUnitPhrase(dayShift)
-  const tail = mode === 'narrative' ? 'after the previous scene ends' : 'later'
-  return `${dayUnit} ${tail}, on ${dateLabel}`
+  return mode === 'narrative'
+    ? `上一场景结束 ${dayUnit}后（${dateLabel}）`
+    : `${dayUnit}后（${dateLabel}）`
 }
 
 // Slice 5 — combination cases.
@@ -1307,9 +1235,9 @@ export function formatPriorSceneClause(scene, opts = {}) {
   const datePart = formatDate(scene, 'because-clause', opts)
   const todPart = formatTimeOfDay(scene, 'because-clause', opts)
   const parts = []
-  if (datePart) parts.push(`set on ${datePart}`)
-  if (todPart)  parts.push(`in ${todPart}`)
-  return parts.length > 0 ? parts.join(' ') : null
+  if (datePart) parts.push(`日期为 ${datePart}`)
+  if (todPart)  parts.push(`时段为 ${todPart}`)
+  return parts.length > 0 ? parts.join('，') : null
 }
 
 // ──────────────────────────────────────────────────────────────────
@@ -1450,19 +1378,19 @@ export function formatAlertTherefore(priorScene, affectedScene, oldEffectiveMinu
       date_month: priorScene?.date_month,
       date_day_of_month: priorScene?.date_day_of_month,
     }
-    const oldStr = formatDate(oldDateScene, 'value', opts) ?? '(unset)'
-    const newStr = formatDate(newDateScene, 'value', opts) ?? '(unset)'
+    const oldStr = formatDate(oldDateScene, 'value', opts) ?? '（未设置）'
+    const newStr = formatDate(newDateScene, 'value', opts) ?? '（未设置）'
     if (oldStr !== newStr) {
-      causalPhrases.push(`the previous scene's date moved from ${oldStr} to ${newStr}`)
+      causalPhrases.push(`上一场景的日期从 ${oldStr} 变为 ${newStr}`)
     }
   }
 
   // Duration change — uses tier-aware Scene Duration formatter.
   if (durationChange) {
-    const oldStr = formatSceneDuration(durationChange.oldValue, 'value', opts) ?? '(unset)'
-    const newStr = formatSceneDuration(durationChange.newValue, 'value', opts) ?? '(unset)'
+    const oldStr = formatSceneDuration(durationChange.oldValue, 'value', opts) ?? '（未设置）'
+    const newStr = formatSceneDuration(durationChange.newValue, 'value', opts) ?? '（未设置）'
     if (oldStr !== newStr) {
-      causalPhrases.push(`the previous scene's duration changed from ${oldStr} to ${newStr}`)
+      causalPhrases.push(`上一场景的持续时间从 ${oldStr} 变为 ${newStr}`)
     }
   }
 
@@ -1485,19 +1413,19 @@ export function formatAlertTherefore(priorScene, affectedScene, oldEffectiveMinu
     const newTodScene = priorScene
     const tier = looserTier(oldTodScene.time_of_day_tier, newTodScene.time_of_day_tier)
     const todOpts = { ...opts, targetTier: tier }
-    const oldStr = formatTimeOfDay(oldTodScene, 'value', todOpts) ?? '(unset)'
-    const newStr = formatTimeOfDay(newTodScene, 'value', todOpts) ?? '(unset)'
+    const oldStr = formatTimeOfDay(oldTodScene, 'value', todOpts) ?? '（未设置）'
+    const newStr = formatTimeOfDay(newTodScene, 'value', todOpts) ?? '（未设置）'
     if (oldStr !== newStr) {
-      causalPhrases.push(`the previous scene's time of day moved from ${oldStr} to ${newStr}`)
+      causalPhrases.push(`上一场景的时段从 ${oldStr} 变为 ${newStr}`)
     }
   }
 
   // Gap-extension change.
   if (gapExtChange) {
-    const oldStr = formatGapExtension(gapExtChange.oldValue, 'value', opts) ?? 'no extension'
-    const newStr = formatGapExtension(gapExtChange.newValue, 'value', opts) ?? 'no extension'
+    const oldStr = formatGapExtension(gapExtChange.oldValue, 'value', opts) ?? '无额外间隔'
+    const newStr = formatGapExtension(gapExtChange.newValue, 'value', opts) ?? '无额外间隔'
     if (oldStr !== newStr) {
-      causalPhrases.push(`the previous scene's extra time changed from ${oldStr} to ${newStr}`)
+      causalPhrases.push(`上一场景的额外间隔时间从 ${oldStr} 变为 ${newStr}`)
     }
   }
 
@@ -1515,77 +1443,45 @@ export function formatAlertTherefore(priorScene, affectedScene, oldEffectiveMinu
   const dateConceptChanged = dateChanges.length > 0
   if (dateConceptPinned && !dateConceptChanged) {
     const cur = formatDate(priorScene, 'value', opts)
-    if (cur) contextPhrases.push(`its date is still ${cur}`)
+    if (cur) contextPhrases.push(`其日期仍为 ${cur}`)
   }
 
   const todConceptPinned = priorScene?.time_of_day_tier
   const todConceptChanged = todChanges.length > 0
   if (todConceptPinned && !todConceptChanged) {
     const cur = formatTimeOfDay(priorScene, 'value', opts)
-    if (cur) contextPhrases.push(`it still occurs in ${cur}`)
+    if (cur) contextPhrases.push(`其时段仍为 ${cur}`)
   }
 
   const durationPinned = priorScene?.scene_duration && priorScene.scene_duration.kind && priorScene.scene_duration.kind !== 'ambiguous'
   if (durationPinned && !durationChange) {
     const cur = formatSceneDuration(priorScene.scene_duration, 'value', opts)
-    if (cur) contextPhrases.push(`its ${cur} duration still applies`)
+    if (cur) contextPhrases.push(`其持续时间仍为 ${cur}`)
   }
 
   const gapExtPinned = priorScene?.gap_extension
   if (gapExtPinned && !gapExtChange) {
     const cur = formatGapExtension(priorScene.gap_extension, 'value', opts)
-    if (cur) contextPhrases.push(`it still carries ${cur} of extra time`)
+    if (cur) contextPhrases.push(`其额外间隔仍为 ${cur}`)
   }
 
-  // Compose the causal line(s). When multiple concepts changed
-  // (a common case — duration AND date BOTH contribute to the
-  // floor shift in some scenarios), the writer needs to see each
-  // cause explicitly so the magnitude makes sense.
-  //
-  // Unchanged-but-pinned context phrases follow the causal phrases
-  // so the writer can reconcile the FULL math, not just the active
-  // changes. e.g. "because the date moved from May 10 to May 1, and
-  // its 5-day duration still applies, …" — the unchanged 5-day
-  // duration is part of the floor calculation even though it didn't
-  // change in this pass.
-  //
-  // To avoid the repetitive "the previous scene's date moved … and
-  // the previous scene's duration changed …", subsequent phrases
-  // substitute "its" for "the previous scene's" so the sentence
-  // reads naturally:
-  //
-  //   "because the previous scene's date moved from May 10 to May 1,
-  //   and its duration changed from 2 hours to 5 days,"
-  //
-  // Three or more phrases use Oxford-comma style.
   const allPhrases = [...causalPhrases, ...contextPhrases]
   if (allPhrases.length > 0) {
     const reduced = allPhrases.map((p, idx) => idx === 0
       ? p
-      : p.replace(/^the previous scene's/, 'its'))
-    let joined
-    if (reduced.length === 1) joined = reduced[0]
-    else if (reduced.length === 2) joined = `${reduced[0]}, and ${reduced[1]}`
-    else joined = reduced.slice(0, -1).join(', ') + ', and ' + reduced[reduced.length - 1]
-    becauseLines.push(`because ${joined},`)
+      : p.replace(/^上一场景的/, '其'))
+    const joined = reduced.join('，且')
+    becauseLines.push(`因为${joined}，`)
   } else if (causalPhrases.length === 0) {
-    // Fallback: no fieldChanges available (old alerts written before
-    // trigger info was captured). Use the prior's CURRENT state as
-    // the cause framing — less informative but better than nothing.
     const priorClause = formatPriorSceneClause(priorScene, opts)
-    if (priorClause) becauseLines.push(`because the previous scene is now ${priorClause},`)
+    if (priorClause) becauseLines.push(`因为上一场景现已设为${priorClause}，`)
   }
 
-  // Constraint line — the affected scene's own pin, which determines
-  // how the upstream change magnifies into a multi-day jump via
-  // snap-forward.
   const affectedClause = formatPriorSceneClause(affectedScene, opts)
-  if (affectedClause) becauseLines.push(`and this scene is ${affectedClause},`)
+  if (affectedClause) becauseLines.push(`且本场景已设为${affectedClause}，`)
 
-  // Edge case: if NO causal line and an affected clause, normalise
-  // wording so the lone constraint line reads as a complete cause.
   if (causalPhrases.length === 0 && becauseLines.length === 1 && !formatPriorSceneClause(priorScene, opts)) {
-    becauseLines[0] = `because this scene is ${affectedClause},`
+    becauseLines[0] = `因为本场景已设为${affectedClause}，`
   }
 
   // Pick a single slot scale for both From → To displays so the
@@ -1604,7 +1500,7 @@ export function formatAlertTherefore(priorScene, affectedScene, oldEffectiveMinu
 
   return {
     becauseLines,
-    transitionPhrase: 'the earliest this scene can be:',
+    transitionPhrase: '本场景最早可发生于：',
     oldDisplay: formatSlot(oldEffectiveMinutes, 'value-with-slot', slotOpts) ?? '?',
     newDisplay: formatSlot(newEffectiveMinutes, 'value-with-slot', slotOpts) ?? '?',
   }
@@ -1614,21 +1510,21 @@ export function formatAlertTherefore(priorScene, affectedScene, oldEffectiveMinu
 //  Internal helpers.
 // ──────────────────────────────────────────────────────────────────
 
-/**
- * "1 hour" / "2 hours" — singular vs plural. Used everywhere a
- * unit gets attached to a count.
- */
-function pluralUnit(unit, value) {
-  return Math.abs(value) === 1 ? unit : `${unit}s`
+const UNIT_LABELS_ZH = {
+  minute: '分钟',
+  hour:   '小时',
+  day:    '天',
+  week:   '周',
+  month:  '个月',
+  year:   '年',
 }
 
-function capitalize(s) {
-  if (typeof s !== 'string' || s.length === 0) return s
-  return s[0].toUpperCase() + s.slice(1)
+function unitLabelZh(unit) {
+  return UNIT_LABELS_ZH[unit] || unit
 }
 
 /**
- * Render a `TimeDelta` `{unit, value}` as "N units" or "1 unit".
+ * Render a `TimeDelta` `{unit, value}` as "N <单位>".
  * Returns null for zero or invalid values so callers can short-
  * circuit.
  */
@@ -1637,7 +1533,7 @@ function formatTimeDelta(td) {
   const v = Number(td.value)
   if (v === 0) return null
   const u = (td.unit || '').replace(/s$/, '')
-  return `${v} ${pluralUnit(u, v)}`
+  return `${v} ${unitLabelZh(u)}`
 }
 
 // ──────────────────────────────────────────────────────────────────
