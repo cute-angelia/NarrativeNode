@@ -75,7 +75,7 @@ export default function StorySeedsTab() {
       })
       .catch((err) => {
         if (cancelled) return
-        setLoadError(err?.response?.data?.detail || err.message || 'Failed to load seeds')
+        setLoadError(err?.response?.data?.detail || err.message || '加载种子失败')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -113,7 +113,7 @@ export default function StorySeedsTab() {
       clearTimeout(savedFlashTimeoutRef.current)
       savedFlashTimeoutRef.current = setTimeout(() => setSavedRecently(false), 2000)
     } catch (err) {
-      setLoadError(err?.response?.data?.detail || err.message || 'Failed to save seeds')
+      setLoadError(err?.response?.data?.detail || err.message || '保存种子失败')
     } finally {
       setSaving(false)
     }
@@ -171,7 +171,7 @@ export default function StorySeedsTab() {
       const preview = await useProjectStore.getState().previewSeedsImport(file, 'story')
       setImportPreview(preview)
     } catch (err) {
-      setLoadError(err?.response?.data?.detail || err.message || 'Failed to read seeds from file')
+      setLoadError(err?.response?.data?.detail || err.message || '从文件读取种子失败')
       pendingImportFileRef.current = null
     }
   }
@@ -192,7 +192,7 @@ export default function StorySeedsTab() {
       clearTimeout(savedFlashTimeoutRef.current)
       savedFlashTimeoutRef.current = setTimeout(() => setSavedRecently(false), 2000)
     } catch (err) {
-      setLoadError(err?.response?.data?.detail || err.message || 'Import failed')
+      setLoadError(err?.response?.data?.detail || err.message || '导入失败')
     } finally {
       setImportPreview(null)
       setImportFilename('')
@@ -213,14 +213,14 @@ export default function StorySeedsTab() {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <ScopeBanner />
 
-        {loading && <div className="text-xs text-zinc-500">Loading seeds…</div>}
+        {loading && <div className="text-xs text-zinc-500">正在加载种子…</div>}
         {loadError && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200 flex items-center justify-between gap-3">
             <span>{loadError}</span>
             <button
               onClick={() => setFetchKey((k) => k + 1)}
               className="flex-shrink-0 px-2 py-1 text-[11px] rounded border border-red-700/60 hover:bg-red-900/40 text-red-200"
-            >Retry</button>
+            >重试</button>
           </div>
         )}
 
@@ -251,7 +251,7 @@ export default function StorySeedsTab() {
         <SeedsImportDialog
           filename={importFilename}
           preview={importPreview}
-          scopeLabel="Story"
+          scopeLabel="故事"
           onApply={handleImportApply}
           onCancel={handleImportCancel}
         />
@@ -265,21 +265,21 @@ export default function StorySeedsTab() {
             disabled={dirty}
             data-help-region="settings:story_seeds_import"
             className="px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 border border-zinc-600 hover:border-zinc-500 rounded disabled:opacity-40 disabled:cursor-not-allowed"
-            title={dirty ? 'Save or revert your unsaved changes before importing.' : 'Import seeds from a .json or .nnz file'}
+            title={dirty ? '请先保存或还原未保存的更改后再导入。' : '从 .json 或 .nnz 文件导入种子'}
           >
-            Import…
+            导入…
           </button>
           <button
             onClick={handleExport}
             data-help-region="settings:story_seeds_export"
             className="px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 border border-zinc-600 hover:border-zinc-500 rounded"
-            title="Export these seeds to a standalone .json file"
+            title="将这些种子导出为独立的 .json 文件"
           >
-            Export…
+            导出…
           </button>
           <span className="text-xs text-zinc-500">
-            {savedRecently && <span className="text-green-400">Saved ✓</span>}
-            {!savedRecently && dirty && <span>Unsaved changes</span>}
+            {savedRecently && <span className="text-green-400">已保存 ✓</span>}
+            {!savedRecently && dirty && <span>有未保存的更改</span>}
           </span>
         </div>
         <div className="flex gap-2">
@@ -289,7 +289,7 @@ export default function StorySeedsTab() {
             data-help-region="settings:story_seeds_revert"
             className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Revert
+            还原
           </button>
           <button
             onClick={handleSave}
@@ -297,7 +297,7 @@ export default function StorySeedsTab() {
             data-help-region="settings:story_seeds_save"
             className="px-4 py-1.5 text-sm bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? '保存中…' : '保存'}
           </button>
         </div>
       </div>
@@ -309,19 +309,14 @@ function ScopeBanner() {
   return (
     <div data-help-region="settings:story_seeds_scope_banner" className="rounded border border-accent-700/50 bg-accent-900/20 px-3 py-2 text-[11px] text-accent-200 space-y-1.5">
       <div>
-        <span className="font-semibold">This story only.</span>{' '}
-        Define attributes and preset lists here and they&apos;ll be
-        automatically added to every <span className="font-semibold">new</span>{' '}
-        entity you create in this project. Good for baseline attributes
-        specific to this story&apos;s world — e.g. a &quot;Mana Type&quot;
-        attribute on every Character in a fantasy novel, or a
-        &quot;Faction&quot; attribute on every Location in a political
-        thriller.
+        <span className="font-semibold">仅适用于当前故事。</span>{' '}
+        在此定义属性和预设列表后，它们会自动添加到你在此项目中创建的每一个
+        <span className="font-semibold">新</span>实体上。适合用于贴合本故事世界观的基础属性 —— 例如奇幻小说中每个角色的&ldquo;魔力类型&rdquo;属性，或政治惊悚故事中每个地点的&ldquo;所属阵营&rdquo;属性。
       </div>
       <div>
-        These seeds travel with the project: save this story as a
+        这些种子会随项目一同保存：将本故事保存为
         <code className="mx-1 px-1 py-0.5 bg-zinc-900/60 rounded">.nnz</code>
-        and anyone who opens it will get the same entity defaults.
+        后，任何打开它的人都会获得相同的实体默认设置。
       </div>
     </div>
   )

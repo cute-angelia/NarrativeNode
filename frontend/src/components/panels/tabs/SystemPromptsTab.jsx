@@ -142,7 +142,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       return true
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setSaveError(typeof detail === 'string' ? detail : (err?.message || 'Failed to save system prompts'))
+      setSaveError(typeof detail === 'string' ? detail : (err?.message || '保存系统提示词失败'))
       return false
     }
   }
@@ -173,7 +173,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       await createCategory(name, colour)
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setCategoryError(typeof detail === 'string' ? detail : (err?.message || 'Failed to create category'))
+      setCategoryError(typeof detail === 'string' ? detail : (err?.message || '创建分类失败'))
       throw err
     }
   }
@@ -183,7 +183,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       await renameCategory(oldName, newName)
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setCategoryError(typeof detail === 'string' ? detail : (err?.message || 'Failed to rename category'))
+      setCategoryError(typeof detail === 'string' ? detail : (err?.message || '重命名分类失败'))
       throw err
     }
   }
@@ -191,12 +191,12 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
     setCategoryError(null)
     if (promptCount > 0) {
       const choice = await confirm({
-        title: `Delete category "${name}"`,
-        message: `This category contains ${promptCount} prompt${promptCount === 1 ? '' : 's'}. What should happen to them?`,
+        title: `删除分类“${name}”`,
+        message: `此分类下包含 ${promptCount} 条提示词，希望如何处理它们？`,
         buttons: [
-          { label: 'Cancel', value: 'cancel', style: 'neutral' },
-          { label: 'Move to Uncategorized', value: 'move', style: 'primary' },
-          { label: 'Delete with category', value: 'delete', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'neutral' },
+          { label: '移至未分类', value: 'move', style: 'primary' },
+          { label: '连同提示词一并删除', value: 'delete', style: 'danger' },
         ],
       })
       if (choice === 'cancel' || choice === false) return
@@ -204,16 +204,16 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
         await deleteCategory(name, { movePromptsToRoot: choice === 'move' })
       } catch (err) {
         const detail = err?.response?.data?.detail
-        setCategoryError(typeof detail === 'string' ? detail : (err?.message || 'Failed to delete category'))
+        setCategoryError(typeof detail === 'string' ? detail : (err?.message || '删除分类失败'))
       }
       return
     }
     const ok = await confirm({
-      title: `Delete category "${name}"`,
-      message: `Delete the empty category "${name}"?`,
+      title: `删除分类“${name}”`,
+      message: `确定要删除空分类“${name}”吗？`,
       buttons: [
-        { label: 'Cancel', value: false, style: 'neutral' },
-        { label: 'Delete', value: true,  style: 'danger' },
+        { label: '取消', value: false, style: 'neutral' },
+        { label: '删除', value: true,  style: 'danger' },
       ],
     })
     if (!ok) return
@@ -221,7 +221,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       await deleteCategory(name, { movePromptsToRoot: true })
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setCategoryError(typeof detail === 'string' ? detail : (err?.message || 'Failed to delete category'))
+      setCategoryError(typeof detail === 'string' ? detail : (err?.message || '删除分类失败'))
     }
   }
   async function handleSetColour(name, colour) {
@@ -230,7 +230,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       await setCategoryColour(name, colour)
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setCategoryError(typeof detail === 'string' ? detail : (err?.message || 'Failed to update colour'))
+      setCategoryError(typeof detail === 'string' ? detail : (err?.message || '更新颜色失败'))
     }
   }
 
@@ -352,7 +352,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       // Build the success banner. Lead with the prompt name + NC
       // type, then summarise marker stripping, cue reuse + staging,
       // collisions, and unresolved snippet includes.
-      const parts = [`Imported "${draft.name}"${typeLabel}.`]
+      const parts = [`已导入“${draft.name}”${typeLabel}。`]
       // Phase 3.11c — translator output lands BEFORE the marker-removal
       // count so the writer reads "12 markers translated to NN pills"
       // before the "5 unsupported markers removed" line. Translated
@@ -360,36 +360,32 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       // didn't have an analog.
       if (translated_markers > 0) {
         const kindsLabel = translated_kinds.length > 0
-          ? ` (${translated_kinds.join(', ')})`
+          ? `（${translated_kinds.join('、')}）`
           : ''
-        parts.push(translated_markers === 1
-          ? `1 NovelCrafter marker translated into a NarrativeNode context pill${kindsLabel}.`
-          : `${translated_markers} NovelCrafter markers translated into NarrativeNode context pills${kindsLabel}.`)
+        parts.push(`已将 ${translated_markers} 个 NovelCrafter 标记转换为 NarrativeNode 上下文标签${kindsLabel}。`)
       }
       const totalMarkers = removed_markers
         + components.reduce((sum, c) => sum + (c.removed_markers || 0), 0)
       if (totalMarkers > 0) {
-        parts.push(totalMarkers === 1
-          ? '1 unsupported NovelCrafter marker removed.'
-          : `${totalMarkers} unsupported NovelCrafter markers removed.`)
+        parts.push(`已移除 ${totalMarkers} 个不支持的 NovelCrafter 标记。`)
       }
       if (stagedCues.length > 0) {
         parts.push(stagedCues.length === 1
-          ? `1 snippet staged as a new Context Cue ("${stagedCues[0].name}") — confirm by hitting Create in the editor.`
-          : `${stagedCues.length} snippets staged as new Context Cues — confirm by hitting Create in the editor.`)
+          ? `已将 1 个片段暂存为新的上下文线索（“${stagedCues[0].name}”）—— 请在编辑器中点击“创建”以确认。`
+          : `已将 ${stagedCues.length} 个片段暂存为新的上下文线索 —— 请在编辑器中点击“创建”以确认。`)
       }
       if (reusedCueNames.length > 0) {
         parts.push(reusedCueNames.length === 1
-          ? `Reused existing Context Cue: "${reusedCueNames[0]}".`
-          : `Reused ${reusedCueNames.length} existing Context Cues.`)
+          ? `已复用现有上下文线索：“${reusedCueNames[0]}”。`
+          : `已复用 ${reusedCueNames.length} 个现有上下文线索。`)
       }
       if (collisionWarnings.length > 0) {
-        const list = collisionWarnings.map((n) => `"${n}"`).join(', ')
-        parts.push(`Existing Context Cue${collisionWarnings.length === 1 ? '' : 's'} ${list} kept unchanged; bundled snippet content was NOT applied.`)
+        const list = collisionWarnings.map((n) => `“${n}”`).join('、')
+        parts.push(`现有上下文线索 ${list} 保持不变；未应用捆绑包中的片段内容。`)
       }
       if (unresolved_includes.length > 0) {
-        const list = unresolved_includes.map((n) => `"${n}"`).join(', ')
-        parts.push(`Unresolved NovelCrafter snippet ${unresolved_includes.length === 1 ? 'reference' : 'references'} (content not in clipboard): ${list}.`)
+        const list = unresolved_includes.map((n) => `“${n}”`).join('、')
+        parts.push(`未解析的 NovelCrafter 片段引用（剪贴板中未包含其内容）：${list}。`)
       }
 
       setNcImportStatus({ kind: 'success', text: parts.join(' ') })
@@ -397,7 +393,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
     } catch (err) {
       setNcImportStatus({
         kind: 'error',
-        text: err?.message || 'Couldn’t import the NovelCrafter prompt.',
+        text: err?.message || '无法导入 NovelCrafter 提示词。',
       })
     }
   }
@@ -441,16 +437,16 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
         ncType: promptEntry?.category || null,
       })
       const shapeLabel = shape === 'bundle'
-        ? 'bundle (with included Context Cues)'
+        ? '完整捆绑包（包含附带的上下文线索）'
         : shape === 'reference-only'
-          ? 'reference-only (Context Cue references not resolved)'
-          : 'self-contained (Context Cue content inlined)'
+          ? '仅引用（未解析上下文线索引用）'
+          : '独立自包含（已内联上下文线索正文）'
       const parts = [
-        `Copied "${summary.prompt_name}" to clipboard as ${shapeLabel}.`,
-        `NovelCrafter type field: "${summary.nc_type}".`,
+        `已将“${summary.prompt_name}”复制为${shapeLabel}格式并写入剪贴板。`,
+        `NovelCrafter 类型字段：“${summary.nc_type}”。`,
       ]
       if (summary.cue_count > 0) {
-        parts.push(`${summary.cue_count} Context Cue${summary.cue_count === 1 ? '' : 's'} included.`)
+        parts.push(`已包含 ${summary.cue_count} 条上下文线索。`)
       }
       // Phase 3.11c #5 — surface NN pill → NC marker emission counts.
       // `emitted_marker_count` is the number of NN context_markers that
@@ -458,23 +454,21 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       // `unsupported_marker_types` lists NN pill types that had no NC
       // analog and got dropped — the round-trip is lossy on those.
       if (summary.emitted_marker_count > 0) {
-        parts.push(summary.emitted_marker_count === 1
-          ? '1 NarrativeNode context pill emitted as a NovelCrafter marker in the prompt body.'
-          : `${summary.emitted_marker_count} NarrativeNode context pills emitted as NovelCrafter markers in the prompt body.`)
+        parts.push(`已将 ${summary.emitted_marker_count} 个 NarrativeNode 上下文标签转换为 NovelCrafter 标记写入提示词正文。`)
       }
       if (Array.isArray(summary.unsupported_marker_types) && summary.unsupported_marker_types.length > 0) {
-        const list = summary.unsupported_marker_types.join(', ')
-        parts.push(`${summary.unsupported_marker_types.length} pill type${summary.unsupported_marker_types.length === 1 ? '' : 's'} had no NovelCrafter equivalent and were dropped: ${list}.`)
+        const list = summary.unsupported_marker_types.join('、')
+        parts.push(`有 ${summary.unsupported_marker_types.length} 种上下文标签在 NovelCrafter 中无对应项而被跳过：${list}。`)
       }
       if (missingCueIds.length > 0) {
-        parts.push(`${missingCueIds.length} attached cue id${missingCueIds.length === 1 ? '' : 's'} couldn't be resolved and were skipped.`)
+        parts.push(`有 ${missingCueIds.length} 个附带的线索 ID 无法解析，已跳过。`)
       }
       setNcImportStatus({ kind: 'success', text: parts.join(' ') })
       return true
     } catch (err) {
       setNcImportStatus({
         kind: 'error',
-        text: err?.message || 'Couldn’t copy the prompt to the clipboard.',
+        text: err?.message || '无法将提示词复制到剪贴板。',
       })
       return false
     }
@@ -490,7 +484,7 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
       setCategoryError(null)
       await duplicatePrompt(id)
     } catch (err) {
-      setCategoryError(err?.response?.data?.detail || err?.message || 'Failed to duplicate prompt')
+      setCategoryError(err?.response?.data?.detail || err?.message || '复制提示词失败')
     }
   }
 
@@ -610,13 +604,13 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
 
         {(loadError || categoriesLoadError) && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200">
-            {loadError && <div>Couldn&apos;t load system prompts: {loadError}</div>}
-            {categoriesLoadError && <div>Couldn&apos;t load categories: {categoriesLoadError}</div>}
+            {loadError && <div>无法加载系统提示词：{loadError}</div>}
+            {categoriesLoadError && <div>无法加载分类：{categoriesLoadError}</div>}
           </div>
         )}
         {saveError && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200">
-            Couldn&apos;t save: {saveError}
+            无法保存：{saveError}
           </div>
         )}
         {categoryError && (
@@ -637,26 +631,26 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
               type="button"
               onClick={() => setNcImportStatus(null)}
               className="text-zinc-400 hover:text-zinc-100 transition-colors"
-              aria-label="Dismiss"
+              aria-label="关闭提示"
             >
               ×
             </button>
           </div>
         )}
         {!loaded && !loadError && loading && (
-          <div className="text-xs text-zinc-500">Loading system prompts…</div>
+          <div className="text-xs text-zinc-500">正在加载系统提示词…</div>
         )}
 
         {loaded && categoriesLoaded && (
           <section data-help-region="settings:system_prompts_list" className={sectionCls}>
-            <header className={sectionHdrCls}>System Prompts</header>
+            <header className={sectionHdrCls}>系统提示词</header>
             <p className="text-[11px] text-zinc-500 leading-relaxed">
-              Named system-prompt templates, grouped by category. The default prompt is sent as the <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">system</code> role message at the start of every chat session; switching prompts mid-session takes effect on the next message only. Picking <span className="font-semibold">No system prompt</span> as the default skips the system-role message entirely. Categories are subfolders under <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">system_prompts/</code>; you can drag a prompt onto a category header to move it, or use the prompt&apos;s <span className="font-semibold">Move to&hellip;</span> menu.
+              按分类组织的命名系统提示词模板。默认提示词会在每次对话开始时作为 <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">system</code> 角色消息发送；在会话中途切换提示词仅对下一条消息生效。若将默认设为<span className="font-semibold">不使用系统提示词</span>，则会完全跳过 system 角色消息。分类对应 <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">system_prompts/</code> 目录下的子文件夹；你可以将提示词拖拽到分类标题上来移动它，或使用提示词右侧的「<span className="font-semibold">移动至&hellip;</span>」菜单。
             </p>
 
             {draftPrompts.length === 0 && categories.length === 0 ? (
               <div className="rounded border border-dashed border-zinc-700 bg-zinc-900/40 px-3 py-4 text-[11px] text-zinc-500 text-center">
-                No system prompts or categories yet. Click <span className="font-semibold text-zinc-300">+ Add system prompt</span> or <span className="font-semibold text-zinc-300">+ Add category</span> to get started.
+                暂无系统提示词或分类。点击 <span className="font-semibold text-zinc-300">+ 添加系统提示词</span> 或 <span className="font-semibold text-zinc-300">+ 添加分类</span> 开始创建。
               </div>
             ) : (
               <div className="space-y-3">
@@ -708,16 +702,16 @@ export default function SystemPromptsTab({ onClose, onDirtyChange, registerSave 
                 data-help-region="settings:system_prompts_add"
                 className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded transition-colors"
               >
-                + Add system prompt
+                + 添加系统提示词
               </button>
               <button
                 type="button"
                 onClick={handlePasteNovelcrafterPrompt}
-                title="Paste a prompt copied from NarrativeNode, or NovelCrafter."
+                title="粘贴从 NarrativeNode 或 NovelCrafter 复制的提示词。"
                 data-help-region="settings:system_prompts_paste"
                 className="px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-100 rounded transition-colors"
               >
-                Paste a prompt
+                粘贴提示词
               </button>
               <AddCategoryInline onCreate={handleCreateCategory} />
               <DefaultSystemPromptPicker
@@ -792,7 +786,7 @@ function AddCategoryInline({ onCreate }) {
         data-help-region="settings:system_prompts_add_category"
         className="px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-100 rounded border border-zinc-600 transition-colors"
       >
-        + Add category
+        + 添加分类
       </button>
     )
   }
@@ -803,7 +797,7 @@ function AddCategoryInline({ onCreate }) {
         ref={swatchRef}
         type="button"
         onClick={() => setPickerOpen(true)}
-        title="Pick a colour for this category"
+        title="为此分类选择颜色"
         className="w-6 h-6 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
         style={{ backgroundColor: newColour }}
       />
@@ -822,7 +816,7 @@ function AddCategoryInline({ onCreate }) {
           if (e.key === 'Enter') handleAdd()
           if (e.key === 'Escape') { setShowAdd(false); setNewName(''); setNewColour(DEFAULT_COLOUR) }
         }}
-        placeholder="Category name"
+        placeholder="分类名称"
         autoFocus
         className={inputCls + ' w-44'}
       />
@@ -832,14 +826,14 @@ function AddCategoryInline({ onCreate }) {
         disabled={!newName.trim() || creating}
         className="px-2 py-0.5 text-[11px] bg-accent-700 hover:bg-accent-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded transition-colors"
       >
-        {creating ? 'Adding…' : 'Add'}
+        {creating ? '添加中…' : '添加'}
       </button>
       <button
         type="button"
         onClick={() => { setShowAdd(false); setNewName(''); setNewColour(DEFAULT_COLOUR) }}
         className="px-2 py-0.5 text-[11px] bg-zinc-700 hover:bg-zinc-600 text-zinc-100 rounded border border-zinc-600 transition-colors"
       >
-        Cancel
+        取消
       </button>
     </div>
   )
@@ -941,7 +935,7 @@ function PromptGroup({
         <button
           type="button"
           onClick={onToggleCollapse}
-          title={collapsed ? 'Expand' : 'Collapse'}
+          title={collapsed ? '展开' : '收起'}
           className="text-zinc-400 hover:text-zinc-200 text-[10px] w-4 flex-shrink-0 rounded hover:bg-zinc-800/40 transition-colors py-0.5"
         >
           {collapsed ? '▸' : '▾'}
@@ -957,8 +951,8 @@ function PromptGroup({
               onSetCategoryColour(groupName, null)
             }}
             title={group.colour
-              ? `Colour: ${group.colour} (click to change, right-click to clear)`
-              : 'Pick a colour for this category'}
+              ? `颜色：${group.colour}（点击修改，右键清除）`
+              : '为此分类选择颜色'}
             className="w-3 h-3 rounded-full flex-shrink-0 border border-zinc-700 cursor-pointer"
             style={{ backgroundColor: groupColour }}
           />
@@ -985,7 +979,7 @@ function PromptGroup({
           <button
             type="button"
             onClick={onToggleCollapse}
-            title="Click to collapse / expand"
+            title="点击展开 / 收起"
             className="text-[11px] font-semibold text-zinc-300 hover:text-accent-300 uppercase tracking-wider flex-1 min-w-0 text-left truncate transition-colors"
           >
             {groupName}
@@ -995,10 +989,10 @@ function PromptGroup({
             className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider flex-1 min-w-0 truncate"
             onClick={onToggleCollapse}
           >
-            {isUncategorized ? 'Uncategorized' : groupName}
+            {isUncategorized ? '未分类' : groupName}
             {group.orphan && (
               <span className="ml-2 text-[9px] text-amber-300 normal-case tracking-normal italic">
-                (no folder — prompts reference a category that doesn&apos;t exist)
+                （缺少文件夹 —— 提示词引用了不存在的分类）
               </span>
             )}
           </span>
@@ -1008,8 +1002,8 @@ function PromptGroup({
             <button
               type="button"
               onClick={() => setRenaming(true)}
-              title={`Rename category "${groupName}"`}
-              aria-label={`Rename category "${groupName}"`}
+              title={`重命名分类“${groupName}”`}
+              aria-label={`重命名分类“${groupName}”`}
               className="px-1.5 py-0.5 text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-zinc-100 rounded border border-zinc-700 transition-colors flex-shrink-0 leading-none"
             >
               ✎
@@ -1017,8 +1011,8 @@ function PromptGroup({
             <button
               type="button"
               onClick={() => onDeleteCategory(groupName, group.prompts.length)}
-              title={`Delete category "${groupName}"`}
-              aria-label={`Delete category "${groupName}"`}
+              title={`删除分类“${groupName}”`}
+              aria-label={`删除分类“${groupName}”`}
               className="px-1.5 py-0.5 text-[11px] bg-red-900/40 hover:bg-red-900/60 text-red-200 rounded border border-red-800/60 transition-colors flex-shrink-0 leading-none"
             >
               🗑
@@ -1026,7 +1020,7 @@ function PromptGroup({
           </>
         )}
         <span className="text-[10px] text-zinc-500 flex-shrink-0">
-          {group.prompts.length} prompt{group.prompts.length === 1 ? '' : 's'}
+          {group.prompts.length} 条提示词
         </span>
       </div>
       {isManaged && (
@@ -1041,7 +1035,7 @@ function PromptGroup({
       {!collapsed && (
         group.prompts.length === 0 ? (
           <div className="rounded border border-dashed border-zinc-800 bg-zinc-900/20 px-3 py-2 text-[10px] text-zinc-600 italic ml-4">
-            (empty — drop a prompt here to move it into this category)
+            （空 —— 将提示词拖拽到此处即可移入该分类）
           </div>
         ) : (
           <ul className="space-y-1.5">
@@ -1159,21 +1153,21 @@ function SystemPromptRow({ promptEntry, categories, onEdit, onMoveTo, onDuplicat
         <button
           type="button"
           onClick={onEdit}
-          title="Open editor (drag to move between categories)"
+          title="打开编辑器（可拖拽至分类标题以移动分类）"
           className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 hover:bg-zinc-800/60 transition-colors text-left cursor-grab active:cursor-grabbing"
         >
-          <span className="text-xs text-zinc-100 font-medium whitespace-nowrap flex-shrink-0">{promptEntry.name || 'Untitled system prompt'}</span>
+          <span className="text-xs text-zinc-100 font-medium whitespace-nowrap flex-shrink-0">{promptEntry.name || '未命名系统提示词'}</span>
           {promptEntry.shipped && (
             <span
               className="text-[9px] text-sky-300 border border-sky-700/60 rounded px-1.5 py-0.5 flex-shrink-0"
-              title="Shipped with NarrativeNode. You can freely edit, rename, or delete it. Deleted shipped prompts will not be reinstalled on the next launch."
-            >shipped</span>
+              title="随 NarrativeNode 内置提供。你可以自由编辑、重命名或删除；已删除的内置提示词不会在下次启动时重新安装。"
+            >内置</span>
           )}
           {promptEntry.is_persona && (
             <span
               className="text-[9px] text-accent-200 border border-accent-600/60 rounded px-1.5 py-0.5 flex-shrink-0"
-              title="Persona prompt: eligible for use as a voice template in the Character Chat surface."
-            >🎭 persona</span>
+              title="角色人设提示词：可在「角色对话」界面中作为语音模板使用。"
+            >🎭 角色人设</span>
           )}
           {previewLine && (
             <span className="text-[10px] text-zinc-500 truncate italic">&ldquo;{previewLine}&rdquo;</span>
@@ -1182,10 +1176,10 @@ function SystemPromptRow({ promptEntry, categories, onEdit, onMoveTo, onDuplicat
         <button
           type="button"
           onClick={() => setMoveMenuOpen((v) => !v)}
-          title="Move to a different category"
+          title="移动到其他分类"
           className="px-2 text-[10px] text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 transition-colors border-l border-zinc-700 flex-shrink-0"
         >
-          Move to&hellip;
+          移动至&hellip;
         </button>
         <button
           type="button"
@@ -1194,8 +1188,8 @@ function SystemPromptRow({ promptEntry, categories, onEdit, onMoveTo, onDuplicat
             setDuplicating(true)
             try { await onDuplicate?.() } finally { setDuplicating(false) }
           }}
-          title="Duplicate this prompt. Creates a copy in the same category with (N) appended to the name."
-          aria-label="Duplicate prompt"
+          title="创建此提示词的副本。会在同一分类下生成名称后带 (N) 的新副本。"
+          aria-label="复制提示词"
           className="px-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 transition-colors border-l border-zinc-700 flex-shrink-0 disabled:opacity-40 disabled:cursor-wait flex items-center"
         >
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
@@ -1209,9 +1203,9 @@ function SystemPromptRow({ promptEntry, categories, onEdit, onMoveTo, onDuplicat
             disabled={copying}
             onClick={handleCopyClick}
             title={attachedCueCount === 0
-              ? 'Copy this prompt as a NovelCrafter clipboard blob (paste into NovelCrafter’s prompt editor).'
-              : `Copy this prompt as a NovelCrafter clipboard blob. ${attachedCueCount} attached Context Cue${attachedCueCount === 1 ? '' : 's'} — pick how to handle ${attachedCueCount === 1 ? 'it' : 'them'}.`}
-            aria-label="Copy for NovelCrafter"
+              ? '将此提示词复制为 NovelCrafter 剪贴板数据（可直接粘贴到 NovelCrafter 提示词编辑器中）。'
+              : `将此提示词复制为 NovelCrafter 剪贴板数据。当前附带 ${attachedCueCount} 条上下文线索 —— 请选择处理方式。`}
+            aria-label="复制为 NovelCrafter 格式"
             className={`px-2 transition-colors border-l border-zinc-700 flex-shrink-0 disabled:opacity-40 disabled:cursor-wait flex items-center ${
               justCopied
                 ? 'bg-accent-700/40 text-accent-100'
@@ -1239,7 +1233,7 @@ function SystemPromptRow({ promptEntry, categories, onEdit, onMoveTo, onDuplicat
                 disabled={!promptEntry.category}
                 className="w-full text-left px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-200"
               >
-                Uncategorized
+                未分类
               </button>
             </li>
             {categories.map((c) => (
@@ -1269,25 +1263,25 @@ function SystemPromptRow({ promptEntry, categories, onEdit, onMoveTo, onDuplicat
           />
           <div className="absolute right-2 top-full mt-1 z-50 w-[320px] rounded border border-zinc-700 bg-zinc-900 shadow-lg py-2 text-xs">
             <div className="px-3 pb-2 border-b border-zinc-800">
-              <div className="text-[11px] font-semibold text-zinc-200">Copy for NovelCrafter</div>
+              <div className="text-[11px] font-semibold text-zinc-200">复制为 NovelCrafter 格式</div>
               <div className="text-[10px] text-zinc-500 mt-0.5">
-                {attachedCueCount} attached Context Cue{attachedCueCount === 1 ? '' : 's'}. Pick a clipboard format:
+                共附带 {attachedCueCount} 条上下文线索，请选择剪贴板格式：
               </div>
             </div>
             <NcCopyOption
-              label="Copy without any dependencies"
+              label="无依赖复制（独立自包含）"
               defaultBadge
-              description={`Context Cue content gets inlined into the prompt body so the destination is self-contained. ${attachedCueCount === 1 ? 'The attached cue’s' : 'Attached cues’'} body text is appended after the system message.`}
+              description="将上下文线索正文直接内联到提示词正文中，使目标提示词完全独立。所附线索的正文将追加到系统消息末尾。"
               onPick={() => runCopyForNc('self-contained')}
             />
             <NcCopyOption
-              label="Copy full prompt with all dependencies"
-              description={`Emits an array bundle: the prompt + each Context Cue as a NovelCrafter "component". Pasting into NovelCrafter adds every snippet to its library at once.`}
+              label="连同所有依赖完整复制"
+              description="导出为组合包：包含主提示词及每条作为 NovelCrafter “component” 的上下文线索。粘贴到 NovelCrafter 时会一并导入所有片段到其片段库。"
               onPick={() => runCopyForNc('bundle')}
             />
             <NcCopyOption
-              label="Copy prompt as-is"
-              description={`Leaves {include("...")} markers in the prompt body but does NOT bundle the cues. The destination NovelCrafter instance must already have snippets with matching names.`}
+              label="按原样仅复制提示词"
+              description='在提示词正文中保留 {include("...")} 标记，但不打包线索正文。目标 NovelCrafter 实例中必须预先存在同名片段。'
               onPick={() => runCopyForNc('reference-only')}
             />
           </div>
@@ -1313,7 +1307,7 @@ function NcCopyOption({ label, description, defaultBadge = false, onPick }) {
       <div className="flex items-center gap-1.5">
         <span className="text-[11px] font-semibold text-zinc-100">{label}</span>
         {defaultBadge && (
-          <span className="text-[9px] text-accent-200 border border-accent-600/60 rounded px-1 py-0 leading-tight">Default</span>
+          <span className="text-[9px] text-accent-200 border border-accent-600/60 rounded px-1 py-0 leading-tight">默认</span>
         )}
       </div>
       <span className="text-[10px] text-zinc-500 leading-snug">{description}</span>
@@ -1324,15 +1318,15 @@ function NcCopyOption({ label, description, defaultBadge = false, onPick }) {
 function DefaultSystemPromptPicker({ prompts, value, onChange }) {
   return (
     <label data-help-region="settings:system_prompts_default_picker" className="flex items-center gap-2 text-[11px] text-zinc-400">
-      <span>Default prompt:</span>
+      <span>默认提示词：</span>
       <select
         value={value || ''}
         onChange={(e) => onChange(e.target.value || null)}
         className={selectCls + ' w-56'}
       >
-        <option value="">No system prompt</option>
+        <option value="">不使用系统提示词</option>
         {prompts.map((p) => (
-          <option key={p.id} value={p.id}>{p.name || 'Untitled system prompt'}</option>
+          <option key={p.id} value={p.id}>{p.name || '未命名系统提示词'}</option>
         ))}
       </select>
     </label>
@@ -1359,13 +1353,13 @@ function DefaultSystemPromptPicker({ prompts, value, onChange }) {
 // is `col-span-2`; the top row's first cell is `col-start-2` so the two
 // items centre at cols 2-3 and 4-5 (cols 1 and 6 remain empty).
 const SURFACES_TOP = [
-  { key: 'chat_panel',     label: 'Chat Panel' },
-  { key: 'character_chat', label: 'Character Chat' },
+  { key: 'chat_panel',     label: '对话面板' },
+  { key: 'character_chat', label: '角色对话' },
 ]
 const SURFACES_BOTTOM = [
-  { key: 'scene_description_pbh', label: 'Scene Description' },
-  { key: 'section_pbh',           label: 'Section Prompt' },
-  { key: 'ipb',                   label: 'Inline Prompt' },
+  { key: 'scene_description_pbh', label: '场景描述' },
+  { key: 'section_pbh',           label: '分节提示' },
+  { key: 'ipb',                   label: '行内提示' },
 ]
 const SURFACES = [...SURFACES_TOP, ...SURFACES_BOTTOM]
 
@@ -1417,24 +1411,24 @@ function DefaultPromptPerSurfaceSection({ prompts, categories, draftPerSurface, 
 
   return (
     <section data-help-region="settings:system_prompts_default_per_surface" className={sectionCls}>
-      <header className={sectionHdrCls}>Default System Prompt per Surface</header>
+      <header className={sectionHdrCls}>各界面默认系统提示词</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Each of the four AI-aware surfaces in NarrativeNode picks up this default when its picker opens. Surfaces can still override per-session via their own gear / Settings popovers; this is just the starting point. Click any column to change the default; click the currently-selected row again to clear it.
+        NarrativeNode 中各 AI 功能界面在打开选择器时，会优先使用此处设定的默认提示词。各界面仍可通过自身的齿轮/设置弹窗按会话临时覆盖；这里仅设定初始默认值。点击任意列即可更改默认项；再次点击当前选中行可清除设置。
       </p>
       <div className="grid grid-cols-6 gap-2">
         {SURFACES_TOP.map((s, i) => {
           const promptId = draftPerSurface?.[s.key] ?? null
           const promptObj = promptId ? (prompts || []).find((p) => p.id === promptId) : null
           const value = promptId == null
-            ? 'No system prompt'
-            : (promptObj?.name || '(unknown prompt)')
+            ? '不使用系统提示词'
+            : (promptObj?.name || '（未知提示词）')
           const stale = promptId != null && !promptObj
           return (
             <div key={s.key} className={`col-span-2 ${i === 0 ? 'col-start-2' : ''}`}>
               <PopoverSectionRow
                 label={s.label}
                 value={value}
-                secondary={stale ? 'Prompt deleted — pick a new default.' : null}
+                secondary={stale ? '提示词已删除 —— 请重新选择默认项。' : null}
                 isOpen={hoverFlyout === s.key}
                 onEnter={() => openFlyout(s.key)}
                 onLeave={scheduleCloseFlyout}
@@ -1461,15 +1455,15 @@ function DefaultPromptPerSurfaceSection({ prompts, categories, draftPerSurface, 
           const promptId = draftPerSurface?.[s.key] ?? null
           const promptObj = promptId ? (prompts || []).find((p) => p.id === promptId) : null
           const value = promptId == null
-            ? 'No system prompt'
-            : (promptObj?.name || '(unknown prompt)')
+            ? '不使用系统提示词'
+            : (promptObj?.name || '（未知提示词）')
           const stale = promptId != null && !promptObj
           return (
             <div key={s.key} className="col-span-2">
               <PopoverSectionRow
                 label={s.label}
                 value={value}
-                secondary={stale ? 'Prompt deleted — pick a new default.' : null}
+                secondary={stale ? '提示词已删除 —— 请重新选择默认项。' : null}
                 isOpen={hoverFlyout === s.key}
                 onEnter={() => openFlyout(s.key)}
                 onLeave={scheduleCloseFlyout}
@@ -1501,16 +1495,16 @@ function ScopeBanner() {
   return (
     <div data-help-region="settings:system_prompts_scope_banner" className="rounded border border-sky-700/50 bg-sky-900/20 px-3 py-2 text-[11px] text-sky-200 space-y-1.5">
       <div>
-        <span className="font-semibold">Whole-program system prompts.</span>{' '}
-        These templates are available to every chat session on this machine.
+        <span className="font-semibold">全局系统提示词。</span>{' '}
+        这些模板可用于本机上的所有对话会话。
       </div>
       <div className="text-sky-300/80">
-        Stored under{' '}
+        以每个提示词一个 JSON 文件的形式保存在{' '}
         <code className="px-1 py-0.5 bg-sky-950/60 rounded text-[10px]">system_prompts/</code>{' '}
-        as one JSON file per prompt. Categories are subfolders. Files are written on Save.
+        目录中；分类对应子文件夹，点击「保存」时写入磁盘。
       </div>
       <div className="text-sky-300/80">
-        Prompts marked <span className="text-sky-200 font-semibold">shipped</span> travel with NarrativeNode. You can freely edit, rename, or delete them. Deleted shipped prompts will not be reinstalled on the next launch.
+        带有 <span className="text-sky-200 font-semibold">内置</span> 标记的提示词随 NarrativeNode 一同分发。你可以自由编辑、重命名或删除它们；已删除的内置提示词不会在下次启动时重新安装。
       </div>
     </div>
   )

@@ -141,8 +141,8 @@ export default function ImportItemPicker({
   // Disable trigger and never open when nothing to pick.
   const triggerDisabled = disabled || total === 0
   const triggerLabel = total === 0
-    ? 'No items'
-    : `${selectedCount} of ${total} selected ▾`
+    ? '暂无可选项'
+    : `已选 ${selectedCount} / ${total} 项 ▾`
 
   return (
     <>
@@ -180,14 +180,14 @@ export default function ImportItemPicker({
               onClick={selectAll}
               className="px-1.5 py-0.5 rounded text-zinc-300 hover:bg-zinc-800"
             >
-              Select all
+              全选
             </button>
             <button
               type="button"
               onClick={selectNone}
               className="px-1.5 py-0.5 rounded text-zinc-300 hover:bg-zinc-800"
             >
-              Select none
+              全不选
             </button>
             <span className="flex-1 text-right text-zinc-500">
               {selectedCount} / {total}
@@ -196,7 +196,7 @@ export default function ImportItemPicker({
               type="button"
               onClick={closePopover}
               className="text-zinc-500 hover:text-zinc-200 px-1"
-              aria-label="Close"
+              aria-label="关闭"
             >
               ×
             </button>
@@ -238,7 +238,7 @@ export default function ImportItemPicker({
               onClick={closePopover}
               className="text-[11px] px-2.5 py-0.5 rounded border border-accent-700/70 bg-accent-900/30 text-accent-200 hover:bg-accent-900/50 hover:text-accent-100"
             >
-              OK
+              确定
             </button>
           </div>
         </div>,

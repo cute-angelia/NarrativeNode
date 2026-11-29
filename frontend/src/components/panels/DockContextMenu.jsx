@@ -48,10 +48,10 @@ export default function DockContextMenu({ panel, position, onClose }) {
   }, [onClose])
 
   const options = [
-    { zone: 'right',  orientation: 'side-by-side', label: 'Dock to right sidebar' },
-    { zone: 'right',  orientation: 'stacked',      label: 'Dock to right sidebar (stacked)' },
-    { zone: 'bottom', orientation: 'side-by-side', label: 'Dock to bottom' },
-    { zone: 'bottom', orientation: 'stacked',      label: 'Dock to bottom (stacked)' },
+    { zone: 'right',  orientation: 'side-by-side', label: '停靠至右侧边栏' },
+    { zone: 'right',  orientation: 'stacked',      label: '停靠至右侧边栏（上下堆叠）' },
+    { zone: 'bottom', orientation: 'side-by-side', label: '停靠至底部' },
+    { zone: 'bottom', orientation: 'stacked',      label: '停靠至底部（上下堆叠）' },
   ].filter((o) => !(o.zone === currentZone && o.orientation === currentOrientation))
 
   const handlePick = (zone, orientation) => {

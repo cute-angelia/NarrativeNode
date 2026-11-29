@@ -82,7 +82,7 @@ export default function ProjectTagPicker({
   onAdd,
   onRemove,
   onTagClick,
-  placeholder = 'Add tag…',
+  placeholder = '添加标签…',
   autoFocus = false,
 }) {
   const projectTags = useEntitiesStore((s) => s.projectTags) || []
@@ -217,13 +217,13 @@ export default function ProjectTagPicker({
       if (alreadyAttached) {
         return (
           <span className="text-amber-400 not-italic">
-            Tag &quot;{existing.name}&quot; is already attached.
+            标签「{existing.name}」已添加。
           </span>
         )
       }
-      return <>Tag &quot;{existing.name}&quot; already exists. Press Enter to attach.</>
+      return <>标签「{existing.name}」已存在，按 Enter 键添加。</>
     }
-    return <>Press Enter to create a new tag &quot;{cleaned}&quot;.</>
+    return <>按 Enter 键创建新标签「{cleaned}」。</>
   }
 
   return (

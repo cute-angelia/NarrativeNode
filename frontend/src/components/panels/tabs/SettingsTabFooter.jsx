@@ -22,14 +22,14 @@ export default function SettingsTabFooter({ isDirty, onSave, onCancel }) {
     <div data-help-region="settings:tab_footer" className="flex items-center gap-2 px-4 py-3 border-t border-zinc-700 flex-shrink-0">
       <div className="flex-1 text-[11px]">
         {isDirty
-          ? <span className="text-amber-300">Unsaved changes</span>
-          : <span className="text-zinc-500">No unsaved changes</span>}
+          ? <span className="text-amber-300">有未保存的更改</span>
+          : <span className="text-zinc-500">无未保存的更改</span>}
       </div>
       <button
         onClick={onCancel}
         className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100"
       >
-        Cancel
+        取消
       </button>
       <button
         onClick={onSave}
@@ -39,7 +39,7 @@ export default function SettingsTabFooter({ isDirty, onSave, onCancel }) {
             : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
         }`}
       >
-        Save
+        保存
       </button>
     </div>
   )

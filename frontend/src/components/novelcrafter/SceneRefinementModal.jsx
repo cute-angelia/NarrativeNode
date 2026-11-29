@@ -159,7 +159,7 @@ function buildSceneRow(node, chapters, depth) {
     : desc
   return {
     id: node.id,
-    title: node.data?.title || 'Untitled scene',
+    title: node.data?.title || '未命名场景',
     chapter_id: chapterId,
     text,
     text_tokens: estimateTokens(text),
@@ -427,7 +427,7 @@ export default function SceneRefinementModal({
         id: null,
         chapter_number: null,
         act_number: null,
-        chapter_name: '(Unchaptered)',
+        chapter_name: '（未分章）',
         rows: numberedRows,
       })
     }
@@ -531,12 +531,12 @@ export default function SceneRefinementModal({
   const onRefine = useCallback(async () => {
     setRefineError(null)
     if (!pickedProfileId || !pickedModel) {
-      setRefineError('Pick a provider and model first.')
+      setRefineError('请先选择 AI 服务商和模型。')
       return
     }
     const scene_ids = Array.from(selected)
     if (scene_ids.length === 0) {
-      setRefineError('Select at least one scene to refine.')
+      setRefineError('请至少选择一个要优化的场景。')
       return
     }
     setRunning(true)
@@ -562,7 +562,7 @@ export default function SceneRefinementModal({
       const { data: startResp } = await axios.post('/api/scene_wiring/refine', body)
       const runId = startResp.run_id
       if (!runId) {
-        throw new Error('Backend did not return run_id; refresh and try again.')
+        throw new Error('后端未返回 run_id，请刷新后重试。')
       }
       setActiveRunId(runId)
       // Poll loop. ~500 ms tick: fast enough that the writer sees
@@ -669,7 +669,7 @@ export default function SceneRefinementModal({
       } catch { /* ignore */ }
     } catch (err) {
       const msg = err?.response?.data?.detail || err?.message || String(err)
-      setRefineError(`Refinement failed: ${msg}`)
+      setRefineError(`优化失败：${msg}`)
     } finally {
       setRunning(false)
       setActiveRunId(null)
@@ -709,7 +709,7 @@ export default function SceneRefinementModal({
     setApplyError(null)
     setAppliedSummary(null)
     if (!diff || !diff.scene_diffs?.length) {
-      setApplyError('Nothing to apply.')
+      setApplyError('没有可应用的内容。')
       return
     }
     // Only apply diffs that have at least one actionable mutation.
@@ -717,7 +717,7 @@ export default function SceneRefinementModal({
       (sd) => (sd.chip_changes?.length || 0) > 0 || sd.pov_change != null,
     )
     if (actionable.length === 0) {
-      setApplyError('No scene changes to apply.')
+      setApplyError('没有需要应用的场景变更。')
       return
     }
     setApplying(true)
@@ -742,7 +742,7 @@ export default function SceneRefinementModal({
       onAppliedDiff?.(data)
     } catch (err) {
       const msg = err?.response?.data?.detail || err?.message || String(err)
-      setApplyError(`Apply failed: ${msg}`)
+      setApplyError(`应用失败：${msg}`)
     } finally {
       setApplying(false)
     }
@@ -799,13 +799,13 @@ export default function SceneRefinementModal({
         {/* Header */}
         <div data-help-region="scene-refinement:header" className="flex items-center justify-between px-4 py-3 border-b border-zinc-700">
           <h2 id="scene-refinement-title" className="text-sm font-semibold text-zinc-100">
-            Refine scene placements with AI
+            使用 AI 优化场景实体配置
           </h2>
           <button
             type="button"
             onClick={onClose}
             className="text-xl text-zinc-400 hover:text-zinc-100"
-            aria-label="Close"
+            aria-label="关闭"
           >
             ×
           </button>
@@ -815,12 +815,12 @@ export default function SceneRefinementModal({
         <div data-help-region="scene-refinement:body" className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-4">
           {/* Provider / model row */}
           <div data-help-region="scene-refinement:provider_model">
-            <label className="text-[11px] text-zinc-400 block mb-1">AI provider and model</label>
+            <label className="text-[11px] text-zinc-400 block mb-1">AI 服务商与模型</label>
             <PopoverSectionRow
-              label="Connection"
+              label="连接"
               value={pickedProfile && pickedModel
                 ? `${pickedProfile.name} · ${pickedModel}`
-                : 'Pick a provider and model…'}
+                : '选择服务商与模型…'}
               isOpen={pickerOpen}
               onEnter={() => setPickerOpen(true)}
               onLeave={() => setPickerOpen(false)}
@@ -840,7 +840,7 @@ export default function SceneRefinementModal({
                   setPickedModel(modelId)
                   setPickerOpen(false)
                 }}
-                emptyMessage="No connections configured."
+                emptyMessage="暂无已配置的连接。"
               />
             </PopoverSectionRow>
           </div>
@@ -848,7 +848,7 @@ export default function SceneRefinementModal({
           {/* Settings band */}
           <div data-help-region="scene-refinement:settings_band" className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Scene text depth</label>
+              <label className="text-[11px] text-zinc-400 block mb-1">场景文本深度</label>
               <div className="flex flex-col gap-1 text-xs text-zinc-200">
                 <label className="flex items-center gap-2">
                   <input
@@ -859,7 +859,7 @@ export default function SceneRefinementModal({
                     onChange={() => setDepth('description')}
                     className="accent-accent-500"
                   />
-                  Description
+                  场景简介
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -870,12 +870,12 @@ export default function SceneRefinementModal({
                     onChange={() => setDepth('prose')}
                     className="accent-accent-500"
                   />
-                  Full prose
+                  完整正文
                 </label>
               </div>
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Refinement scope</label>
+              <label className="text-[11px] text-zinc-400 block mb-1">优化范围</label>
               <label className="flex items-center gap-2 text-xs text-zinc-200">
                 <input
                   type="checkbox"
@@ -883,11 +883,11 @@ export default function SceneRefinementModal({
                   onChange={(e) => setRefinePov(e.target.checked)}
                   className="accent-accent-500"
                 />
-                Refine POV character
+                优化 POV 角色
               </label>
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Reasoning</label>
+              <label className="text-[11px] text-zinc-400 block mb-1">推理思考</label>
               <div className="flex items-center gap-2">
                 {/* Same control as the chat composer's reasoning
                     toggle, driven by the modal's local (pickedCaps,
@@ -908,8 +908,8 @@ export default function SceneRefinementModal({
                 />
                 <span className={`text-xs ${supportsThinking ? 'text-zinc-300' : 'text-zinc-500'}`}>
                   {supportsThinking
-                    ? (useThinking ? 'Thinking on' : 'Thinking off')
-                    : 'Not exposed by this model'}
+                    ? (useThinking ? '思考已开启' : '思考已关闭')
+                    : '该模型不支持思考'}
                 </span>
               </div>
             </div>
@@ -919,7 +919,7 @@ export default function SceneRefinementModal({
           <div data-help-region="scene-refinement:scene_selection">
             <div className="flex items-center justify-between mb-1">
               <label className="text-[11px] text-zinc-400">
-                Scenes to refine ({totalSelected} / {totalScenes} selected)
+                待优化场景（已选 {totalSelected} / {totalScenes}）
               </label>
               <div className="flex items-center gap-2 text-[11px]">
                 <button
@@ -927,7 +927,7 @@ export default function SceneRefinementModal({
                   onClick={selectAll}
                   className="text-zinc-400 hover:text-zinc-100 underline-offset-2 hover:underline"
                 >
-                  Select all
+                  全选
                 </button>
                 {/* Shown only after at least one scene has been
                     refined this session. Selecting "unrefined" picks
@@ -946,9 +946,9 @@ export default function SceneRefinementModal({
                         setSelected(new Set(ids))
                       }}
                       className="text-zinc-400 hover:text-zinc-100 underline-offset-2 hover:underline"
-                      title="Select only scenes that haven't been refined yet"
+                      title="仅选择尚未优化的场景"
                     >
-                      Unrefined
+                      未优化
                     </button>
                   </>
                 )}
@@ -958,7 +958,7 @@ export default function SceneRefinementModal({
                   onClick={selectNone}
                   className="text-zinc-400 hover:text-zinc-100 underline-offset-2 hover:underline"
                 >
-                  None
+                  全不选
                 </button>
               </div>
             </div>
@@ -966,7 +966,7 @@ export default function SceneRefinementModal({
             <div className="border border-zinc-700 rounded bg-zinc-950 max-h-[420px] overflow-y-auto p-3 space-y-4">
               {grouped.length === 0 && (
                 <div className="text-[11px] text-zinc-500 italic px-1 py-2">
-                  No scenes in this project yet.
+                  当前项目中暂无场景。
                 </div>
               )}
               {grouped.map((g) => {
@@ -993,13 +993,13 @@ export default function SceneRefinementModal({
                       />
                       <span className="text-zinc-200 font-medium uppercase tracking-wide text-[11px]">
                         {[
-                          g.act_number ? `Act ${g.act_number}` : null,
-                          g.chapter_number ? `Chapter ${g.chapter_number}` : null,
-                          g.chapter_name && g.chapter_name !== '(Unchaptered)' ? g.chapter_name : null,
-                          g.chapter_name === '(Unchaptered)' ? '(Unchaptered)' : null,
+                          g.act_number ? `第 ${g.act_number} 幕` : null,
+                          g.chapter_number ? `第 ${g.chapter_number} 章` : null,
+                          g.chapter_name && g.chapter_name !== '（未分章）' ? g.chapter_name : null,
+                          g.chapter_name === '（未分章）' ? '（未分章）' : null,
                         ].filter(Boolean).join(' · ')}
                       </span>
-                      <span className="text-[10px] text-zinc-600 ml-auto">{g.rows.length} scenes</span>
+                      <span className="text-[10px] text-zinc-600 ml-auto">{g.rows.length} 个场景</span>
                     </div>
                     {/* Scene-card grid. CSS grid with auto-fill columns
                         so cards reflow as the dialog width changes. */}
@@ -1030,23 +1030,23 @@ export default function SceneRefinementModal({
 
           {/* Token-use estimate */}
           <div data-help-region="scene-refinement:token_estimate" className="rounded border border-zinc-700 bg-zinc-950/60 px-3 py-2 text-[11px] text-zinc-300">
-            <div className="font-medium text-zinc-200">Token use estimation</div>
+            <div className="font-medium text-zinc-200">Token 用量估算</div>
             <div className="mt-1 grid grid-cols-3 gap-2 text-[11px]">
               <div>
-                <span className="text-zinc-500">Input:</span>{' '}
-                <span className="text-zinc-200">{estimate.input_tokens.toLocaleString()} tok</span>
+                <span className="text-zinc-500">输入：</span>{' '}
+                <span className="text-zinc-200">{estimate.input_tokens.toLocaleString()} Token</span>
               </div>
               <div>
-                <span className="text-zinc-500">Output:</span>{' '}
-                <span className="text-zinc-200">{estimate.output_tokens.toLocaleString()} tok</span>
+                <span className="text-zinc-500">输出：</span>{' '}
+                <span className="text-zinc-200">{estimate.output_tokens.toLocaleString()} Token</span>
               </div>
               <div>
-                <span className="text-zinc-500">Total:</span>{' '}
-                <span className="text-zinc-200">{estimate.total_tokens.toLocaleString()} tok</span>
+                <span className="text-zinc-500">总计：</span>{' '}
+                <span className="text-zinc-200">{estimate.total_tokens.toLocaleString()} Token</span>
               </div>
             </div>
             <div className="mt-1 text-[10px] text-zinc-500 italic">
-              Rough estimate. Actual count depends on the provider's tokenizer.
+              粗略估算，实际消耗取决于所用服务商的分词器（Tokenizer）。
             </div>
           </div>
 
@@ -1063,10 +1063,10 @@ export default function SceneRefinementModal({
           )}
           {appliedSummary && (
             <div className="rounded border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-[11px] text-emerald-200">
-              Applied to {appliedSummary.scenes_touched} scene{appliedSummary.scenes_touched === 1 ? '' : 's'}:
-              {' '}+{appliedSummary.additions} chip{appliedSummary.additions === 1 ? '' : 's'},
-              {' '}−{appliedSummary.removals} chip{appliedSummary.removals === 1 ? '' : 's'},
-              {' '}{appliedSummary.pov_changes} POV change{appliedSummary.pov_changes === 1 ? '' : 's'}.
+              已应用至 {appliedSummary.scenes_touched} 个场景：
+              {' '}+{appliedSummary.additions} 个实体卡，
+              {' '}−{appliedSummary.removals} 个实体卡，
+              {' '}{appliedSummary.pov_changes} 处 POV 变更。
             </div>
           )}
         </div>
@@ -1075,10 +1075,10 @@ export default function SceneRefinementModal({
         <div data-help-region="scene-refinement:footer" className="border-t border-zinc-700 px-4 py-3 flex items-center justify-between">
           <div className="text-[11px] text-zinc-500">
             {diff?.pov_declined_count > 0 && (
-              <span>LLM declined POV for {diff.pov_declined_count} scene{diff.pov_declined_count === 1 ? '' : 's'}. </span>
+              <span>AI 对 {diff.pov_declined_count} 个场景保留了原 POV 判定。 </span>
             )}
             {actionableCount > 0 && (
-              <span className="text-zinc-300">{actionableCount} pending apply</span>
+              <span className="text-zinc-300">{actionableCount} 项待应用</span>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -1102,10 +1102,10 @@ export default function SceneRefinementModal({
                     return
                   }
                   confirmDialog({
-                    title: 'Discard AI refinements?',
-                    message: 'Going back to the import settings discards every scene refinement made so far. The import is not committed yet, so you can run a fresh refinement after tweaking the settings. Continue?',
-                    confirmLabel: 'Discard and go back',
-                    cancelLabel: 'Stay here',
+                    title: '丢弃 AI 优化结果？',
+                    message: '返回导入设置将丢弃目前已完成的全部场景优化结果。导入尚未提交，调整设置后可重新运行优化。是否继续？',
+                    confirmLabel: '丢弃并返回',
+                    cancelLabel: '留在此处',
                     destructive: true,
                   }).then((ok) => {
                     if (ok) onStagedBackToSettings?.()
@@ -1128,7 +1128,7 @@ export default function SceneRefinementModal({
                   disabled={running || applying || (Object.keys(results).length === 0 && !diff)}
                   className="px-3 py-1.5 text-xs rounded border border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  Discard results
+                  丢弃结果
                 </button>
                 <button
                   type="button"
@@ -1144,7 +1144,7 @@ export default function SceneRefinementModal({
                   style={running ? { '--tool-active-accent': _withAlpha(accent, 0.95) } : undefined}
                 >
                   {running && <RefiningCoin />}
-                  {running ? `Refining ${totalSelected}…` : `Refine ${totalSelected} scene${totalSelected === 1 ? '' : 's'}`}
+                  {running ? `正在优化 ${totalSelected} 个…` : `优化 ${totalSelected} 个场景`}
                 </button>
                 {running && (
                   <button
@@ -1152,9 +1152,9 @@ export default function SceneRefinementModal({
                     onClick={onCancelRefine}
                     disabled={cancelling}
                     className="px-2.5 py-1.5 text-xs rounded border border-red-800/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 disabled:opacity-40 disabled:cursor-not-allowed"
-                    title="Stop the AI request. Completed chunks' results are kept; the in-flight chunk's partial response is discarded."
+                    title="停止 AI 请求。已完成分块的结果会保留，正在处理中的分块部分响应将被丢弃。"
                   >
-                    {cancelling ? 'Cancelling…' : 'Cancel'}
+                    {cancelling ? '正在取消…' : '取消'}
                   </button>
                 )}
                 <button
@@ -1163,7 +1163,7 @@ export default function SceneRefinementModal({
                   disabled={applying || running || actionableCount === 0}
                   className="px-3 py-1.5 text-xs rounded border border-emerald-700 bg-emerald-950/40 text-emerald-200 hover:bg-emerald-900/50 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  {applying ? 'Applying…' : `Apply ${actionableCount} pending`}
+                  {applying ? '正在应用…' : `应用 ${actionableCount} 项变更`}
                 </button>
               </>
             )}
@@ -1215,7 +1215,7 @@ function SceneCard({ row, selected, status, diff, verdict, entityById, povColor,
         />
         {row.scene_index ? (
           <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold bg-purple-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-            Scene {row.scene_index}
+            场景 {row.scene_index}
           </span>
         ) : null}
         <span
@@ -1250,18 +1250,18 @@ function SceneCard({ row, selected, status, diff, verdict, entityById, povColor,
               const removed = removedIds.has(cr.entity_id)
               const isPov = cr.has_pov && cr.entity_id !== prevPovId  // keep current POV marker until/unless this scene gets a new POV
               const povSuffix = isPov && !removed
-                ? <PovInlineBadge color={povColor} title="POV character at this scene" />
+                ? <PovInlineBadge color={povColor} title="该场景的 POV 角色" />
                 : null
               return (
                 <span
                   key={cr.entity_id}
                   className={`inline-flex items-center gap-0.5 ${removed ? 'opacity-40 line-through' : ''}`}
-                  title={removed ? 'AI proposes removing this chip' : undefined}
+                  title={removed ? 'AI 建议移除此实体卡' : undefined}
                 >
                   {removed && (
                     <span
                       className="text-[10px] leading-none text-red-400"
-                      title="AI proposes removing this chip"
+                      title="AI 建议移除此实体卡"
                     >
                       −
                     </span>
@@ -1275,15 +1275,15 @@ function SceneCard({ row, selected, status, diff, verdict, entityById, povColor,
               if (!entity) return null
               const isNewPov = ar.entity_id === newPovId
               const povSuffix = isNewPov
-                ? <PovInlineBadge color={povColor} title="AI proposes this as the new POV character" />
+                ? <PovInlineBadge color={povColor} title="AI 建议将此角色设为新的 POV 角色" />
                 : null
               return (
                 <span
                   key={`add-${ar.entity_id}`}
                   className="inline-flex items-center gap-0.5"
-                  title="AI proposes adding this chip"
+                  title="AI 建议添加此实体卡"
                 >
-                  <span className="text-[10px] leading-none text-emerald-400" title="AI proposes adding this chip">
+                  <span className="text-[10px] leading-none text-emerald-400" title="AI 建议添加此实体卡">
                     +
                   </span>
                   <EntityLabelChip entity={entity} suffix={povSuffix} />
@@ -1300,7 +1300,7 @@ function SceneCard({ row, selected, status, diff, verdict, entityById, povColor,
               <span
                 className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded border text-[9px] uppercase tracking-wide font-medium"
                 style={{ color: povColor, borderColor: povColor + '99', backgroundColor: povColor + '18' }}
-                title="AI proposes reassigning POV to this character"
+                title="AI 建议将 POV 重新分配给此角色"
               >
                 POV → {diff?.pov_change?.new_pov_entity_name || '?'}
               </span>
@@ -1324,23 +1324,23 @@ function SceneCard({ row, selected, status, diff, verdict, entityById, povColor,
             onClick={() => setExpanded((v) => !v)}
             className="text-[10px] text-zinc-400 hover:text-zinc-100 underline-offset-2 hover:underline w-full text-left"
           >
-            {expanded ? 'Hide' : 'Show'} AI verdict
+            {expanded ? '收起' : '展开'} AI 判定详情
           </button>
           {expanded && (
             <div className="mt-1 text-[10px] text-zinc-300 space-y-0.5">
               <div>
-                <span className="text-zinc-500">POV: </span>
+                <span className="text-zinc-500">POV：</span>
                 {verdict.pov === null
-                  ? <span className="text-amber-300 italic">declined (?*)</span>
+                  ? <span className="text-amber-300 italic">已拒绝判定 (?*)</span>
                   : verdict.pov
                     ? <span className="text-amber-200">{verdict.pov}</span>
-                    : <span className="text-zinc-500 italic">none</span>}
+                    : <span className="text-zinc-500 italic">无</span>}
               </div>
               <div>
-                <span className="text-zinc-500">Entities present: </span>
+                <span className="text-zinc-500">在场实体：</span>
                 {Array.isArray(verdict.entities_present) && verdict.entities_present.length > 0
-                  ? <span className="text-zinc-200">{verdict.entities_present.join(', ')}</span>
-                  : <span className="text-zinc-500 italic">none</span>}
+                  ? <span className="text-zinc-200">{verdict.entities_present.join('、')}</span>
+                  : <span className="text-zinc-500 italic">无</span>}
               </div>
               {Array.isArray(verdict.warnings) && verdict.warnings.length > 0 && (
                 <ul className="pl-3 list-disc text-amber-300 space-y-0.5">
@@ -1368,8 +1368,8 @@ function RefiningCoin() {
     <span
       className="nn-streaming-coin"
       style={{ color: 'currentColor' }}
-      aria-label="Refining"
-      title="Waiting for the AI to return scene placements."
+      aria-label="正在优化"
+      title="正在等待 AI 返回场景实体配置结果。"
     >
       <svg viewBox="0 0 16 16" fill="none">
         <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.6" />
@@ -1410,9 +1410,9 @@ function StagedFooterButtons({
         onClick={onCancelImport}
         disabled={busy}
         className="px-3 py-1.5 text-xs rounded border border-red-800/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 disabled:opacity-40 disabled:cursor-not-allowed"
-        title="Abandon the import. Project state stays exactly as it was before opening the dialog."
+        title="放弃本次导入。项目状态将保持在打开对话框之前的原样。"
       >
-        Cancel import
+        取消导入
       </button>
       <button
         type="button"
@@ -1420,10 +1420,10 @@ function StagedFooterButtons({
         disabled={busy}
         className="px-3 py-1.5 text-xs rounded border border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed"
         title={hasRefinements
-          ? 'Discard refinements and return to the import settings (confirms first).'
-          : 'Return to the import settings.'}
+          ? '丢弃优化结果并返回导入设置（需先确认）。'
+          : '返回导入设置。'}
       >
-        Back to settings
+        返回设置
       </button>
       <button
         type="button"
@@ -1439,7 +1439,7 @@ function StagedFooterButtons({
         style={running ? { '--tool-active-accent': _withAlpha(accent, 0.95) } : undefined}
       >
         {running && <RefiningCoin />}
-        {running ? `Refining ${totalSelected}…` : `Refine ${totalSelected} scene${totalSelected === 1 ? '' : 's'}`}
+        {running ? `正在优化 ${totalSelected} 个…` : `优化 ${totalSelected} 个场景`}
       </button>
       {running && (
         <button
@@ -1447,9 +1447,9 @@ function StagedFooterButtons({
           onClick={onCancelRefine}
           disabled={cancelling}
           className="px-2.5 py-1.5 text-xs rounded border border-red-800/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 disabled:opacity-40 disabled:cursor-not-allowed"
-          title="Stop the AI request. Completed chunks' results are kept; the in-flight chunk's partial response is discarded."
+          title="停止 AI 请求。已完成分块的结果会保留，正在处理中的分块部分响应将被丢弃。"
         >
-          {cancelling ? 'Cancelling…' : 'Cancel'}
+          {cancelling ? '正在取消…' : '取消'}
         </button>
       )}
       <button
@@ -1458,12 +1458,12 @@ function StagedFooterButtons({
         disabled={busy}
         className="px-3 py-1.5 text-xs rounded border border-emerald-700 bg-emerald-950/40 text-emerald-200 hover:bg-emerald-900/50 disabled:opacity-40 disabled:cursor-not-allowed"
         title={actionableCount > 0
-          ? `Apply ${actionableCount} pending refinement${actionableCount === 1 ? '' : 's'} and finish the import.`
-          : 'Finish the import without applying any AI refinements.'}
+          ? `应用 ${actionableCount} 项待处理优化并完成导入。`
+          : '不应用任何 AI 优化，直接完成导入。'}
       >
-        {applying ? 'Finishing…' : actionableCount > 0
-          ? `Apply ${actionableCount} & finish import`
-          : 'Finish import without refinements'}
+        {applying ? '正在完成…' : actionableCount > 0
+          ? `应用 ${actionableCount} 项并完成导入`
+          : '不应用优化直接完成导入'}
       </button>
     </>
   )
@@ -1494,35 +1494,35 @@ function RefinementSummary({ meta }) {
       : 'border-zinc-700 bg-zinc-900/60 text-zinc-300'
   return (
     <div className={`mt-2 rounded border ${tone} px-3 py-2 text-[11px]`}>
-      <div className="font-medium text-zinc-100 mb-1">Last refinement result</div>
+      <div className="font-medium text-zinc-100 mb-1">上次优化结果</div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-0.5">
         <div>
-          <span className="text-zinc-500">Asked about: </span>
+          <span className="text-zinc-500">请求场景数：</span>
           <span className="text-zinc-100">{meta.scenes_requested}</span>
         </div>
         <div>
-          <span className="text-zinc-500">AI returned: </span>
+          <span className="text-zinc-500">AI 返回数：</span>
           <span className="text-zinc-100">{meta.scenes_resolved}</span>
         </div>
         <div>
-          <span className="text-zinc-500">Chunks: </span>
+          <span className="text-zinc-500">分块数：</span>
           <span className="text-zinc-100">{meta.chunks_run}</span>
           {meta.chunks_failed > 0 && (
-            <span className="text-red-300"> ({meta.chunks_failed} failed)</span>
+            <span className="text-red-300">（{meta.chunks_failed} 个失败）</span>
           )}
         </div>
         <div>
-          <span className="text-zinc-500">Scenes with changes: </span>
+          <span className="text-zinc-500">有变更的场景：</span>
           <span className={meta.actionable_count > 0 ? 'text-emerald-300' : 'text-zinc-300'}>
             {meta.actionable_count}
           </span>
         </div>
         <div>
-          <span className="text-zinc-500">No-change scenes: </span>
+          <span className="text-zinc-500">无变更的场景：</span>
           <span className="text-zinc-100">{meta.no_change_count}</span>
         </div>
         <div>
-          <span className="text-zinc-500">POV declined: </span>
+          <span className="text-zinc-500">POV 保留判定：</span>
           <span className={meta.pov_declined > 0 ? 'text-amber-300' : 'text-zinc-100'}>
             {meta.pov_declined}
           </span>
@@ -1530,13 +1530,13 @@ function RefinementSummary({ meta }) {
       </div>
       {allNoChange && (
         <div className="mt-1 text-[10px] text-zinc-500 italic">
-          The AI ran successfully but did not propose any changes. The regex-pipeline placement matches what the model would have set.
+          AI 已成功运行，但未提出任何修改建议。当前正则流程识别出的实体卡与 POV 已符合模型判断。
         </div>
       )}
       {meta.warnings.length > 0 && (
         <details className="mt-1.5">
           <summary className="text-[10px] cursor-pointer text-amber-300 hover:text-amber-200">
-            {meta.warnings.length} warning{meta.warnings.length === 1 ? '' : 's'}
+            {meta.warnings.length} 条警告
           </summary>
           <ul className="mt-1 pl-4 list-disc text-[10px] text-amber-200 space-y-0.5">
             {meta.warnings.map((w, i) => <li key={i}>{w}</li>)}
@@ -1554,9 +1554,9 @@ function StatusBadge({ status, accent }) {
       return (
         <span
           className="text-[9px] uppercase tracking-wide px-1 py-0.5 rounded bg-zinc-800/60 border border-zinc-700 text-zinc-400"
-          title="Selected for this run. Waiting for the LLM to start this scene's chunk."
+          title="已选中参与本次运行，正在等待 AI 处理该场景所在的分块。"
         >
-          queued
+          排队中
         </span>
       )
     case 'refining':
@@ -1568,7 +1568,7 @@ function StatusBadge({ status, accent }) {
             borderColor: (accent || '#a78bfa') + '80',
             backgroundColor: (accent || '#a78bfa') + '22',
           }}
-          title="The AI is currently producing this scene's verdict."
+          title="AI 正在生成此场景的判定结果。"
         >
           <span
             className="nn-streaming-coin"
@@ -1579,37 +1579,37 @@ function StatusBadge({ status, accent }) {
               <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.6" />
             </svg>
           </span>
-          refining
+          优化中
         </span>
       )
     case 'refined':
       return (
         <span className="text-[9px] uppercase tracking-wide px-1 py-0.5 rounded bg-emerald-950/60 border border-emerald-800 text-emerald-300">
-          refined
+          已优化
         </span>
       )
     case 'no_change':
       return (
         <span
           className="text-[9px] uppercase tracking-wide px-1 py-0.5 rounded bg-zinc-800/60 border border-zinc-700 text-zinc-300"
-          title="The AI returned a verdict but proposed no changes for this scene — current chip placement and POV match what the model would have set."
+          title="AI 已返回判定结果，但未对此场景提出修改——当前实体卡与 POV 已符合模型判断。"
         >
-          no changes
+          无变更
         </span>
       )
     case 'pov_declined':
       return (
         <span
           className="text-[9px] uppercase tracking-wide px-1 py-0.5 rounded bg-amber-950/60 border border-amber-800 text-amber-300"
-          title="The AI explicitly declined to set a POV character (returned the `?*` decline token). Existing POV is preserved."
+          title="AI 明确拒绝指定 POV 角色（返回了 `?*` 拒绝标记），已保留现有 POV。"
         >
-          POV declined
+          POV 保留
         </span>
       )
     case 'failed':
       return (
         <span className="text-[9px] uppercase tracking-wide px-1 py-0.5 rounded bg-red-950/60 border border-red-800 text-red-300">
-          failed
+          失败
         </span>
       )
     default:

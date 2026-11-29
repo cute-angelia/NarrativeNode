@@ -4,8 +4,8 @@ import { useProjectStore } from '../../store/projectStore'
 import HierarchyTreeView from '../ui/HierarchyTreeView'
 
 const TYPE_LABELS = {
-  location: 'Location Hierarchy',
-  faction: 'Faction Hierarchy',
+  location: '地点层级',
+  faction: '阵营层级',
 }
 
 export default function HierarchyEditorModal() {
@@ -45,7 +45,7 @@ export default function HierarchyEditorModal() {
 
   if (!open || !entityType) return null
 
-  const title = TYPE_LABELS[entityType] || 'Hierarchy'
+  const title = TYPE_LABELS[entityType] || '层级结构'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
@@ -61,7 +61,8 @@ export default function HierarchyEditorModal() {
           <button
             className="w-6 h-6 flex items-center justify-center text-zinc-500 hover:text-zinc-200 hover:bg-zinc-700 rounded text-sm"
             onClick={close}
-            title="Close"
+            title="关闭"
+            aria-label="关闭"
           >
             ×
           </button>

@@ -363,8 +363,8 @@ export default function ObjectTagsButton({
   // colour shift. Empty state stays mounted (per spec) but renders
   // muted so writers can still discover the affordance.
   const tooltip = isEmpty
-    ? 'No tags attached'
-    : `${totalCount} tag${totalCount === 1 ? '' : 's'}${sticky ? ' (pinned)' : ''}`
+    ? '暂无标签'
+    : `${totalCount} 个标签${sticky ? '（已固定）' : ''}`
 
   return (
     <>

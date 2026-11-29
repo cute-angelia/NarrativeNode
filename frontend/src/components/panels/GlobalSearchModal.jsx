@@ -190,23 +190,23 @@ function navigateToSearchResult(result) {
 // Group display labels and render order. Mirrors the engine's
 // `GROUP_ORDER` so the panel doesn't need to import it.
 const GROUP_LABELS = {
-  characters:     'Characters',
-  locations:      'Locations',
-  items:          'Items',
-  factions:       'Factions',
-  customs:        'Customs',
-  knowledges:     'Knowledge',
-  relationships:  'Relationships',
-  cues:           'Context Cues',
-  references:     'References',
-  attributes:     'Attributes',
-  circumstances:  'Circumstances',
-  motivators:     'Motivators',
-  perspectives:   'Perspectives',
-  scenes:         'Scenes',
-  chapters:       'Chapters',
-  acts:           'Acts',
-  other:          'Other',
+  characters:     '角色',
+  locations:      '地点',
+  items:          '物品',
+  factions:       '阵营',
+  customs:        '自定义实体',
+  knowledges:     '知识',
+  relationships:  '关系',
+  cues:           '上下文线索',
+  references:     '参考节点',
+  attributes:     '属性',
+  circumstances:  '处境',
+  motivators:     '动机',
+  perspectives:   '看法',
+  scenes:         '场景',
+  chapters:       '章节',
+  acts:           '幕',
+  other:          '其他',
 }
 
 // Inline glyphs for chips whose primitives don't already live in
@@ -243,7 +243,7 @@ function SceneChipIcon() {
         color: '#c084fc' /* purple-400 */,
       }}
     >
-      S
+      场
     </span>
   )
 }
@@ -258,7 +258,7 @@ function ChapterChipIcon() {
       className="inline-flex items-center justify-center rounded-sm leading-none select-none align-middle font-bold"
       style={{ width: 14, height: 14, fontSize: 9, backgroundColor: '#52525b66', color: '#d4d4d8' }}
     >
-      C
+      章
     </span>
   )
 }
@@ -283,7 +283,7 @@ function ActChipIcon() {
       className="inline-flex items-center justify-center rounded-sm leading-none select-none align-middle font-bold"
       style={{ width: 14, height: 14, fontSize: 9, backgroundColor: '#3f3f4666', color: '#a1a1aa' }}
     >
-      A
+      幕
     </span>
   )
 }
@@ -294,9 +294,9 @@ function AttributesChipIcon() {
   return (
     <span
       className="inline-flex items-center justify-center rounded-sm leading-none select-none"
-      style={{ width: 14, height: 14, fontSize: 8, fontWeight: 700, letterSpacing: 0.2 }}
+      style={{ width: 14, height: 14, fontSize: 9, fontWeight: 700 }}
     >
-      ATR
+      属
     </span>
   )
 }
@@ -358,23 +358,23 @@ function ContextCueChipIcon() {
 }
 
 const SCOPE_CHIPS = [
-  { key: 'characters',    label: 'Characters',    icon: () => <EntityTypeChipIcon type="character" /> },
-  { key: 'locations',     label: 'Locations',     icon: () => <EntityTypeChipIcon type="location" /> },
-  { key: 'items',         label: 'Items',         icon: () => <EntityTypeChipIcon type="item" /> },
-  { key: 'factions',      label: 'Factions',      icon: () => <EntityTypeChipIcon type="faction" /> },
-  { key: 'customs',       label: 'Customs',       icon: () => <EntityTypeChipIcon type="custom" /> },
-  { key: 'knowledges',    label: 'Knowledge',     icon: () => <KnowledgeChipIcon /> },
-  { key: 'relationships', label: 'Relationships', icon: () => <RelationshipIcon size={14} /> },
-  { key: 'tags',          label: 'Tags',          icon: () => <TagChipIcon /> },
-  { key: 'cues',          label: 'Context Cues',  icon: () => <ContextCueChipIcon /> },
-  { key: 'references',    label: 'References',    icon: () => <ReferenceChipIcon /> },
-  { key: 'attributes',    label: 'Attributes',    icon: () => <AttributesChipIcon /> },
-  { key: 'circumstances', label: 'Circumstances', icon: () => <CircumstanceTypeBadge size={14} title="Circumstances" /> },
-  { key: 'motivators',    label: 'Motivators',    icon: () => <MotivatorTypeBadge size={14} title="Motivators" /> },
-  { key: 'perspectives',  label: 'Perspectives',  icon: () => <PerspectiveTypeBadge size={14} title="Perspectives" /> },
-  { key: 'scenes',        label: 'Scenes',        icon: () => <SceneChipIcon /> },
-  { key: 'chapters',      label: 'Chapters',      icon: () => <ChapterChipIcon /> },
-  { key: 'acts',          label: 'Acts',          icon: () => <ActChipIcon /> },
+  { key: 'characters',    label: '角色',     icon: () => <EntityTypeChipIcon type="character" /> },
+  { key: 'locations',     label: '地点',     icon: () => <EntityTypeChipIcon type="location" /> },
+  { key: 'items',         label: '物品',     icon: () => <EntityTypeChipIcon type="item" /> },
+  { key: 'factions',      label: '阵营',     icon: () => <EntityTypeChipIcon type="faction" /> },
+  { key: 'customs',       label: '自定义实体', icon: () => <EntityTypeChipIcon type="custom" /> },
+  { key: 'knowledges',    label: '知识',     icon: () => <KnowledgeChipIcon /> },
+  { key: 'relationships', label: '关系',     icon: () => <RelationshipIcon size={14} /> },
+  { key: 'tags',          label: '标签',     icon: () => <TagChipIcon /> },
+  { key: 'cues',          label: '上下文线索', icon: () => <ContextCueChipIcon /> },
+  { key: 'references',    label: '参考节点', icon: () => <ReferenceChipIcon /> },
+  { key: 'attributes',    label: '属性',     icon: () => <AttributesChipIcon /> },
+  { key: 'circumstances', label: '处境',     icon: () => <CircumstanceTypeBadge size={14} title="处境" /> },
+  { key: 'motivators',    label: '动机',     icon: () => <MotivatorTypeBadge size={14} title="动机" /> },
+  { key: 'perspectives',  label: '看法',     icon: () => <PerspectiveTypeBadge size={14} title="看法" /> },
+  { key: 'scenes',        label: '场景',     icon: () => <SceneChipIcon /> },
+  { key: 'chapters',      label: '章节',     icon: () => <ChapterChipIcon /> },
+  { key: 'acts',          label: '幕',       icon: () => <ActChipIcon /> },
 ]
 const ALL_SCOPES_ON = SCOPE_CHIPS.reduce((acc, c) => { acc[c.key] = true; return acc }, {})
 
@@ -511,12 +511,12 @@ export default function GlobalSearchModal() {
     const actById = new Map((projectStory?.acts || []).map((a) => [a.id, a]))
     return {
       entity: (id) => entityById.get(id) || null,
-      entityName: (id) => entityById.get(id)?.name || '(unknown)',
+      entityName: (id) => entityById.get(id)?.name || '（未知）',
       entityMap: entityById,
       nodes: projectNodes || [],
       sceneTitle: (sceneId) => {
         const n = nodeById.get(sceneId)
-        return n?.data?.title || 'Untitled Scene'
+        return n?.data?.title || '未命名场景'
       },
       chapter: (id) => chapterById.get(id) || null,
       act: (id) => actById.get(id) || null,
@@ -526,7 +526,7 @@ export default function GlobalSearchModal() {
       // (the same shape `NodeBadge` uses for relationshipOriginNode).
       relationshipName: (id) => {
         const rel = relById.get(id)
-        if (!rel) return '(unknown relationship)'
+        if (!rel) return '（未知关系）'
         if (rel.name) return rel.name
         const joinIds = Array.from(new Set(
           (rel.history?.participant_changes || [])
@@ -538,7 +538,7 @@ export default function GlobalSearchModal() {
           (eid) => entityById.get(eid),
           3,
           rel,
-        ) || 'Relationship'
+        ) || '关系'
       },
     }
   }, [entitiesCharacters, entitiesLocations, entitiesItems, entitiesFactions, entitiesCustoms, entitiesKnowledges, projectNodes, projectRelationships, projectStory])
@@ -707,7 +707,7 @@ export default function GlobalSearchModal() {
         }}
         role="dialog"
         aria-modal="true"
-        aria-label="Global search"
+        aria-label="全局搜索"
       >
         <div data-help-region="global-search:input" className="flex items-center gap-2 px-3 py-2.5 border-b border-zinc-700">
           <span className="text-zinc-500" aria-hidden>
@@ -723,14 +723,14 @@ export default function GlobalSearchModal() {
             onChange={(e) => setQuery(e.target.value)}
             onBlur={handleInputBlur}
             onFocus={handleInputFocus}
-            placeholder="Search…"
+            placeholder="搜索…"
             className="flex-1 min-w-0 bg-transparent border-0 outline-none text-[18px] text-zinc-100 placeholder:text-zinc-500"
           />
           <button
             type="button"
             onClick={closeGlobalSearch}
-            title="Close (Esc)"
-            aria-label="Close global search"
+            title="关闭 (Esc)"
+            aria-label="关闭全局搜索"
             data-help-region="global-search:close"
             className="text-zinc-500 hover:text-zinc-200 leading-none px-1"
           >
@@ -761,8 +761,8 @@ export default function GlobalSearchModal() {
                       : 'bg-zinc-800 border-zinc-700 text-zinc-500 hover:bg-zinc-700 hover:text-zinc-300 opacity-60'
                   }`}
                   aria-pressed={on}
-                  aria-label={`${on ? 'Hide' : 'Show'} ${chip.label}`}
-                  title={`${on ? 'Hide' : 'Show'} ${chip.label}`}
+                  aria-label={`${on ? '隐藏' : '显示'}${chip.label}`}
+                  title={`${on ? '隐藏' : '显示'}${chip.label}`}
                 >
                   {chip.icon()}
                 </button>
@@ -779,10 +779,10 @@ export default function GlobalSearchModal() {
                 ? 'bg-zinc-800 border-zinc-700 text-zinc-300 hover:bg-zinc-700 hover:text-zinc-100'
                 : 'bg-accent-700/30 border-accent-700/40 text-accent-200 hover:bg-accent-700/50'
             }`}
-            aria-label={allOn ? 'Disable all filters' : 'Enable all filters'}
-            title={allOn ? 'Disable all filters' : 'Enable all filters'}
+            aria-label={allOn ? '取消全部筛选' : '启用全部筛选'}
+            title={allOn ? '取消全部筛选' : '启用全部筛选'}
           >
-            {allOn ? 'NONE' : 'ALL'}
+            {allOn ? '清空' : '全选'}
           </button>
         </div>
 
@@ -793,21 +793,21 @@ export default function GlobalSearchModal() {
             a non-empty query reads "No matches". */}
         {hasQuery && (
           <div className="px-3 py-1.5 border-b border-zinc-700 text-[10px] text-zinc-500">
-            {totalCount === 0 ? 'No matches' : `${totalCount} result${totalCount === 1 ? '' : 's'}`}
+            {totalCount === 0 ? '无匹配结果' : `共 ${totalCount} 条结果`}
           </div>
         )}
 
         <div data-help-region="global-search:results" className="flex-1 overflow-y-auto px-3 py-2 text-[12px] text-zinc-300">
           {!hasQuery && (
             <div className="px-1 py-2 text-zinc-500">
-              Start typing to search across entities, scenes, relationships, knowledges, and more.
+              输入关键词以搜索实体、场景、关系、知识等内容（使用 #标签名 可按标签搜索）。
             </div>
           )}
           {hasQuery && groups.length === 0 && tagGroups.length === 0 && (
             <div className="px-1 py-2 text-zinc-500 italic">
               {tagOnlyMode
-                ? 'No objects carry a tag matching this name.'
-                : 'No matches.'}
+                ? '没有对象带有匹配此名称的标签。'
+                : '无匹配结果。'}
             </div>
           )}
           {hasQuery && (() => {
@@ -901,9 +901,54 @@ function SceneAvatar() {
         color: '#c084fc',
       }}
     >
-      S
+      场
     </span>
   )
+}
+
+const FIELD_LABEL_MAP = {
+  Name: '名称',
+  Description: '描述',
+  'Name change': '名称变更',
+  'Description change': '描述变更',
+  'Alias change': '别名变更',
+  Title: '标题',
+  'Scene Content': '场景正文',
+  Transition: '过渡备注',
+  Chapter: '章节',
+  Act: '幕',
+  Reference: '参考内容',
+  Group: '分组',
+  POV: 'POV',
+  Body: '正文',
+}
+
+function translateFieldLabel(label) {
+  if (!label || typeof label !== 'string') return label
+  if (FIELD_LABEL_MAP[label]) return FIELD_LABEL_MAP[label]
+  const prefixes = [
+    ['Attribute: ', '属性：'],
+    ['Alias: ', '别名：'],
+    ['Alias change: ', '别名变更：'],
+    ['Circumstance: ', '处境：'],
+    ['Motivator: ', '动机：'],
+  ]
+  for (const [enPrefix, zhPrefix] of prefixes) {
+    if (label.startsWith(enPrefix)) {
+      const rest = label.slice(enPrefix.length)
+      return `${zhPrefix}${rest === '(unnamed)' ? '（未命名）' : rest}`
+    }
+  }
+  return label
+}
+
+const TAGGED_DISPLAY_FALLBACK_MAP = {
+  '(unnamed)': '（未命名）',
+  '(unnamed relationship)': '（未命名关系）',
+  '(unnamed list)': '（未命名列表）',
+  '(untitled reference)': '（未命名参考）',
+  '(unnamed cue)': '（未命名线索）',
+  '(unnamed conversation)': '（未命名会话）',
 }
 
 // Per-group leading icon — reuses the chip-row icons so a group
@@ -963,7 +1008,7 @@ function SearchResultGroup({ group, resolver, startIndex = 0, selectedIndex = -1
           )
         })}
         {group.overflow > 0 && (
-          <div className="text-[10px] text-zinc-500 italic px-1 py-1">+{group.overflow} more (cap reached)</div>
+          <div className="text-[10px] text-zinc-500 italic px-1 py-1">还有 {group.overflow} 条结果（已达单组上限）</div>
         )}
       </div>
     </div>
@@ -981,7 +1026,7 @@ function TagResultGroup({ group, startIndex = 0, selectedIndex = -1, onSelect, o
     <div className="mb-2">
       <div className="flex items-center gap-2 -mx-3 px-3 py-1 bg-zinc-800/50 border-y border-zinc-700/60">
         <span className="text-[10px] uppercase tracking-wide font-semibold text-zinc-400">
-          Tagged
+          标签
         </span>
         <TagBadge name={group.tagName} color={group.tagColor} size="sm" />
         <span className="text-[10px] text-zinc-500">
@@ -1002,7 +1047,7 @@ function TagResultGroup({ group, startIndex = 0, selectedIndex = -1, onSelect, o
           )
         })}
         {group.overflow > 0 && (
-          <div className="text-[10px] text-zinc-500 italic px-1 py-1">+{group.overflow} more (cap reached)</div>
+          <div className="text-[10px] text-zinc-500 italic px-1 py-1">还有 {group.overflow} 条结果（已达单组上限）</div>
         )}
       </div>
     </div>
@@ -1015,17 +1060,17 @@ function TagResultGroup({ group, startIndex = 0, selectedIndex = -1, onSelect, o
 // Enter dispatches to `activateResult` → `navigateToSearchResult`
 // which branches on `result.hostKind` to the right detail surface.
 const TAGGED_HOST_KIND_LABEL = {
-  character: 'Character',
-  location: 'Location',
-  item: 'Item',
-  faction: 'Faction',
-  custom: 'Custom',
-  knowledge: 'Knowledge',
-  relationship: 'Relationship',
-  presetList: 'Preset list',
-  referenceNode: 'Reference',
-  cue: 'Context cue',
-  conversation: 'Conversation',
+  character: '角色',
+  location: '地点',
+  item: '物品',
+  faction: '阵营',
+  custom: '自定义实体',
+  knowledge: '知识',
+  relationship: '关系',
+  presetList: '预设列表',
+  referenceNode: '参考节点',
+  cue: '上下文线索',
+  conversation: '会话',
 }
 
 const TAGGED_HOST_KIND_ICON = {
@@ -1047,6 +1092,7 @@ const TAGGED_HOST_KIND_ICON = {
 function TaggedHostRow({ result, isSelected, onSelect, onActivate }) {
   const icon = TAGGED_HOST_KIND_ICON[result.hostKind] || '•'
   const kindLabel = TAGGED_HOST_KIND_LABEL[result.hostKind] || result.hostKind
+  const displayName = TAGGED_DISPLAY_FALLBACK_MAP[result.displayName] || result.displayName
   return (
     <button
       type="button"
@@ -1059,7 +1105,7 @@ function TaggedHostRow({ result, isSelected, onSelect, onActivate }) {
       }`}
     >
       <span className="text-[14px] leading-none flex-shrink-0" aria-hidden>{icon}</span>
-      <span className="truncate flex-1 min-w-0 text-[13px]">{result.displayName}</span>
+      <span className="truncate flex-1 min-w-0 text-[13px]">{displayName}</span>
       <span className="text-[10px] text-zinc-500 flex-shrink-0">{kindLabel}</span>
     </button>
   )
@@ -1094,11 +1140,11 @@ function SearchResultRow({ result, resolver, isSelected = false, onSelect, onAct
   // rows render their identity via NodeBadge directly so the title
   // doesn't double-render.
   const objectLabel = isEntityKind
-    ? (entity?.name || '(unknown)')
+    ? (entity?.name || '（未知）')
     : isRelationshipKind ? resolver.relationshipName(result.id)
-    : isCMKind && cmHostEntity ? (cmHostEntity.name || '(unknown)')
-    : isChapterKind ? (resolver.chapter(result.id)?.title || '(untitled chapter)')
-    : isActKind ? (resolver.act(result.id)?.title || '(untitled act)')
+    : isCMKind && cmHostEntity ? (cmHostEntity.name || '（未知）')
+    : isChapterKind ? (resolver.chapter(result.id)?.title || '（未命名章节）')
+    : isActKind ? (resolver.act(result.id)?.title || '（未命名幕）')
     : null
   const { before, match, after, additionalCount } = result.snippet || {}
   // Anchor NodeBadge to render after the field/subchip slot. Scene-
@@ -1137,7 +1183,7 @@ function SearchResultRow({ result, resolver, isSelected = false, onSelect, onAct
               backgroundColor: result.colour || (isChapterKind ? '#52525b' : '#3f3f46'),
               border: '1px solid #52525b',
             }}
-            title={isChapterKind ? 'Chapter' : 'Act'}
+            title={isChapterKind ? '章节' : '幕'}
           />
         ) : result.kind === 'referenceNote' ? (
           // Reference avatar — same shape as `EntityAvatar`'s no-image
@@ -1163,7 +1209,7 @@ function SearchResultRow({ result, resolver, isSelected = false, onSelect, onAct
                   lineHeight: 1,
                 }}
                 aria-hidden
-                title={isConcept ? 'Concept' : 'Reference note'}
+                title={isConcept ? '概念' : '参考笔记'}
               >
                 {isConcept ? '\u{25C7}' : '\u{1F4CC}'}
               </span>
@@ -1217,7 +1263,7 @@ function SearchResultRow({ result, resolver, isSelected = false, onSelect, onAct
             <span className="text-zinc-300">{result.attributeName}</span>
           </BaseChangeChip>
         ) : (
-          <FieldPill>{result.fieldLabel}</FieldPill>
+          <FieldPill>{translateFieldLabel(result.fieldLabel)}</FieldPill>
         )}
         {trailingAnchorId && (
           <NodeBadge
@@ -1232,7 +1278,7 @@ function SearchResultRow({ result, resolver, isSelected = false, onSelect, onAct
         <mark className="bg-accent-700/40 text-accent-100 rounded-sm px-0.5">{match}</mark>
         <span>{after}</span>
         {additionalCount > 0 && (
-          <span className="ml-2 text-[10px] text-zinc-500 italic">+{additionalCount} more</span>
+          <span className="ml-2 text-[10px] text-zinc-500 italic">另有 {additionalCount} 处匹配</span>
         )}
       </div>
     </div>

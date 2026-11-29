@@ -13,6 +13,7 @@ import PopoverSectionRow from '../../ui/PopoverSectionRow'
 import SystemPromptPickerList from '../../ui/SystemPromptPickerList'
 import CoverPlaceholder from '../../ui/CoverPlaceholder'
 import { detectAndFireOvumOrange } from '../../../effects/quarterlyForecasts'
+import { labelTense, labelPovType } from '../../../utils/zhLabels'
 
 // Phase 5.2b — cover crop config. 2:3 portrait, output capped at
 // 1024x1536 and never upscaled (a smaller source keeps its native
@@ -24,10 +25,10 @@ const COVER_ASPECT = 2 / 3
 const COVER_OUTPUT = { maxWidth: 1024, maxHeight: 1536, upscale: false, quality: 0.92 }
 
 const SURFACES = [
-  { key: 'chat_panel',             label: 'Chat Panel' },
-  { key: 'scene_description_pbh',  label: 'Scene Description' },
-  { key: 'section_pbh',            label: 'Section Prompt' },
-  { key: 'ipb',                    label: 'Inline Prompt' },
+  { key: 'chat_panel',             label: '对话面板' },
+  { key: 'scene_description_pbh',  label: '场景描述' },
+  { key: 'section_pbh',            label: '分节提示' },
+  { key: 'ipb',                    label: '行内提示' },
 ]
 
 const TENSE_OPTIONS = ['', 'Past', 'Present']
@@ -321,7 +322,7 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
 
         {/* ── Story metadata ── */}
         <section className={sectionCls}>
-          <header className={sectionHeaderCls}>Story metadata</header>
+          <header className={sectionHeaderCls}>故事元数据</header>
 
           {/* Cover preview on the LEFT, sized to match the height of the
               Title / Author / Default POV field column beside it (its
@@ -332,70 +333,70 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
 
             <div ref={metaFieldsRef} className="flex-1 min-w-0 space-y-3">
               <div>
-                <label className={labelCls}>Title</label>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="Untitled Story" />
+                <label className={labelCls}>标题</label>
+                <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="未命名故事" />
               </div>
 
               <div>
-                <label className={labelCls}>Author</label>
-                <input value={author} onChange={(e) => setAuthor(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="Optional" />
+                <label className={labelCls}>作者</label>
+                <input value={author} onChange={(e) => setAuthor(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="可选" />
               </div>
 
               <div>
-                <label className={labelCls}>Default POV Character</label>
+                <label className={labelCls}>默认 POV 角色</label>
                 <select value={povCharacterId} onChange={(e) => setPovCharacterId(e.target.value)} className={selectCls}>
-                  <option value="">None</option>
+                  <option value="">无</option>
                   {characters.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <p className="text-[10px] text-zinc-500 mt-0.5">The character whose POV is used by default when wiring scenes.</p>
+                <p className="text-[10px] text-zinc-500 mt-0.5">连接场景时默认使用的 POV 视角角色。</p>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>Tense</label>
+              <label className={labelCls}>时态</label>
               <select value={tense} onChange={(e) => setTense(e.target.value)} className={selectCls}>
                 {TENSE_OPTIONS.map((t) => (
-                  <option key={t} value={t}>{t || 'Not set'}</option>
+                  <option key={t} value={t}>{labelTense(t)}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className={labelCls}>POV Type Default</label>
+              <label className={labelCls}>默认 POV 类型</label>
               <select value={povTypeDefault} onChange={(e) => setPovTypeDefault(e.target.value)} className={selectCls}>
                 {POV_TYPE_OPTIONS.map((p) => (
-                  <option key={p} value={p}>{p || 'Not set'}</option>
+                  <option key={p} value={p}>{labelPovType(p)}</option>
                 ))}
               </select>
             </div>
           </div>
 
           <div>
-            <label className={labelCls}>Language</label>
-            <input value={language} onChange={(e) => setLanguage(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="Optional" />
+            <label className={labelCls}>语言</label>
+            <input value={language} onChange={(e) => setLanguage(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="可选" />
           </div>
 
           <div>
-            <label className={labelCls}>Genre</label>
-            <input value={genre} onChange={(e) => setGenre(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="Optional" />
+            <label className={labelCls}>题材类型</label>
+            <input value={genre} onChange={(e) => setGenre(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={inputCls} placeholder="可选" />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className={labelCls}>Series</label>
+              <label className={labelCls}>所属系列</label>
               <input
                 value={series}
                 onChange={(e) => setSeries(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
                 className={inputCls}
-                placeholder="Optional"
+                placeholder="可选"
               />
             </div>
             <div className={series.trim() ? '' : 'opacity-50'}>
-              <label className={labelCls}>Number</label>
+              <label className={labelCls}>序号</label>
               <input
                 type="number"
                 step="0.5"
@@ -404,16 +405,16 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
                 onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
                 disabled={!series.trim()}
                 className={`${inputCls} disabled:cursor-not-allowed`}
-                placeholder="e.g. 1"
+                placeholder="例如：1"
               />
             </div>
           </div>
           <p className="text-[10px] text-zinc-500 -mt-1.5">
-            Group this story in a series for the library. Decimals are allowed for prequels / interquels (0.5, 2.5). The number applies only when a series is set.
+            在项目库中将此故事归入同一系列。支持小数（如 0.5、2.5）以表示前传或间章；仅在填写了系列名称后生效。
           </p>
 
           <div>
-            <label className={labelCls}>Tags</label>
+            <label className={labelCls}>标签</label>
             {tags.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-1.5">
                 {tags.map((tag) => (
@@ -429,7 +430,7 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag() } }}
-                placeholder="Add tag, press Enter..."
+                placeholder="输入标签，按 Enter 添加…"
                 className="flex-1 bg-zinc-800 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
               />
               <button type="button" onClick={addTag} className="text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-2 py-1">+</button>
@@ -443,15 +444,15 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
             later surfaces will reuse the same field (Stage 5.1 library
             card body, future export title-page logline, etc.). */}
         <section className={sectionCls}>
-          <header className={sectionHeaderCls}>Story description</header>
+          <header className={sectionHeaderCls}>故事简介</header>
 
           <div>
-            <label className={labelCls}>Description</label>
+            <label className={labelCls}>简介</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
-              placeholder="A short blurb describing the story. Optional."
+              placeholder="用简短的简介概括这个故事（可选）。"
               className={`${inputCls} resize-y leading-snug`}
             />
           </div>
@@ -459,35 +460,35 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
 
         {/* ── Structure ── */}
         <section className={sectionCls}>
-          <header className={sectionHeaderCls}>Structure</header>
+          <header className={sectionHeaderCls}>结构</header>
 
           <div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className={labelCls}>Chapter label</label>
+                <label className={labelCls}>章节标签</label>
                 <input
                   value={chapterLabel}
                   onChange={(e) => setChapterLabel(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
                   className={inputCls}
-                  placeholder="Chapter"
+                  placeholder="默认展示：章节"
                   maxLength={24}
                 />
               </div>
               <div>
-                <label className={labelCls}>Act label</label>
+                <label className={labelCls}>幕标签</label>
                 <input
                   value={actLabel}
                   onChange={(e) => setActLabel(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
                   className={inputCls}
-                  placeholder="Act"
+                  placeholder="默认展示：幕"
                   maxLength={24}
                 />
               </div>
             </div>
             <p className="text-[10px] text-zinc-500 mt-1">
-              Override the &quot;Chapter&quot; and &quot;Act&quot; terms used in canvas column headers. Leave empty for defaults.
+              自定义画布列标题中使用的“章节”和“幕”称呼。留空则默认展示为“章节” / “幕”。
             </p>
           </div>
 
@@ -495,23 +496,23 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
             <ToggleInput
               value={chapterTintBehindNodes}
               defaultValue={true}
-              onLabel="Tint behind scenes"
-              offLabel="Tint over scenes"
+              onLabel="章节底色在场景下方"
+              offLabel="章节底色覆盖场景"
               onCommit={setChapterTintBehindNodes}
             />
             <p className="text-[10px] text-zinc-500 mt-1">
-              On: scene nodes render on top of chapter column colours (default). Off: column tint bleeds through nodes as a subtle wash.
+              开启：场景节点绘制在章节列底色之上（默认）。关闭：章节列底色会作为半透明遮罩覆盖在节点之上。
             </p>
           </div>
         </section>
 
         {/* ── Colours ── */}
         <section className={sectionCls}>
-          <header className={sectionHeaderCls}>Colours</header>
+          <header className={sectionHeaderCls}>颜色</header>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>Accent Colour</label>
+              <label className={labelCls}>强调色</label>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -519,7 +520,7 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
                   onClick={() => setAccentPickerOpen((o) => !o)}
                   className="w-7 h-7 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                   style={{ background: accentColor }}
-                  aria-label={`Accent colour: ${accentColor}. Click to open picker.`}
+                  aria-label={`强调色：${accentColor}。点击打开颜色选择器。`}
                 />
                 <EntityColorPicker
                   value={accentColor}
@@ -538,12 +539,12 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
                   type="button"
                   onClick={() => setAccentColor(DEFAULT_ACCENT_COLOR)}
                   className="text-[9px] text-zinc-500 hover:text-zinc-300 border border-zinc-600 rounded px-1.5 py-0.5"
-                  title="Reset to default"
+                  title="恢复默认"
                 >↺</button>
               </div>
             </div>
             <div>
-              <label className={labelCls}>POV Colour</label>
+              <label className={labelCls}>视角（POV）颜色</label>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -551,7 +552,7 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
                   onClick={() => setPovPickerOpen((o) => !o)}
                   className="w-7 h-7 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                   style={{ background: povColorVal }}
-                  aria-label={`POV colour: ${povColorVal}. Click to open picker.`}
+                  aria-label={`POV 颜色：${povColorVal}。点击打开颜色选择器。`}
                 />
                 <EntityColorPicker
                   value={povColorVal}
@@ -570,7 +571,7 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
                   type="button"
                   onClick={() => setPovColorVal(DEFAULT_POV_COLOR)}
                   className="text-[9px] text-zinc-500 hover:text-zinc-300 border border-zinc-600 rounded px-1.5 py-0.5"
-                  title="Reset to default"
+                  title="恢复默认"
                 >↺</button>
               </div>
             </div>
@@ -579,18 +580,18 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
 
         {/* ── Auto-save ── */}
         <section className={sectionCls}>
-          <header className={sectionHeaderCls}>Auto-save</header>
+          <header className={sectionHeaderCls}>自动保存</header>
 
           <div className="flex items-end gap-4">
             <ToggleInput
               value={autosaveEnabled}
               defaultValue={true}
-              onLabel="Enabled"
-              offLabel="Disabled"
+              onLabel="已启用"
+              offLabel="已禁用"
               onCommit={setAutosaveEnabled}
             />
             <div className={autosaveEnabled ? '' : 'opacity-50 pointer-events-none'}>
-              <label className={labelCls}>Interval (minutes)</label>
+              <label className={labelCls}>间隔（分钟）</label>
               <input
                 type="number"
                 min="1"
@@ -603,24 +604,24 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
             </div>
           </div>
           <p className="text-[11px] text-zinc-500 leading-relaxed">
-            Writes to a sibling file named <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">&lt;name&gt;_autosave.nnz</code> in the same folder. Skipped until the project has been saved at least once.
+            写入同一文件夹下名为 <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">&lt;name&gt;_autosave.nnz</code> 的同级文件。在项目至少手动保存一次之前会跳过自动保存。
           </p>
         </section>
 
         {/* ── Time Tracking (Phase 1.23 §7) ── */}
         <section className={sectionCls}>
-          <header className={sectionHeaderCls}>Time Tracking</header>
+          <header className={sectionHeaderCls}>时间追踪</header>
 
           <div className="flex items-end gap-4">
             <ToggleInput
               value={timeTrackingEnabled}
               defaultValue={false}
-              onLabel="Enabled"
-              offLabel="Disabled"
+              onLabel="已启用"
+              offLabel="已禁用"
               onCommit={setTimeTrackingEnabled}
             />
             <p className="text-[11px] text-zinc-500 leading-relaxed flex-1">
-              Track Time of Day, Day, Scene Duration, and gaps between scenes along the POV chain. When off, time UI is hidden across the app; pinned data on individual scenes is preserved on disk.
+              沿 POV 链追踪每个场景的时段、日期、持续时长及场景间隔。关闭后将隐藏全应用的时间相关界面，但单个场景上已设定的时间数据仍会保留在磁盘中。
             </p>
           </div>
 
@@ -649,35 +650,35 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
             */}
 
             <div>
-              <label className={labelCls}>Time format</label>
+              <label className={labelCls}>时间格式</label>
               <ToggleInput
                 value={timeFormat === '24h'}
                 defaultValue={false}
-                onLabel="24-hour"
-                offLabel="12-hour"
+                onLabel="24 小时制"
+                offLabel="12 小时制"
                 onCommit={(v) => setTimeFormat(v ? '24h' : '12h')}
               />
               <p className="text-[10px] text-zinc-500 mt-1">
-                Display format for exact-clock pins. Internal storage is always 24-hour.
+                精确时刻的显示格式。内部存储始终采用 24 小时制。
               </p>
             </div>
 
             <div>
-              <label className={labelCls}>Week starts on</label>
+              <label className={labelCls}>每周起始日</label>
               <ToggleInput
                 value={weekStart === 'monday'}
                 defaultValue={false}
-                onLabel="Monday"
-                offLabel="Sunday"
+                onLabel="周一"
+                offLabel="周日"
                 onCommit={(v) => setWeekStart(v ? 'monday' : 'sunday')}
               />
               <p className="text-[10px] text-zinc-500 mt-1">
-                Display order for weekday selectors. Storage is always Sun=0..Sat=6.
+                星期选择器的显示顺序。内部存储始终为 周日=0 至 周六=6。
               </p>
             </div>
 
             <div>
-              <label className={labelCls}>Gap-shift alert threshold</label>
+              <label className={labelCls}>时间间隔变动提醒阈值</label>
               <div className="flex items-center gap-2">
                 <input
                   type="number"
@@ -693,14 +694,14 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
                   onChange={(e) => setGapShiftUnit(e.target.value)}
                   className="bg-zinc-800 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                 >
-                  <option value="minutes">Minutes</option>
-                  <option value="hours">Hours</option>
-                  <option value="days">Days</option>
-                  <option value="weeks">Weeks</option>
+                  <option value="minutes">分钟</option>
+                  <option value="hours">小时</option>
+                  <option value="days">天</option>
+                  <option value="weeks">周</option>
                 </select>
               </div>
               <p className="text-[10px] text-zinc-500 mt-1">
-                When the walker recomputes a scene's Time Since Last Scene and the new value differs from the saved baseline by more than this, a notification fires. Smaller shifts are absorbed silently.
+                当时间遍历器重新计算场景的“距上一场景时间”且新值与已保存基准值的差异超过此阈值时，将触发提醒通知；小于该阈值的变动将被静默吸收。
               </p>
             </div>
           </div>
@@ -717,21 +718,17 @@ export default function StorySettingsTab({ onClose, onDirtyChange, registerSave 
 
         {/* Awareness rollover check */}
         <section className="space-y-2">
-          <header className={sectionHeaderCls}>Awareness checks</header>
+          <header className={sectionHeaderCls}>认知检查</header>
           <div className="flex items-end gap-4">
             <ToggleInput
               value={awarenessRolloverCheckEnabled}
               defaultValue={true}
-              onLabel="Enabled"
-              offLabel="Disabled"
+              onLabel="已启用"
+              offLabel="已禁用"
               onCommit={setAwarenessRolloverCheckEnabled}
             />
             <div className="text-[11px] text-zinc-500 leading-relaxed flex-1">
-              Show this check on tracked-value changes. When a chain-anchor edit
-              hits a value whose awareness layer is being tracked (with at least
-              one observer), a small modal opens so you can adjust observer
-              awareness for the change. Turn off to commit value changes silently;
-              the tracking data is preserved either way.
+              在受追踪的值发生变更时显示此检查。当实体链锚点修改涉及已开启认知追踪且至少有一名观察者的值时，会弹出一个小型确认窗口，方便你调整观察者对该变更的认知程度。关闭后将静默提交数值更改，认知追踪数据仍会保留。
             </div>
           </div>
         </section>
@@ -781,8 +778,8 @@ function StoryCoverField({ storyId, height }) {
         imageSrc: ev.target.result,
         aspect: COVER_ASPECT,
         output: COVER_OUTPUT,
-        title: 'Crop Cover',
-        confirmLabel: 'Set Cover',
+        title: '裁剪封面',
+        confirmLabel: '设为封面',
         onConfirm: handleCropConfirm,
       })
     }
@@ -801,7 +798,7 @@ function StoryCoverField({ storyId, height }) {
       try { useProjectStore.setState({ hasUnsavedChanges: true }) } catch { /* store not ready */ }
       useUiStore.getState().bumpCoverVersion()
     } catch {
-      setError('Could not set the cover.')
+      setError('无法设置封面。')
     }
   }
 
@@ -815,7 +812,7 @@ function StoryCoverField({ storyId, height }) {
       try { useProjectStore.setState({ hasUnsavedChanges: true }) } catch { /* store not ready */ }
       useUiStore.getState().bumpCoverVersion()
     } catch {
-      setError('Could not remove the cover.')
+      setError('无法移除封面。')
     } finally {
       setBusy(false)
     }
@@ -836,12 +833,12 @@ function StoryCoverField({ storyId, height }) {
       className="relative flex-shrink-0 rounded overflow-hidden border border-zinc-700 bg-zinc-900 group cursor-pointer"
       style={{ height: h, width: w }}
       onClick={() => fileInputRef.current?.click()}
-      title={hasCover ? 'Click to replace the cover' : 'Click to set a cover'}
+      title={hasCover ? '点击更换封面' : '点击设置封面'}
     >
       {hasCover ? (
         <img
           src={`/api/project/cover?v=${token}`}
-          alt="Story cover"
+          alt="故事封面"
           className="w-full h-full object-cover"
           onError={() => setHasCover(false)}
         />
@@ -851,7 +848,7 @@ function StoryCoverField({ storyId, height }) {
 
       {/* hover affordance */}
       <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs font-medium pointer-events-none">
-        {hasCover ? 'Change' : 'Set cover'}
+        {hasCover ? '更换' : '设置封面'}
       </div>
 
       {/* remove (only when a cover is set) */}
@@ -861,7 +858,7 @@ function StoryCoverField({ storyId, height }) {
           onClick={(e) => { e.stopPropagation(); removeCover() }}
           disabled={busy}
           className="absolute top-1 right-1 w-5 h-5 flex items-center justify-center rounded bg-black/60 hover:bg-red-600 text-white text-sm leading-none opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
-          title="Remove cover"
+          title="移除封面"
         >
           ×
         </button>
@@ -931,16 +928,16 @@ function DefaultPromptOverridesSection({ overrides, onChange, prompts, categorie
   function _resolveLabel(promptId) {
     if (promptId == null) return null
     const found = (prompts || []).find((p) => p.id === promptId)
-    return found?.name || '(unknown prompt)'
+    return found?.name || '（未知提示词）'
   }
 
   return (
     <section className="space-y-2">
       <header className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider pb-1 mb-2 border-b border-zinc-700/60">
-        Default Prompt Overrides per Surface
+        各界面默认提示词覆盖
       </header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Set the default system prompt for each AI surface for this story only. Click a column to override; click it again to clear it back to Use Program Settings.
+        仅针对当前故事覆盖各 AI 界面的默认系统提示词。点击任意列可设置覆盖；再次点击已选中的提示词可恢复为“使用程序设置”。
       </p>
       <div className="grid grid-cols-4 gap-2">
         {SURFACES.map((s) => {
@@ -955,12 +952,12 @@ function DefaultPromptOverridesSection({ overrides, onChange, prompts, categorie
           let label
           let secondary
           if (slot == null) {
-            label = 'Use Program Settings'
-            const sysName = systemDefault ? (_resolveLabel(systemDefault) || systemDefault) : 'No system prompt'
-            secondary = `Currently: ${sysName}`
+            label = '使用程序设置'
+            const sysName = systemDefault ? (_resolveLabel(systemDefault) || systemDefault) : '不使用系统提示词'
+            secondary = `当前生效：${sysName}`
           } else {
             label = _resolveLabel(slot)
-            secondary = stale ? 'Prompt deleted — pick a new override.' : '(story override)'
+            secondary = stale ? '原提示词已删除 —— 请重新选择覆盖项。' : '（当前故事覆盖）'
           }
           return (
             <PopoverSectionRow
@@ -980,7 +977,7 @@ function DefaultPromptOverridesSection({ overrides, onChange, prompts, categorie
               <SystemPromptPickerList
                 prompts={prompts || []}
                 categories={categories || []}
-                noPromptLabel="Use Program Settings"
+                noPromptLabel="使用程序设置"
                 activePromptId={slot ?? null}
                 defaultPromptId={slot ?? null}
                 onPick={(id) => {

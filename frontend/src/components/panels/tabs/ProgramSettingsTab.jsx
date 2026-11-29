@@ -11,18 +11,19 @@ import {
   MODE_HAS_TYPES as WIRE_VISIBILITY_MODE_HAS_TYPES,
   migrateWireVisibility,
 } from '../../canvas/WireVisibilityControl'
+import { labelTense, labelPovType } from '../../../utils/zhLabels'
 
 const TENSE_OPTIONS = [
-  { value: 'past',    label: 'Past' },
-  { value: 'present', label: 'Present' },
+  { value: 'past',    label: labelTense('past') },
+  { value: 'present', label: labelTense('present') },
 ]
 
 const POV_TYPE_OPTIONS = [
-  { value: '1st Person',             label: '1st Person' },
-  { value: '2nd Person',             label: '2nd Person' },
-  { value: '3rd Person',             label: '3rd Person' },
-  { value: '3rd Person (Limited)',    label: '3rd Person (Limited)' },
-  { value: '3rd Person (Omniscient)', label: '3rd Person (Omniscient)' },
+  { value: '1st Person',              label: labelPovType('1st Person') },
+  { value: '2nd Person',              label: labelPovType('2nd Person') },
+  { value: '3rd Person',              label: labelPovType('3rd Person') },
+  { value: '3rd Person (Limited)',    label: labelPovType('3rd Person (Limited)') },
+  { value: '3rd Person (Omniscient)', label: labelPovType('3rd Person (Omniscient)') },
 ]
 
 const BUILT_IN_ACCENT_COLOR = '#7c3aed'
@@ -131,16 +132,16 @@ export default function ProgramSettingsTab({ onClose, onDirtyChange, registerSav
 
         {loadError && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200">
-            Couldn&apos;t load user preferences: {loadError}
+            无法加载用户偏好设置：{loadError}
           </div>
         )}
         {saveError && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200">
-            Couldn&apos;t save: {saveError}
+            无法保存：{saveError}
           </div>
         )}
         {!loaded && !loadError && loading && (
-          <div className="text-xs text-zinc-500">Loading preferences…</div>
+          <div className="text-xs text-zinc-500">正在加载偏好设置…</div>
         )}
 
         {loaded && (
@@ -155,13 +156,10 @@ export default function ProgramSettingsTab({ onClose, onDirtyChange, registerSav
             <LayoutDefaultSection />
             <FileAssociationSection />
             <ComingSoonSection
-              title="Seeds file"
+              title="种子文件"
               note={
                 <>
-                  Default seeds live in their own file and are edited in the{' '}
-                  <span className="font-semibold">Default Seeds</span> tab — not here.
-                  A future commit will wire <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[11px]">newProject()</code>{' '}
-                  to copy them into each new project at creation time.
+                  默认种子保存在独立文件中，需在「<span className="font-semibold">默认种子</span>」标签页编辑，而非此处。后续更新会将 <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[11px]">newProject()</code> 接入该文件，在创建新项目时自动复制默认种子。
                 </>
               }
             />
@@ -178,27 +176,27 @@ export default function ProgramSettingsTab({ onClose, onDirtyChange, registerSav
 function StoryMetadataSection({ prefs, commit }) {
   return (
     <section data-help-region="settings:program_story_metadata" className={sectionCls}>
-      <header className={sectionHdrCls}>Story metadata</header>
+      <header className={sectionHdrCls}>故事元数据</header>
 
       <div>
-        <FieldLabel label="Author name" value={prefs.author_name} onReset={() => commit('author_name', null)} />
-        <TextInput value={prefs.author_name} placeholder="Optional" onCommit={(v) => commit('author_name', v)} />
+        <FieldLabel label="作者姓名" value={prefs.author_name} onReset={() => commit('author_name', null)} />
+        <TextInput value={prefs.author_name} placeholder="可选" onCommit={(v) => commit('author_name', v)} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <FieldLabel label="Tense" value={prefs.default_tense} onReset={() => commit('default_tense', null)} />
-          <SelectInput value={prefs.default_tense} options={TENSE_OPTIONS} placeholder="Not set" onCommit={(v) => commit('default_tense', v)} />
+          <FieldLabel label="时态" value={prefs.default_tense} onReset={() => commit('default_tense', null)} />
+          <SelectInput value={prefs.default_tense} options={TENSE_OPTIONS} placeholder="未设置" onCommit={(v) => commit('default_tense', v)} />
         </div>
         <div>
-          <FieldLabel label="POV Type Default" value={prefs.default_pov_type} onReset={() => commit('default_pov_type', null)} />
-          <SelectInput value={prefs.default_pov_type} options={POV_TYPE_OPTIONS} placeholder="Not set" onCommit={(v) => commit('default_pov_type', v)} />
+          <FieldLabel label="默认 POV 类型" value={prefs.default_pov_type} onReset={() => commit('default_pov_type', null)} />
+          <SelectInput value={prefs.default_pov_type} options={POV_TYPE_OPTIONS} placeholder="未设置" onCommit={(v) => commit('default_pov_type', v)} />
         </div>
       </div>
 
       <div>
-        <FieldLabel label="Language" value={prefs.default_language} onReset={() => commit('default_language', null)} />
-        <TextInput value={prefs.default_language} placeholder="Optional" onCommit={(v) => commit('default_language', v)} />
+        <FieldLabel label="语言" value={prefs.default_language} onReset={() => commit('default_language', null)} />
+        <TextInput value={prefs.default_language} placeholder="可选" onCommit={(v) => commit('default_language', v)} />
       </div>
     </section>
   )
@@ -208,21 +206,21 @@ function StoryMetadataSection({ prefs, commit }) {
 function StructureSection({ prefs, commit }) {
   return (
     <section data-help-region="settings:program_structure" className={sectionCls}>
-      <header className={sectionHdrCls}>Structure</header>
+      <header className={sectionHdrCls}>结构</header>
 
       <div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <FieldLabel label="Chapter label" value={prefs.default_chapter_label} onReset={() => commit('default_chapter_label', null)} />
-            <TextInput value={prefs.default_chapter_label} placeholder='default: "Chapter"' onCommit={(v) => commit('default_chapter_label', v)} />
+            <FieldLabel label="章节标签" value={prefs.default_chapter_label} onReset={() => commit('default_chapter_label', null)} />
+            <TextInput value={prefs.default_chapter_label} placeholder='默认展示："章节"' onCommit={(v) => commit('default_chapter_label', v)} />
           </div>
           <div>
-            <FieldLabel label="Act label" value={prefs.default_act_label} onReset={() => commit('default_act_label', null)} />
-            <TextInput value={prefs.default_act_label} placeholder='default: "Act"' onCommit={(v) => commit('default_act_label', v)} />
+            <FieldLabel label="幕标签" value={prefs.default_act_label} onReset={() => commit('default_act_label', null)} />
+            <TextInput value={prefs.default_act_label} placeholder='默认展示："幕"' onCommit={(v) => commit('default_act_label', v)} />
           </div>
         </div>
         <p className="text-[10px] text-zinc-500 mt-1">
-          Override the &quot;Chapter&quot; and &quot;Act&quot; terms used in canvas column headers. Leave empty for defaults.
+          自定义画布列标题中使用的“章节”和“幕”称呼。留空则默认展示为“章节” / “幕”。
         </p>
       </div>
 
@@ -231,8 +229,8 @@ function StructureSection({ prefs, commit }) {
           <ToggleInput
             value={prefs.default_chapter_tint_behind_nodes}
             defaultValue={true}
-            onLabel="Tint behind scenes"
-            offLabel="Tint over scenes"
+            onLabel="章节底色在场景下方"
+            offLabel="章节底色覆盖场景"
             onCommit={(v) => commit('default_chapter_tint_behind_nodes', v)}
           />
           {prefs.default_chapter_tint_behind_nodes != null && (
@@ -240,7 +238,7 @@ function StructureSection({ prefs, commit }) {
           )}
         </div>
         <p className="text-[10px] text-zinc-500 mt-1">
-          On: scene nodes render on top of chapter column colours (default). Off: column tint bleeds through nodes as a subtle wash.
+          开启：场景节点绘制在章节列底色之上（默认）。关闭：章节列底色会作为半透明遮罩覆盖在节点之上。
         </p>
       </div>
     </section>
@@ -251,11 +249,11 @@ function StructureSection({ prefs, commit }) {
 function ColourSection({ prefs, commit }) {
   return (
     <section data-help-region="settings:program_colours" className={sectionCls}>
-      <header className={sectionHdrCls}>Colours</header>
+      <header className={sectionHdrCls}>颜色</header>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={`${labelCls} block mb-1`}>Accent Colour</label>
+          <label className={`${labelCls} block mb-1`}>强调色</label>
           <ColourInput
             value={prefs.default_accent_color}
             builtInDefault={BUILT_IN_ACCENT_COLOR}
@@ -264,7 +262,7 @@ function ColourSection({ prefs, commit }) {
           />
         </div>
         <div>
-          <label className={`${labelCls} block mb-1`}>POV Colour</label>
+          <label className={`${labelCls} block mb-1`}>视角（POV）颜色</label>
           <ColourInput
             value={prefs.default_pov_color}
             builtInDefault={BUILT_IN_POV_COLOR}
@@ -283,15 +281,15 @@ function AutosaveSection({ prefs, commit }) {
 
   return (
     <section data-help-region="settings:program_autosave" className={sectionCls}>
-      <header className={sectionHdrCls}>Auto-save</header>
+      <header className={sectionHdrCls}>自动保存</header>
 
       <div className="flex items-end gap-4">
         <div className="flex items-center gap-2">
           <ToggleInput
             value={prefs.default_autosave_enabled}
             defaultValue={true}
-            onLabel="On by default"
-            offLabel="Off by default"
+            onLabel="默认开启"
+            offLabel="默认关闭"
             onCommit={(v) => commit('default_autosave_enabled', v)}
           />
           {prefs.default_autosave_enabled != null && (
@@ -299,7 +297,7 @@ function AutosaveSection({ prefs, commit }) {
           )}
         </div>
         <div className={autosaveOn ? '' : 'opacity-50 pointer-events-none'}>
-          <FieldLabel label="Interval (minutes)" value={prefs.default_autosave_interval_minutes} onReset={() => commit('default_autosave_interval_minutes', null)} />
+          <FieldLabel label="间隔（分钟）" value={prefs.default_autosave_interval_minutes} onReset={() => commit('default_autosave_interval_minutes', null)} />
           <NumberInput
             value={prefs.default_autosave_interval_minutes}
             min={1}
@@ -309,8 +307,7 @@ function AutosaveSection({ prefs, commit }) {
         </div>
       </div>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Writes to a sibling file named <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">&lt;name&gt;_autosave.nnz</code> in the same folder.
-        Skipped until the project has been saved at least once.
+        写入同一文件夹下名为 <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[10px]">&lt;name&gt;_autosave.nnz</code> 的同级文件。在项目至少手动保存一次之前会跳过自动保存。
       </p>
     </section>
   )
@@ -320,17 +317,16 @@ function AutosaveSection({ prefs, commit }) {
 function AwarenessRolloverSection({ prefs, commit }) {
   return (
     <section data-help-region="settings:program_awareness_checks" className={sectionCls}>
-      <header className={sectionHdrCls}>Awareness checks</header>
+      <header className={sectionHdrCls}>认知检查</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Default for new stories. Each story carries its own override under
-        Story Settings → Awareness checks.
+        新建故事的默认设置。每个故事可在「故事设置 → 认知检查」中单独覆盖此项。
       </p>
       <div className="flex items-center gap-2">
         <ToggleInput
           value={prefs.default_awareness_rollover_check_enabled}
           defaultValue={true}
-          onLabel="On by default"
-          offLabel="Off by default"
+          onLabel="默认开启"
+          offLabel="默认关闭"
           onCommit={(v) => commit('default_awareness_rollover_check_enabled', v)}
         />
         {prefs.default_awareness_rollover_check_enabled != null && (
@@ -338,9 +334,7 @@ function AwarenessRolloverSection({ prefs, commit }) {
         )}
       </div>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        When on, a small modal opens whenever a chain-anchor edit hits a value
-        whose awareness layer has tracking enabled (with at least one
-        observer), so you can adjust observer awareness for the change.
+        开启时，每当实体链锚点修改涉及已开启认知追踪且至少有一名观察者的值时，会弹出一个小型确认窗口，方便你同步调整观察者对此变更的认知程度。
       </p>
     </section>
   )
@@ -375,18 +369,17 @@ function TimeTrackingSection({ prefs, commit }) {
 
   return (
     <section data-help-region="settings:program_time_tracking" className={sectionCls}>
-      <header className={sectionHdrCls}>Time Tracking</header>
+      <header className={sectionHdrCls}>时间追踪</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Defaults for new stories. Each story carries its own overrides under
-        Story Settings → Time Tracking.
+        新建故事的默认设置。每个故事可在「故事设置 → 时间追踪」中单独覆盖此项。
       </p>
 
       <div className="flex items-center gap-2">
         <ToggleInput
           value={prefs.default_time_tracking_enabled}
           defaultValue={false}
-          onLabel="On by default"
-          offLabel="Off by default"
+          onLabel="默认开启"
+          offLabel="默认关闭"
           onCommit={(v) => commit('default_time_tracking_enabled', v)}
         />
         {prefs.default_time_tracking_enabled != null && (
@@ -421,7 +414,7 @@ function TimeTrackingSection({ prefs, commit }) {
 
         <div>
           <div className="flex items-baseline justify-between mb-1">
-            <span className={labelCls}>Time format</span>
+            <span className={labelCls}>时间格式</span>
             {prefs.default_time_format != null && (
               <ResetBtn onClick={() => commit('default_time_format', null)} />
             )}
@@ -429,15 +422,15 @@ function TimeTrackingSection({ prefs, commit }) {
           <ToggleInput
             value={prefs.default_time_format === '24h'}
             defaultValue={false}
-            onLabel="24-hour"
-            offLabel="12-hour"
+            onLabel="24 小时制"
+            offLabel="12 小时制"
             onCommit={(v) => commit('default_time_format', v ? '24h' : '12h')}
           />
         </div>
 
         <div>
           <div className="flex items-baseline justify-between mb-1">
-            <span className={labelCls}>Week starts on</span>
+            <span className={labelCls}>每周起始日</span>
             {prefs.default_week_start != null && (
               <ResetBtn onClick={() => commit('default_week_start', null)} />
             )}
@@ -445,15 +438,15 @@ function TimeTrackingSection({ prefs, commit }) {
           <ToggleInput
             value={prefs.default_week_start === 'monday'}
             defaultValue={false}
-            onLabel="Monday"
-            offLabel="Sunday"
+            onLabel="周一"
+            offLabel="周日"
             onCommit={(v) => commit('default_week_start', v ? 'monday' : 'sunday')}
           />
         </div>
 
         <div>
           <div className="flex items-baseline justify-between mb-1">
-            <span className={labelCls}>Gap-shift alert threshold</span>
+            <span className={labelCls}>时间间隔变动提醒阈值</span>
             {threshold != null && (
               <ResetBtn onClick={() => commit('default_gap_shift_threshold', null)} />
             )}
@@ -470,10 +463,10 @@ function TimeTrackingSection({ prefs, commit }) {
               onChange={(e) => commitThresholdUnit(e.target.value)}
               className={selectCls + ' w-32'}
             >
-              <option value="minutes">Minutes</option>
-              <option value="hours">Hours</option>
-              <option value="days">Days</option>
-              <option value="weeks">Weeks</option>
+              <option value="minutes">分钟</option>
+              <option value="hours">小时</option>
+              <option value="days">天</option>
+              <option value="weeks">周</option>
             </select>
           </div>
         </div>
@@ -486,17 +479,17 @@ function TimeTrackingSection({ prefs, commit }) {
 function ApplicationSection({ prefs, commit }) {
   return (
     <section data-help-region="settings:program_application" className={sectionCls}>
-      <header className={sectionHdrCls}>Application</header>
+      <header className={sectionHdrCls}>应用程序</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Session preferences applied on every launch. Not stored in any project file.
+        每次启动时生效的会话偏好设置，不会写入任何项目文件。
       </p>
 
       <div data-help-region="settings:program_snap_to_grid" className="flex items-center gap-2">
         <ToggleInput
           value={prefs.snap_to_grid_default}
           defaultValue={false}
-          onLabel="Snap to grid on by default"
-          offLabel="Snap to grid off by default"
+          onLabel="默认开启对齐网格"
+          offLabel="默认关闭对齐网格"
           onCommit={(v) => commit('snap_to_grid_default', v)}
         />
         {prefs.snap_to_grid_default != null && (
@@ -506,7 +499,7 @@ function ApplicationSection({ prefs, commit }) {
 
       <div data-help-region="settings:program_wire_visibility">
         <FieldLabel
-          label="Default wire visibility mode"
+          label="默认连线可见性模式"
           value={prefs.default_wire_visibility_mode}
           onReset={() => {
             commit('default_wire_visibility_mode', null)
@@ -565,7 +558,7 @@ function ApplicationSection({ prefs, commit }) {
           )
         })()}
         <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
-          The canvas starts in this wire-visibility mode each session. Switching modes during a session isn&apos;t remembered, it resets to this default on the next launch.
+          每次启动时画布将以此连线可见性模式开始。会话期间临时切换的模式不会被记住，下次启动将重置为此默认设置。
         </p>
       </div>
 
@@ -575,23 +568,23 @@ function ApplicationSection({ prefs, commit }) {
         <ToggleInput
           value={prefs.use_project_library !== false}
           defaultValue={true}
-          onLabel="Use the project library"
-          offLabel="Project library off"
+          onLabel="使用项目库"
+          offLabel="关闭项目库"
           onCommit={(v) => commit('use_project_library', v)}
         />
         <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
-          Opening or saving a project adds it to your library so you can find and reopen it later. When off, nothing is recorded to the library and it stays hidden.
+          打开或保存项目时会将其记录到项目库中，方便日后查找与再次打开。关闭后将不会记录到项目库且保持隐藏。
         </p>
         <div className={`mt-3 ml-4 pl-3 border-l border-zinc-700 ${prefs.use_project_library === false ? 'opacity-40 pointer-events-none' : ''}`}>
           <ToggleInput
             value={prefs.show_library_on_startup !== false}
             defaultValue={true}
-            onLabel="Show the library on startup"
-            offLabel="Don't show the library on startup"
+            onLabel="启动时显示项目库"
+            offLabel="启动时不显示项目库"
             onCommit={(v) => commit('show_library_on_startup', v)}
           />
           <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
-            Open the Story Library automatically when the app launches, over a fresh blank story. You can also toggle this from the checkbox in the library's bottom-left corner.
+            应用启动时在空白故事上自动打开故事库窗口。你也可以通过项目库左下角的复选框随时切换此项。
           </p>
         </div>
       </div>
@@ -606,12 +599,12 @@ function ApplicationSection({ prefs, commit }) {
         <ToggleInput
           value={prefs.disable_ai_integrations === true}
           defaultValue={false}
-          onLabel="AI integrations disabled"
-          offLabel="AI integrations enabled"
+          onLabel="已禁用 AI 集成"
+          offLabel="已启用 AI 集成"
           onCommit={(v) => commit('disable_ai_integrations', v)}
         />
         <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
-          When on, hides all AI features: the MCP server controls, the AI chat panel and its show/hide button, the "talk to this character" and "add as context" buttons, the AI insert tools in the editor, the MCP and System Prompts settings tabs, and the AI refine option when importing. Turning it on ends any active AI session and stops the MCP server. Turn it off to bring everything back.
+          开启后将隐藏所有 AI 功能：MCP 服务控制、AI 对话面板及其开关按钮、“与该角色对话”和“添加为上下文”按钮、编辑器中的 AI 插入工具、MCP 与系统提示词设置标签页，以及导入时的 AI 润色选项。开启时会立即终止当前活动的 AI 会话并停止 MCP 服务；关闭即可恢复全部功能。
         </p>
       </div>
 
@@ -619,16 +612,16 @@ function ApplicationSection({ prefs, commit }) {
           step. On by default; off keeps the same dialog but enables the
           delete button immediately. */}
       <div data-help-region="settings:program_require_typed_name_delete">
-        <label className={`${labelCls} block mb-1`}>Require typing an object's name to confirm deletion</label>
+        <label className={`${labelCls} block mb-1`}>删除前需要输入对象名称进行确认</label>
         <ToggleInput
           value={prefs.require_typed_name_to_delete !== false}
           defaultValue={true}
-          onLabel="On — type the name before deleting"
-          offLabel="Off — delete button enabled immediately"
+          onLabel="开启 —— 删除前需输入名称"
+          offLabel="关闭 —— 删除按钮直接可用"
           onCommit={(v) => commit('require_typed_name_to_delete', v)}
         />
         <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
-          When on (the default), the delete confirmation dialog requires you to type the object's name before the delete button activates, a guard against accidental deletion. When off, the same dialog still appears, but the delete button is enabled immediately with no name to type.
+          开启时（默认），删除确认弹窗会要求你先输入对象名称才能激活删除按钮，防止误删。关闭时仍会弹出同一确认弹窗，但删除按钮无需输入名称即可直接点击。
         </p>
       </div>
 
@@ -639,7 +632,7 @@ function ApplicationSection({ prefs, commit }) {
           NOT change any document's stored font-size. */}
       <div data-help-region="settings:program_editor_zoom">
         <FieldLabel
-          label="Default editor zoom level (%)"
+          label="默认编辑器缩放比例 (%)"
           value={prefs.editor_default_zoom_level}
           onReset={() => commit('editor_default_zoom_level', null)}
         />
@@ -664,13 +657,13 @@ function ApplicationSection({ prefs, commit }) {
           in the AI chat input. Default matches every typical
           chat app (Enter sends). */}
       <div data-help-region="settings:program_chat_keybind">
-        <label className={`${labelCls} block mb-1`}>AI chat input keybind</label>
+        <label className={`${labelCls} block mb-1`}>AI 对话输入框发送快捷键</label>
         <div className="flex items-center gap-2">
           <ToggleInput
             value={prefs.chat_send_on_enter}
             defaultValue={true}
-            onLabel="Enter sends, Shift+Enter for newline"
-            offLabel="Ctrl+Enter sends, Enter for newline"
+            onLabel="Enter 发送，Shift+Enter 换行"
+            offLabel="Ctrl+Enter 发送，Enter 换行"
             onCommit={(v) => commit('chat_send_on_enter', v)}
           />
           {prefs.chat_send_on_enter != null && (
@@ -678,7 +671,7 @@ function ApplicationSection({ prefs, commit }) {
           )}
         </div>
         <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
-          Pick the second mode if you do a lot of multi-line drafting in the chat input and want Enter to behave like a regular textarea.
+          如果你经常在对话输入框中撰写多行草稿，希望 Enter 像普通文本框一样用于换行，可选择第二种模式。
         </p>
       </div>
     </section>
@@ -701,11 +694,12 @@ function LayoutDefaultSection() {
 
   // Helpful summary of what's currently saved (or "Built-in default" when
   // the writer hasn't saved a custom layout).
-  let summary = 'Using built-in default layout.'
+  let summary = '正在使用内置默认布局。'
   if (savedLayout) {
+    const zoneLabel = (z) => (z === 'bottom' ? '底部' : z === 'right' ? '右侧' : z)
     const editorZ = savedLayout.editor_zone || 'right'
     const chatZ = savedLayout.chat_zone || 'right'
-    summary = `Saved: editor in ${editorZ} zone, chat in ${chatZ} zone.`
+    summary = `已保存：编辑器位于${zoneLabel(editorZ)}停靠区，AI 对话位于${zoneLabel(chatZ)}停靠区。`
   }
 
   async function saveCurrentAsDefault() {
@@ -721,7 +715,7 @@ function LayoutDefaultSection() {
       setStatus('saved')
     } catch (err) {
       setStatus('error')
-      setErrMsg(err?.response?.data?.detail || err.message || 'Failed to save layout default.')
+      setErrMsg(err?.response?.data?.detail || err.message || '保存布局默认设置失败。')
     } finally {
       setBusy(false)
     }
@@ -741,7 +735,7 @@ function LayoutDefaultSection() {
       setStatus('reset')
     } catch (err) {
       setStatus('error')
-      setErrMsg(err?.response?.data?.detail || err.message || 'Failed to reset layout default.')
+      setErrMsg(err?.response?.data?.detail || err.message || '重置布局默认设置失败。')
     } finally {
       setBusy(false)
     }
@@ -749,9 +743,9 @@ function LayoutDefaultSection() {
 
   return (
     <section data-help-region="settings:program_panel_layout" className={sectionCls}>
-      <header className={sectionHdrCls}>Panel layout</header>
+      <header className={sectionHdrCls}>面板布局</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Save the current arrangement of the Editor and Chat panels (which zone each is docked to, whether they're open, their sizes, and the editor / chat split when they share a zone) as your default. Applied on the next launch when this machine has no in-session layout cached.
+        将当前编辑器与 AI 对话面板的排列方式（各自停靠区域、展开状态、尺寸大小，以及共处同一区域时的分割比例）保存为默认布局。当本机没有缓存的会话布局时，下次启动将自动应用此默认布局。
       </p>
       <p className="text-[11px] text-zinc-400">{summary}</p>
       <div className="flex items-center gap-2 flex-wrap">
@@ -761,7 +755,7 @@ function LayoutDefaultSection() {
           disabled={busy}
           className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded transition-colors"
         >
-          Save current layout as default
+          将当前布局设为默认
         </button>
         <button
           type="button"
@@ -769,10 +763,10 @@ function LayoutDefaultSection() {
           disabled={busy}
           className="px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-100 rounded transition-colors"
         >
-          Reset layout to default
+          恢复默认布局
         </button>
-        {status === 'saved' && <span className="text-[11px] text-emerald-400">Saved.</span>}
-        {status === 'reset' && <span className="text-[11px] text-emerald-400">Reset to built-in default.</span>}
+        {status === 'saved' && <span className="text-[11px] text-emerald-400">已保存。</span>}
+        {status === 'reset' && <span className="text-[11px] text-emerald-400">已恢复为内置默认布局。</span>}
         {status === 'error' && <span className="text-[11px] text-red-400">{errMsg}</span>}
       </div>
     </section>
@@ -795,7 +789,7 @@ function FileAssociationSection() {
     }).catch((e) => {
       if (cancelled) return
       setSupported(false)
-      setError(e?.message || 'Failed to query file-association status')
+      setError(e?.message || '查询文件关联状态失败')
     })
     return () => { cancelled = true }
   }, [])
@@ -811,7 +805,7 @@ function FileAssociationSection() {
       const res = await axios.post(url)
       setRegistered(res.data.registered)
     } catch (e) {
-      setError(e?.response?.data?.detail || e?.message || 'Action failed')
+      setError(e?.response?.data?.detail || e?.message || '操作失败')
     } finally {
       setBusy(false)
     }
@@ -819,17 +813,17 @@ function FileAssociationSection() {
 
   return (
     <section data-help-region="settings:program_file_association" className={sectionCls}>
-      <header className={sectionHdrCls}>File-type association</header>
+      <header className={sectionHdrCls}>文件类型关联</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        When registered, double-clicking a <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[11px]">.nnz</code>{' '}
-        file in Windows Explorer opens it with NarrativeNode. Registration is per-user and points at this repo&apos;s{' '}
-        <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[11px]">run.bat</code>.
+        注册后，在 Windows 资源管理器中双击 <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[11px]">.nnz</code>{' '}
+        文件即可使用 NarrativeNode 打开。该注册仅对当前用户生效，并指向本仓库的{' '}
+        <code className="px-1 py-0.5 bg-zinc-700/60 rounded text-[11px]">run.bat</code>。
       </p>
       <div className="flex items-center gap-3 pt-1">
         <span className="flex-1 text-xs text-zinc-300">
-          Status: {registered
-            ? <span className="text-emerald-400 font-medium">Registered</span>
-            : <span className="text-zinc-500">Not registered</span>}
+          状态：{registered
+            ? <span className="text-emerald-400 font-medium">已注册</span>
+            : <span className="text-zinc-500">未注册</span>}
         </span>
         <button
           onClick={toggle}
@@ -840,7 +834,7 @@ function FileAssociationSection() {
               : 'border-emerald-700 bg-emerald-700/30 text-emerald-100 hover:bg-emerald-700/50'
           } disabled:opacity-50 disabled:cursor-wait`}
         >
-          {busy ? '…' : registered ? 'Unregister' : 'Register'}
+          {busy ? '…' : registered ? '取消注册' : '注册'}
         </button>
       </div>
       {error && <div className="text-[11px] text-red-300 pt-1">{error}</div>}
@@ -867,7 +861,7 @@ function ResetBtn({ onClick }) {
       type="button"
       onClick={onClick}
       className="text-[10px] text-zinc-600 hover:text-zinc-400 leading-none"
-      title="Clear this override"
+      title="清除此覆盖项"
     >↺</button>
   )
 }
@@ -969,7 +963,7 @@ function ColourInput({ value, builtInDefault, onCommit, onReset }) {
         onClick={() => setIsOpen((o) => !o)}
         className="w-7 h-7 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
         style={{ background: effective }}
-        aria-label={`Colour: ${effective}. Click to open picker.`}
+        aria-label={`颜色：${effective}。点击打开颜色选择器。`}
       />
       <EntityColorPicker
         value={effective}
@@ -990,7 +984,7 @@ function ColourInput({ value, builtInDefault, onCommit, onReset }) {
         onClick={onReset}
         disabled={!isOverride}
         className="text-[9px] text-zinc-500 hover:text-zinc-300 disabled:text-zinc-700 disabled:cursor-default border border-zinc-600 rounded px-1.5 py-0.5"
-        title={isOverride ? 'Reset to built-in default' : 'Already using built-in default'}
+        title={isOverride ? '重置为内置默认色' : '当前已使用内置默认色'}
       >↺</button>
     </div>
   )
@@ -1001,18 +995,17 @@ function ScopeBanner() {
   return (
     <div className="rounded border border-sky-700/50 bg-sky-900/20 px-3 py-2 text-[11px] text-sky-200 space-y-1.5">
       <div>
-        <span className="font-semibold">Whole-program settings.</span>{' '}
-        These apply to every <span className="font-semibold">new</span>{' '}
-        project you create — they pre-fill the relevant fields so you don&apos;t have to set them by hand every time.
+        <span className="font-semibold">全局程序设置。</span>{' '}
+        这些设置将应用于你创建的每一个<span className="font-semibold">新</span>项目 —— 会自动预填充相关字段，省去每次手动设置的麻烦。
       </div>
       <div>
-        Existing projects aren&apos;t touched. To change settings on a project that already exists, open it and use the{' '}
-        <span className="font-semibold">Story Settings</span> tab instead.
+        现有项目不会受到影响。如需更改已存在项目的设置，请打开该项目并改用{' '}
+        <span className="font-semibold">故事设置</span>标签页。
       </div>
       <div className="text-sky-300/80">
-        Stored in{' '}
+        保存在应用旁边的{' '}
         <code className="px-1 py-0.5 bg-sky-950/60 rounded text-[10px]">preferences/user_preferences.json</code>{' '}
-        alongside the app, outside any project.
+        文件中，独立于任何项目。
       </div>
     </div>
   )

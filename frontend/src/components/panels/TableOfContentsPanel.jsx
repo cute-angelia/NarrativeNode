@@ -94,8 +94,10 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
   const layoutMode = useProjectStore((s) => s.story?.canvas_layout_mode || 'single')
   const chapterRows = useProjectStore((s) => s.story?.chapter_rows || null)
   const actsExpanded = useProjectStore((s) => !!s.story?.multirow_acts_expanded)
-  const chapterLabel = useProjectStore((s) => s.story?.chapter_label) || 'Chapter'
-  const actLabel = useProjectStore((s) => s.story?.act_label) || 'Act'
+  const rawChapterLabel = useProjectStore((s) => s.story?.chapter_label)
+  const rawActLabel = useProjectStore((s) => s.story?.act_label)
+  const chapterLabel = (!rawChapterLabel || rawChapterLabel === 'Chapter') ? '章节' : rawChapterLabel
+  const actLabel = (!rawActLabel || rawActLabel === 'Act') ? '幕' : rawActLabel
   const nodes = useProjectStore((s) => s.nodes)
   const edges = useProjectStore((s) => s.edges)
   const storyOrder = useStoryOrder()
@@ -212,7 +214,7 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
       if (filterIdSet && !filterIdSet.has(id)) continue
       out.push({
         nodeId: n.id,
-        title: n.data?.title || n.data?.description || 'Untitled Scene',
+        title: n.data?.title || n.data?.description || '未命名场景',
       })
     }
     return out
@@ -350,7 +352,7 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
           currentSection = {
             type: 'act',
             id: act.id,
-            label: act.title ? `${actLabel} ${actIdx + 1}: ${act.title}` : `${actLabel} ${actIdx + 1}`,
+            label: act.title ? `${actLabel} ${actIdx + 1}：${act.title}` : `${actLabel} ${actIdx + 1}`,
             colour: act.colour,
             xMin: range.xMin,
             xMax: range.xMax,
@@ -364,7 +366,7 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
       }
       currentSection.chapters.push({
         id: c.id,
-        label: c.title ? `${chapterLabel} ${i + 1}: ${c.title}` : `${chapterLabel} ${i + 1}`,
+        label: c.title ? `${chapterLabel} ${i + 1}：${c.title}` : `${chapterLabel} ${i + 1}`,
         colour: c.colour,
         xMin,
         xMax,
@@ -436,7 +438,7 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
         }}
       >
         <span style={{ fontSize: 11, fontWeight: 600, color: '#d4d4d8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Table of Contents
+          目录
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span data-help-region="table-of-contents:pov_filter" style={{ display: 'inline-flex' }}>
@@ -481,7 +483,7 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
                   className={'inline-flex items-center gap-1 align-middle whitespace-nowrap' + (onBadgeClick ? ' cursor-pointer hover:brightness-125' : '')}
                   onClick={onBadgeClick || undefined}
                   role={onBadgeClick ? 'button' : undefined}
-                  title={onBadgeClick ? `Open ${entity.name}'s detail panel at origin.` : undefined}
+                  title={onBadgeClick ? `打开「${entity.name}」的初始详情面板。` : undefined}
                 >
                   <EntityAvatar entity={entity} />
                   <span className="font-medium" style={{ color: colour }}>{entity.name}</span>
@@ -494,14 +496,14 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
             if (rel) {
               validTarget = true
               onBadgeClick = () => openRelationshipDetail(rel.id, null)
-              badge = <RelationshipLabelChip name={rel.name || 'Relationship'} onClick={onBadgeClick} />
+              badge = <RelationshipLabelChip name={rel.name || '关系'} onClick={onBadgeClick} />
             }
           } else if (tocFilter.type === 'knowledge') {
             const k = (projectKnowledges || []).find((kk) => kk.id === tocFilter.id)
             if (k) {
               validTarget = true
               onBadgeClick = () => openKnowledgeDetail(k.id, null)
-              badge = <KnowledgeLabelChip name={k.name || 'Knowledge'} onClick={onBadgeClick} />
+              badge = <KnowledgeLabelChip name={k.name || '知识'} onClick={onBadgeClick} />
             }
           }
           if (!validTarget) {
@@ -520,13 +522,13 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
                 fontSize: 11,
               }}
             >
-              <span style={{ color: '#a1a1aa' }}>Showing only Scenes with:</span>
+              <span style={{ color: '#a1a1aa' }}>仅显示包含以下内容的场景：</span>
               {badge}
               <button
                 type="button"
                 onClick={clearTocFilter}
-                title="Clear filter"
-                aria-label="Clear filter"
+                title="清除筛选"
+                aria-label="清除筛选"
                 onMouseEnter={(e) => { e.currentTarget.style.color = '#f87171'; e.currentTarget.style.borderColor = '#f87171' }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = '#a1a1aa'; e.currentTarget.style.borderColor = '#3f3f46' }}
                 style={{
@@ -551,7 +553,7 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
         })()}
         {tocFilter && scenesInStoryOrder.length === 0 && (
           <div style={{ padding: '8px 12px', fontSize: 11, color: '#71717a', fontStyle: 'italic' }}>
-            No appearances yet.
+            暂无出场。
           </div>
         )}
         {chapters.length === 0 ? (
@@ -614,7 +616,7 @@ export default function TableOfContentsPanel({ anchorTop, anchorLeft }) {
                     }}
                     onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(63, 63, 70, 0.5)' }}
                     onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
-                    title="Focus viewport on this act's chapter range"
+                    title="将视口聚焦到此幕的章节范围"
                   >
                     {section.label}
                   </button>
@@ -709,7 +711,7 @@ function ChapterGroup({ chapter, onFocusChapter, onFocusScene, nodes, entityMap 
         }}
         onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(63, 63, 70, 0.5)' }}
         onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
-        title="Focus viewport on this chapter's column"
+        title="将视口聚焦到此章节列"
       >
         {chapter.label}
       </button>
@@ -756,7 +758,7 @@ function SceneRow({ nodeId, chainIndex, nodes, entityMap, onClick, indent = 10 }
       }}
       onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(63, 63, 70, 0.5)' }}
       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
-      title="Focus viewport on this scene"
+      title="将视口聚焦到此场景"
     >
       <span style={{ color: '#71717a', fontSize: 10, fontVariantNumeric: 'tabular-nums', minWidth: 18, textAlign: 'right' }}>
         {chainIndex}.

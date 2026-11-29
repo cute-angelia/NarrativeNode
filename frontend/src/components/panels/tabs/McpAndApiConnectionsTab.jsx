@@ -85,7 +85,7 @@ function newProfileId() {
 function newBlankProfile() {
   return {
     id: newProfileId(),
-    name: 'New connection',
+    name: '新建连接',
     api_type: 'openai_compatible',
     base_url: DEFAULT_BASE_URL_BY_API_TYPE.openai_compatible,
     api_key: null,
@@ -150,16 +150,16 @@ export default function McpAndApiConnectionsTab({ onClose, onDirtyChange, regist
 
         {loadError && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200">
-            Couldn&apos;t load user preferences: {loadError}
+            无法加载用户偏好设置：{loadError}
           </div>
         )}
         {saveError && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200">
-            Couldn&apos;t save: {saveError}
+            无法保存：{saveError}
           </div>
         )}
         {!loaded && !loadError && loading && (
-          <div className="text-xs text-zinc-500">Loading preferences…</div>
+          <div className="text-xs text-zinc-500">正在加载偏好设置…</div>
         )}
 
         {loaded && (
@@ -181,20 +181,20 @@ export default function McpAndApiConnectionsTab({ onClose, onDirtyChange, regist
 function McpServerSection({ prefs, commit }) {
   return (
     <section data-help-region="settings:mcp_server" className={sectionCls}>
-      <header className={sectionHdrCls}>MCP Server</header>
+      <header className={sectionHdrCls}>MCP 服务</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        MCP (Model Context Protocol) is a standard that lets AI assistants and other tools, like Claude Desktop, connect to an app and use its features. NarrativeNode can run a small local server those tools connect to, letting them read your story and make changes for you (creating scenes, characters, relationships, and so on) using NarrativeNode&rsquo;s own tools. It only accepts connections from this computer, never the internet.
+        MCP（模型上下文协议，Model Context Protocol）是一种标准协议，可让 Claude Desktop 等 AI 助手和工具连接至本应用并调用其功能。NarrativeNode 可运行一个小型本地服务器供这些工具连接，使其能够读取你的故事并为你执行修改（创建场景、角色、关系等）。该服务器仅接受来自本机的连接，绝不会暴露到公网。
       </p>
       <p className="text-[11px] text-zinc-500 leading-relaxed mt-1.5">
-        This setting controls whether that server starts automatically when NarrativeNode launches. You can also turn it on or off any time from the MCP button in the toolbar, but that toolbar switch only affects the current session and won&rsquo;t change this saved setting.
+        此设置控制 NarrativeNode 启动时是否自动开启该服务器。你也可以随时通过工具栏中的 MCP 按钮开关服务，但工具栏上的开关仅作用于当前会话，不会修改此处的已保存设置。
       </p>
 
       <div className="flex items-center gap-2">
         <ToggleInput
           value={prefs.mcp_auto_start}
           defaultValue={false}
-          onLabel="Start MCP server automatically on launch"
-          offLabel="Don't start MCP server automatically on launch"
+          onLabel="启动时自动开启 MCP 服务"
+          offLabel="启动时不自动开启 MCP 服务"
           onCommit={(v) => commit('mcp_auto_start', v)}
         />
         {prefs.mcp_auto_start != null && (
@@ -230,13 +230,13 @@ function McpServerSection({ prefs, commit }) {
 // Prompt, Inline Prompt. Rendered via a 6-column grid with col-span-2
 // per cell; the top row's first cell is `col-start-2` to centre.
 const MODEL_SURFACES_TOP = [
-  { key: 'chat_panel',     label: 'Chat Panel' },
-  { key: 'character_chat', label: 'Character Chat' },
+  { key: 'chat_panel',     label: '对话面板' },
+  { key: 'character_chat', label: '角色对话' },
 ]
 const MODEL_SURFACES_BOTTOM = [
-  { key: 'scene_description_pbh', label: 'Scene Description' },
-  { key: 'section_pbh',           label: 'Section Prompt' },
-  { key: 'ipb',                   label: 'Inline Prompt' },
+  { key: 'scene_description_pbh', label: '场景描述' },
+  { key: 'section_pbh',           label: '分节提示' },
+  { key: 'ipb',                   label: '行内提示' },
 ]
 const MODEL_SURFACES = [...MODEL_SURFACES_TOP, ...MODEL_SURFACES_BOTTOM]
 
@@ -310,23 +310,23 @@ function DefaultModelPerSurfaceSection({ prefs, commit }) {
 
   return (
     <section data-help-region="settings:mcp_default_model_per_surface" className={sectionCls}>
-      <header className={sectionHdrCls}>Default Connection / Model per Surface</header>
+      <header className={sectionHdrCls}>各界面默认连接 / 模型</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Each of the four AI-aware surfaces in NarrativeNode picks up this default model when its picker opens. Surfaces can still override per-session via their own gear / Settings popovers. Click any column to change the default; click the currently-selected row again to clear it.
+        NarrativeNode 中各 AI 功能界面在打开选择器时，会优先使用此处设定的默认模型。各界面仍可通过自身的齿轮/设置弹窗按会话临时覆盖。点击任意列即可更改默认项；再次点击当前选中行可清除默认设置。
       </p>
       <div className="grid grid-cols-6 gap-2">
         {MODEL_SURFACES_TOP.map((s, i) => {
           const pair = prefs?.default_models_per_surface?.[s.key] ?? null
           const profileObj = pair ? tree.find((t) => t.profile.id === pair.profile_id)?.profile : null
           const stale = pair != null && (!profileObj || !tree.find((t) => t.profile.id === pair.profile_id)?.models?.includes(pair.model))
-          const value = pair == null ? 'No default' : pair.model
+          const value = pair == null ? '未设置默认' : pair.model
           const secondary = pair == null ? null : (profileObj?.name || null)
           return (
             <div key={s.key} className={`col-span-2 ${i === 0 ? 'col-start-2' : ''}`}>
               <PopoverSectionRow
                 label={s.label}
                 value={value}
-                secondary={stale ? 'Model is no longer configured.' : secondary}
+                secondary={stale ? '该模型已不在配置中。' : secondary}
                 isOpen={hoverFlyout === s.key}
                 onEnter={() => openFlyout(s.key)}
                 onLeave={scheduleCloseFlyout}
@@ -358,14 +358,14 @@ function DefaultModelPerSurfaceSection({ prefs, commit }) {
           const pair = prefs?.default_models_per_surface?.[s.key] ?? null
           const profileObj = pair ? tree.find((t) => t.profile.id === pair.profile_id)?.profile : null
           const stale = pair != null && (!profileObj || !tree.find((t) => t.profile.id === pair.profile_id)?.models?.includes(pair.model))
-          const value = pair == null ? 'No default' : pair.model
+          const value = pair == null ? '未设置默认' : pair.model
           const secondary = pair == null ? null : (profileObj?.name || null)
           return (
             <div key={s.key} className="col-span-2">
               <PopoverSectionRow
                 label={s.label}
                 value={value}
-                secondary={stale ? 'Model is no longer configured.' : secondary}
+                secondary={stale ? '该模型已不在配置中。' : secondary}
                 isOpen={hoverFlyout === s.key}
                 onEnter={() => openFlyout(s.key)}
                 onLeave={scheduleCloseFlyout}
@@ -402,9 +402,9 @@ function ToolCallDetailSection({ prefs, commit }) {
   const value = prefs.tool_call_detail || 'name'
   return (
     <section data-help-region="settings:mcp_tool_call_detail" className={sectionCls}>
-      <header className={sectionHdrCls}>Tool-call chip detail</header>
+      <header className={sectionHdrCls}>工具调用卡片详情</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        When the AI uses an MCP tool during a chat reply, each invocation appears as a chip under the assistant message. This setting controls how much information those chips reveal.
+        当 AI 在回复过程中调用 MCP 工具时，每次调用都会在助手消息下方显示为一个状态标签。此设置控制这些标签展示的信息详细程度。
       </p>
 
       <div className="flex flex-col gap-1.5">
@@ -418,8 +418,8 @@ function ToolCallDetailSection({ prefs, commit }) {
             className="mt-0.5"
           />
           <div className="flex-1">
-            <div className="text-zinc-100">Name only (default)</div>
-            <div className="text-[11px] text-zinc-500 leading-relaxed">Chip shows the tool name and status (running, success, or failure). Failure chips also surface the failure reason.</div>
+            <div className="text-zinc-100">仅显示名称（默认）</div>
+            <div className="text-[11px] text-zinc-500 leading-relaxed">标签仅显示工具名称和执行状态（运行中、成功或失败）。失败标签同时会显示失败原因。</div>
           </div>
         </label>
         <label className="flex items-start gap-2 text-xs cursor-pointer">
@@ -432,8 +432,8 @@ function ToolCallDetailSection({ prefs, commit }) {
             className="mt-0.5"
           />
           <div className="flex-1">
-            <div className="text-zinc-100">Full detail (expandable)</div>
-            <div className="text-[11px] text-zinc-500 leading-relaxed">Chip becomes clickable. Expanding reveals the arguments JSON the model sent and the raw tool output, so you can audit exactly what the AI saw.</div>
+            <div className="text-zinc-100">完整详情（可展开）</div>
+            <div className="text-[11px] text-zinc-500 leading-relaxed">标签变为可点击状态。展开后可查看模型发送的参数 JSON 以及工具返回的原始输出，方便你核对 AI 实际读取到的内容。</div>
           </div>
         </label>
       </div>
@@ -469,13 +469,13 @@ function AiProviderConnectionsSection({ prefs, commit }) {
   }
   async function deleteProfile(id) {
     const profile = profiles.find((p) => p.id === id)
-    const label = profile?.name || 'this connection'
+    const label = profile?.name || '此连接'
     const ok = await confirm({
-      title: 'Delete connection',
-      message: `Delete "${label}"? Saved models and other details for this connection will be lost.`,
+      title: '删除连接',
+      message: `确定要删除“${label}”吗？此连接已保存的模型及其他配置将会丢失。`,
       buttons: [
-        { label: 'Cancel',  value: false, style: 'neutral' },
-        { label: 'Delete',  value: true,  style: 'danger' },
+        { label: '取消',  value: false, style: 'neutral' },
+        { label: '删除',  value: true,  style: 'danger' },
       ],
     })
     if (!ok) return
@@ -509,14 +509,14 @@ function AiProviderConnectionsSection({ prefs, commit }) {
 
   return (
     <section data-help-region="settings:mcp_connections" className={sectionCls}>
-      <header className={sectionHdrCls}>AI Provider Connections</header>
+      <header className={sectionHdrCls}>AI 服务商连接</header>
       <p className="text-[11px] text-zinc-500 leading-relaxed">
-        Saved AI provider connections. Each connection holds a name, API type, base URL, and an <span className="italic">optional</span> API key (whether one is required depends on the endpoint). Configure a connection here, then pick its models from the chat panel.
+        已保存的 AI 服务商连接配置。每个连接包含名称、API 类型、基础 URL 以及<span className="italic">可选</span>的 API 密钥（是否需要密钥取决于服务端点）。在此配置连接后，即可在对话面板中选用其模型。
       </p>
 
       {profiles.length === 0 ? (
         <div className="rounded border border-dashed border-zinc-700 bg-zinc-900/40 px-3 py-4 text-[11px] text-zinc-500 text-center">
-          No connections configured yet. Click <span className="font-semibold text-zinc-300">Add connection</span> to add your first one.
+          尚未配置任何连接。点击 <span className="font-semibold text-zinc-300">+ 添加连接</span> 来创建你的第一个连接。
         </div>
       ) : (
         <ul className="space-y-2">
@@ -547,7 +547,7 @@ function AiProviderConnectionsSection({ prefs, commit }) {
           data-help-region="settings:mcp_add_connection"
           className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded transition-colors"
         >
-          + Add connection
+          + 添加连接
         </button>
       </div>
     </section>
@@ -564,13 +564,13 @@ function ProfileCard({ profile, expanded, onExpand, onUpdate, onDelete, isDefaul
       >
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-zinc-400 text-[10px] w-3">{expanded ? '▾' : '▸'}</span>
-          <span className="text-xs text-zinc-100 font-medium truncate">{profile.name || 'Untitled connection'}</span>
+          <span className="text-xs text-zinc-100 font-medium truncate">{profile.name || '未命名连接'}</span>
           {isDefault && (
             <span
               className="text-[9px] text-amber-300 border border-amber-700/60 rounded px-1.5 py-0.5 max-w-[160px] truncate"
-              title={defaultModelId ? `Default model: ${defaultModelId}` : 'Default connection'}
+              title={defaultModelId ? `默认模型：${defaultModelId}` : '默认连接'}
             >
-              ★ default{defaultModelId ? ` · ${defaultModelId}` : ''}
+              ★ 默认{defaultModelId ? ` · ${defaultModelId}` : ''}
             </span>
           )}
           <span className="text-[10px] text-zinc-500 truncate">{profile.base_url}</span>
@@ -621,16 +621,16 @@ function BaseUrlTrimNotice({ profileId }) {
   if (!visible || !trim) return null
   return (
     <div className="mt-1 text-[10px] text-sky-200 border border-sky-700/50 bg-sky-900/20 rounded px-2 py-1 leading-relaxed">
-      We trimmed your URL from{' '}
+      我们已将你的 URL 从{' '}
       <code className="px-1 py-0.5 bg-zinc-800 rounded text-[9px] text-zinc-300">{trim.old_base_url}</code>{' '}
-      to{' '}
+      修剪为{' '}
       <code className="px-1 py-0.5 bg-zinc-800 rounded text-[9px] text-zinc-100">{trim.new_base_url}</code>{' '}
-      so the adapter doesn&apos;t duplicate the path when it appends its own.
+      以避免适配器在自动拼接路径时产生重复。
       <button
         type="button"
         onClick={() => setVisible(false)}
         className="ml-1 text-sky-400 hover:text-sky-100"
-        aria-label="Dismiss"
+        aria-label="关闭提示"
       >
         ✕
       </button>
@@ -685,15 +685,15 @@ function LmStudioToolAccessNotice({ notFound }) {
     <div className="mt-1 text-[10px] leading-relaxed text-amber-300/90 bg-amber-900/10 border border-amber-800/40 rounded px-2 py-1.5 space-y-1">
       <div>
         {notFound
-          ? 'NarrativeNode is not registered as an MCP plugin in this LM Studio. '
-          : 'LM Studio blocks tool access over its API to a server on a local or private address. '}
-        To use its tools here, add NarrativeNode to LM Studio&rsquo;s{' '}
+          ? '此 LM Studio 中尚未将 NarrativeNode 注册为 MCP 插件。'
+          : 'LM Studio 会拦截其 API 对本地或内网地址服务器的工具访问。'}
+        如需在此使用工具，请将 NarrativeNode 添加到 LM Studio 的{' '}
         <span
           className="relative underline decoration-dotted cursor-pointer text-amber-200"
           onMouseEnter={openCfg}
           onMouseLeave={scheduleCloseCfg}
           onClick={copyCfg}
-          title="Click to copy the configuration"
+          title="点击复制配置"
         >
           mcp.json
           {showCfg && (
@@ -704,24 +704,23 @@ function LmStudioToolAccessNotice({ notFound }) {
               onMouseLeave={scheduleCloseCfg}
               onClick={(e) => e.stopPropagation()}
             >
-              <span className="block text-[9px] text-zinc-400 mb-1">Add to LM Studio&rsquo;s mcp.json:</span>
+              <span className="block text-[9px] text-zinc-400 mb-1">添加到 LM Studio 的 mcp.json：</span>
               <span className="block text-[9px] text-zinc-200 font-mono" style={{ whiteSpace: 'pre' }}>{MCP_JSON_EXAMPLE}</span>
               <button
                 type="button"
                 onClick={copyCfg}
                 className="mt-1.5 w-full text-[9px] px-1.5 py-1 rounded bg-zinc-700 hover:bg-zinc-600 text-zinc-100 transition-colors"
               >
-                {copied ? 'Copied!' : 'Copy to clipboard'}
+                {copied ? '已复制！' : '复制到剪贴板'}
               </button>
             </span>
           )}
         </span>{' '}
-        named <span className="text-amber-200 font-mono">narrativenode</span>. Then click{' '}
-        <span className="text-amber-200">Test Connection</span> below to re-check, if the plugin is
-        found, this toggle unlocks.
+        （命名为 <span className="text-amber-200 font-mono">narrativenode</span>）。然后点击下方的{' '}
+        <span className="text-amber-200">测试连接</span> 重新检测 —— 找到插件后此开关即可解锁。
       </div>
       <div className="text-zinc-400">
-        Or use an <span className="text-zinc-300">OpenAI-compatible</span> connection to this same LM Studio. It does tool calls a different way that works on local addresses.
+        或者，也可以为同一个 LM Studio 添加一个 <span className="text-zinc-300">OpenAI-compatible</span> 类型的连接，它采用不同的工具调用机制，在本地地址下可直接正常工作。
       </div>
     </div>
   )
@@ -744,13 +743,13 @@ function ProfileEditForm({ profile, onUpdate, onDelete, defaultModelId, onSetDef
   return (
     <>
       <div>
-        <label className={`${labelCls} block mb-1`}>Name</label>
-        <TextInput value={profile.name} onCommit={(v) => onUpdate({ name: v || 'Untitled connection' })} placeholder="e.g. Local LM Studio" />
+        <label className={`${labelCls} block mb-1`}>名称</label>
+        <TextInput value={profile.name} onCommit={(v) => onUpdate({ name: v || '未命名连接' })} placeholder="例如：本地 LM Studio" />
       </div>
 
       <div className="grid grid-cols-[180px_1fr] gap-3">
         <div data-help-region="settings:mcp_api_type">
-          <label className={`${labelCls} block mb-1`}>API type</label>
+          <label className={`${labelCls} block mb-1`}>API 类型</label>
           <select
             value={profile.api_type}
             onChange={(e) => {
@@ -776,6 +775,7 @@ function ProfileEditForm({ profile, onUpdate, onDelete, defaultModelId, onSetDef
               const nextNameDefault = DEFAULT_NAME_BY_API_TYPE[nextType] || ''
               const currentNameLooksGeneric =
                 !profile.name ||
+                profile.name === '新建连接' ||
                 profile.name === 'New connection' ||
                 (prevNameDefault && profile.name === prevNameDefault)
               const nextName = (nextNameDefault && currentNameLooksGeneric)
@@ -802,7 +802,7 @@ function ProfileEditForm({ profile, onUpdate, onDelete, defaultModelId, onSetDef
           </select>
         </div>
         <div data-help-region="settings:mcp_base_url">
-          <label className={`${labelCls} block mb-1`}>Base URL</label>
+          <label className={`${labelCls} block mb-1`}>基础 URL</label>
           <TextInput value={profile.base_url} onCommit={(v) => onUpdate({ base_url: v || '', lmstudio_plugin_detected: null })} placeholder="http://localhost:1234" />
           <BaseUrlTrimNotice profileId={profile.id} />
         </div>
@@ -810,7 +810,7 @@ function ProfileEditForm({ profile, onUpdate, onDelete, defaultModelId, onSetDef
 
       <div data-help-region="settings:mcp_api_key">
         <label className={`${labelCls} block mb-1`}>
-          API Key <span className="text-zinc-600">(optional here; some endpoints require one)</span>
+          API 密钥 <span className="text-zinc-600">（此处为可选；部分服务端点需要提供）</span>
         </label>
         <ApiKeyInput value={profile.api_key} onCommit={(v) => onUpdate({ api_key: v })} />
       </div>
@@ -821,17 +821,17 @@ function ProfileEditForm({ profile, onUpdate, onDelete, defaultModelId, onSetDef
             className={`${labelCls} block mb-1`}
             title={
               profile.api_type === 'openrouter'
-                ? "When on, models can call NarrativeNode's tools during chat. OpenRouter executes calls server-side and folds results into the reply."
-                : "When on, models can call NarrativeNode's tools during chat. NarrativeNode runs each call locally and feeds the result back, so the model never connects to your tool server."
+                ? '开启后，模型可在对话中调用 NarrativeNode 工具。OpenRouter 会在服务端执行调用并将结果整合进回复。'
+                : '开启后，模型可在对话中调用 NarrativeNode 工具。NarrativeNode 会在本地运行每次调用并将结果回传，模型无需直接连接你的工具服务器。'
             }
           >
-            Allow Tool access via API
+            允许通过 API 访问工具
           </label>
           <ToggleInput
             value={toolToggleBlocked ? false : !!profile.mcp_enabled}
             defaultValue={false}
-            onLabel="Enabled"
-            offLabel="Disabled"
+            onLabel="已启用"
+            offLabel="已禁用"
             disabled={toolToggleBlocked}
             onCommit={(v) => onUpdate({ mcp_enabled: v })}
           />
@@ -839,7 +839,7 @@ function ProfileEditForm({ profile, onUpdate, onDelete, defaultModelId, onSetDef
             <LmStudioToolAccessNotice notFound={profile.lmstudio_plugin_detected === false} />
           ) : (
             <p className="text-[10px] text-zinc-500 mt-1">
-              Lets models call NarrativeNode tools during chat.
+              允许模型在对话期间调用 NarrativeNode 工具。
             </p>
           )}
 
@@ -869,7 +869,7 @@ function ProfileEditForm({ profile, onUpdate, onDelete, defaultModelId, onSetDef
           data-help-region="settings:mcp_delete_connection"
           className="px-2.5 py-1 text-[11px] bg-red-900/40 hover:bg-red-900/60 text-red-200 rounded border border-red-800/60 transition-colors"
         >
-          Delete connection
+          删除连接
         </button>
       </div>
     </>
@@ -892,7 +892,7 @@ const _MAX_TOOL_ROUNDS_STOPS = [2, 4, 8, 16, 32, 64, 128, -1]
 const _MAX_TOOL_ROUNDS_DEFAULT_INDEX = _MAX_TOOL_ROUNDS_STOPS.indexOf(8)
 
 function _formatMaxToolRoundsValue(stored) {
-  if (stored === -1) return 'No limit'
+  if (stored === -1) return '无限制'
   if (stored === null || stored === undefined) return '8'
   return String(stored)
 }
@@ -925,9 +925,9 @@ function MaxToolRoundsSlider({ value, onCommit }) {
       <div className="flex items-baseline justify-between mb-1">
         <label
           className="text-[10px] uppercase tracking-wide text-zinc-500"
-          title="Caps the model's tool-call rounds per chat turn. Sequential-tool models (Llama, many Mistral routes) often need 32–128 for multi-step authoring; parallel-batch models (Anthropic, some GPT) rarely need more than 8. ∞ removes the cap."
+          title="限制模型单轮对话中连续调用工具的最大轮次。顺序调用工具的模型（Llama、部分 Mistral 路由）通常需要 32–128 轮来完成多步创作；并行批处理模型（Anthropic、部分 GPT）通常不超过 8 轮。∞ 表示不设上限。"
         >
-          Max tool-call rounds per turn
+          每轮最大工具调用次数
         </label>
         <span className="text-[11px] font-mono text-accent-300">{display}</span>
       </div>
@@ -978,7 +978,7 @@ function MaxToolRoundsSlider({ value, onCommit }) {
         })}
       </div>
       <p className="text-[10px] text-zinc-500 mt-1">
-        Caps sequential tool-call rounds per turn.
+        限制单轮对话中顺序调用工具的轮数上限。
       </p>
     </div>
   )
@@ -997,7 +997,7 @@ function TestConnectionRow({ profile, onUpdate }) {
 
   async function runTest() {
     if (!profile.base_url) {
-      setResult({ ok: false, detail: 'Set a Base URL before testing.' })
+      setResult({ ok: false, detail: '测试前请先设置基础 URL。' })
       return
     }
     setBusy(true)
@@ -1031,7 +1031,7 @@ function TestConnectionRow({ profile, onUpdate }) {
       const detail = err?.response?.data?.detail
       setResult({
         ok: false,
-        detail: typeof detail === 'string' ? detail : (err.message || 'Test failed'),
+        detail: typeof detail === 'string' ? detail : (err.message || '测试失败'),
       })
     } finally {
       setBusy(false)
@@ -1045,10 +1045,10 @@ function TestConnectionRow({ profile, onUpdate }) {
           type="button"
           onClick={runTest}
           disabled={busy || !profile.base_url}
-          title={!profile.base_url ? 'Set a Base URL first' : 'Probe this connection — primary check is GET /models with a chat-completion fallback.'}
+          title={!profile.base_url ? '请先设置基础 URL' : '探测此连接 —— 优先尝试 GET /models，失败时回退至对话补全接口。'}
           className="px-2.5 py-1 text-[11px] bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-100 rounded border border-zinc-600 transition-colors"
         >
-          {busy ? 'Testing…' : 'Test connection'}
+          {busy ? '测试中…' : '测试连接'}
         </button>
       </div>
       {result && (
@@ -1092,7 +1092,7 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
 
   async function discoverModels() {
     if (!profile.base_url) {
-      setError('Set a Base URL before discovering models.')
+      setError('获取模型前请先设置基础 URL。')
       return
     }
     setLoading(true)
@@ -1162,7 +1162,7 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
       setDiscovered(data.models || [])
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setError(typeof detail === 'string' ? detail : (err.message || 'Discovery failed'))
+      setError(typeof detail === 'string' ? detail : (err.message || '获取模型列表失败'))
       setDiscovered(null)
     } finally {
       setLoading(false)
@@ -1241,19 +1241,19 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
     <div data-help-region="settings:mcp_models" className="rounded border border-zinc-700/50 bg-zinc-900/30 px-3 py-2 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className={labelCls}>
-          Models
+          模型
           {selected.length > 0 && (
-            <span className="text-zinc-500 ml-1">({selected.length} selected)</span>
+            <span className="text-zinc-500 ml-1">（已选 {selected.length} 个）</span>
           )}
         </span>
         <button
           type="button"
           onClick={discoverModels}
           disabled={loading || !profile.base_url}
-          title={!profile.base_url ? 'Set a Base URL first' : 'Fetch the model list from this connection'}
+          title={!profile.base_url ? '请先设置基础 URL' : '从此连接获取可用模型列表'}
           className="px-2.5 py-1 text-[11px] bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-100 rounded border border-zinc-600 transition-colors"
         >
-          {loading ? 'Discovering…' : (discovered != null ? 'Refresh' : 'Discover models')}
+          {loading ? '获取中…' : (discovered != null ? '刷新' : '获取模型列表')}
         </button>
       </div>
 
@@ -1273,14 +1273,14 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
             type="text"
             value={filterDraft}
             onChange={(e) => setFilterDraft(e.target.value)}
-            placeholder={`Filter models${totalUnfiltered > 1 ? ` (${totalUnfiltered})` : ''}…`}
+            placeholder={`筛选模型${totalUnfiltered > 1 ? `（共 ${totalUnfiltered} 个）` : ''}…`}
             className={inputCls + ' pr-12'}
           />
           {filterDraft && (
             <button
               type="button"
               onClick={() => setFilterDraft('')}
-              title="Clear filter"
+              title="清除筛选"
               className="absolute right-1 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500 hover:text-zinc-100 hover:bg-zinc-700/60 rounded px-1.5 py-0.5 transition-colors"
             >
               ✕
@@ -1288,8 +1288,8 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
           )}
           {filterDraft && (
             <div className="text-[9px] text-zinc-500 mt-0.5 px-0.5">
-              {displayList.length} of {totalUnfiltered} matches
-              {displayList.length === 0 && ' — selected models still count toward the connection, even when filtered out.'}
+              匹配 {displayList.length} / {totalUnfiltered} 项
+              {displayList.length === 0 && ' —— 即使被筛选隐藏，已勾选的模型仍对连接生效。'}
             </div>
           )}
         </div>
@@ -1298,10 +1298,10 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
       {!hasContent && !error && (
         <div className="text-[10px] text-zinc-500">
           {filterDraft && totalUnfiltered > 0
-            ? 'No models match the filter.'
+            ? '没有匹配当前筛选条件的模型。'
             : (discovered != null
-                ? 'No models returned from this endpoint.'
-                : 'Click Discover models to fetch the model list from this connection.')}
+                ? '此端点未返回任何模型。'
+                : '点击「获取模型列表」以从此连接获取可用模型。')}
         </div>
       )}
 
@@ -1338,7 +1338,7 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
           value={manualDraft}
           onChange={(e) => setManualDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addManualModel() } }}
-          placeholder="Add model manually (e.g. gpt-4o)"
+          placeholder="手动添加模型（如 gpt-4o）"
           className={inputCls + ' flex-1'}
         />
         <button
@@ -1347,7 +1347,7 @@ function ModelsSubsection({ profile, onUpdate, defaultModelId, onSetDefaultModel
           disabled={!manualDraft.trim()}
           className="px-2.5 py-1 text-[11px] bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-100 rounded border border-zinc-600 transition-colors"
         >
-          Add
+          添加
         </button>
       </div>
     </div>
@@ -1406,10 +1406,10 @@ function ModelChecklistRow({ model, status, checked, onToggle, isDefault, canTog
   // chat panel wouldn't see the model in its picker. Disable the
   // star until the writer ticks the checkbox.
   const starTitle = !canToggleDefault
-    ? 'Pick this model first (tick its checkbox) to make it the program default.'
+    ? '请先勾选此模型，再将其设为程序默认模型。'
     : isDefault
-      ? 'Clear program default model.'
-      : 'Set this model as the program default.'
+      ? '取消程序默认模型。'
+      : '将此模型设为程序默认模型。'
 
   return (
     <li className="flex items-start gap-2 px-1.5 py-1 rounded hover:bg-zinc-800/60">
@@ -1429,14 +1429,14 @@ function ModelChecklistRow({ model, status, checked, onToggle, isDefault, canTog
           {isManual && (
             <span
               className="text-[8px] text-sky-300 border border-sky-700/60 rounded px-1 py-px flex-shrink-0"
-              title="Added manually — not from the upstream /models response."
-            >manual</span>
+              title="手动添加 —— 并非来自上游 /models 响应。"
+            >手动</span>
           )}
           {isMissing && (
             <span
               className="text-[8px] text-amber-400/80 border border-amber-700/40 rounded px-1 py-px flex-shrink-0"
-              title="The upstream /models endpoint no longer lists this id. Your selection still references it; remove it (untick) or accept that it may not be reachable."
-            >no longer listed</span>
+              title="上游 /models 接口不再列出此 ID。你的配置仍保留了对它的引用；可取消勾选移除，但继续保留时它可能无法连通。"
+            >已不在列表中</span>
           )}
         </div>
         {showRawId && (
@@ -1457,7 +1457,7 @@ function ModelChecklistRow({ model, status, checked, onToggle, isDefault, canTog
             ? 'text-amber-300 hover:text-amber-200'
             : 'text-zinc-600 hover:text-zinc-300 disabled:text-zinc-800 disabled:hover:text-zinc-800 disabled:cursor-not-allowed'
         }`}
-        aria-label={isDefault ? 'Clear program default model' : 'Set as program default model'}
+        aria-label={isDefault ? '取消程序默认模型' : '设为程序默认模型'}
       >
         {isDefault ? '★' : '☆'}
       </button>
@@ -1472,7 +1472,7 @@ function ResetBtn({ onClick }) {
       type="button"
       onClick={onClick}
       className="text-[10px] text-zinc-600 hover:text-zinc-400 leading-none"
-      title="Clear this override"
+      title="清除此覆盖项"
     >↺</button>
   )
 }
@@ -1543,7 +1543,7 @@ function ApiKeyInput({ value, onCommit }) {
         }}
         onBlur={handleBlur}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-        placeholder="Optional — sk-..., bearer token, etc."
+        placeholder="可选 —— sk-...、Bearer 令牌等"
         className={inputCls + ' font-mono'}
         autoComplete="off"
         spellCheck={false}
@@ -1551,19 +1551,19 @@ function ApiKeyInput({ value, onCommit }) {
       <button
         type="button"
         onClick={() => setRevealed((r) => !r)}
-        title={revealed ? 'Hide key' : 'Show key'}
+        title={revealed ? '隐藏密钥' : '显示密钥'}
         className="px-2 py-1 text-[10px] text-zinc-400 hover:text-zinc-200 border border-zinc-600 rounded"
       >
-        {revealed ? 'Hide' : 'Show'}
+        {revealed ? '隐藏' : '显示'}
       </button>
       <button
         type="button"
         onClick={handleClear}
         disabled={!hasValue && !draft}
-        title="Clear key"
+        title="清除密钥"
         className="px-2 py-1 text-[10px] text-zinc-400 hover:text-zinc-200 border border-zinc-600 rounded disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        Clear
+        清除
       </button>
     </div>
   )
@@ -1585,13 +1585,13 @@ function ScopeBanner() {
   return (
     <div className="rounded border border-sky-700/50 bg-sky-900/20 px-3 py-2 text-[11px] text-sky-200 space-y-1.5">
       <div>
-        <span className="font-semibold">Whole-program connections.</span>{' '}
-        These settings configure how this app talks to outside services (MCP clients, AI providers). They apply across every project on this machine.
+        <span className="font-semibold">全局连接配置。</span>{' '}
+        这些设置控制本应用如何与外部服务（MCP 客户端、AI 服务商）通信，对本机上的所有项目均生效。
       </div>
       <div className="text-sky-300/80">
-        Stored in{' '}
+        保存在应用旁边的{' '}
         <code className="px-1 py-0.5 bg-sky-950/60 rounded text-[10px]">preferences/user_preferences.json</code>{' '}
-        alongside the app, outside any project.
+        文件中，独立于任何项目。
       </div>
     </div>
   )

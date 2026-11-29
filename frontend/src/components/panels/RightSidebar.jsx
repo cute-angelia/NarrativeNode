@@ -549,28 +549,28 @@ export default function RightSidebar({ zone = 'right', share }) {
 
   // Header label
   const headerLabel = isTextAttachment
-    ? (textAttachment.name || 'Attached file')
+    ? (textAttachment.name || '附件文件')
     : isContextCue
-      ? (contextCue?.name || 'Context Cue')
+      ? (contextCue?.name || '上下文线索')
       : isEntityNotes
-        ? (notesEntity?.name || 'Entity')
+        ? (notesEntity?.name || '实体')
         : isKnowledgeNotes
-          ? (notesKnowledge?.name || 'Knowledge')
+          ? (notesKnowledge?.name || '知识')
           : isSceneNode
-            ? (nodeData?.title || 'Untitled Scene')
+            ? (nodeData?.title || '未命名场景')
             : isReferenceNote
-              ? (nodeData?.title || 'Untitled Note')
-              : 'No content to edit'
+              ? (nodeData?.title || '未命名笔记')
+              : '暂无可编辑内容'
 
   const placeholder = isTextAttachment
     ? ''
     : isContextCue
-      ? 'Write the cue body here. Sent verbatim to the AI as part of the system prompt when this cue is pinned to a chat session.'
+      ? '在此输入线索正文。当此线索固定到对话会话时，将原样作为系统提示词的一部分发送给 AI。'
       : (isEntityNotes || isKnowledgeNotes)
-        ? 'Write your author notes here...'
+        ? '在此编写作者笔记…'
         : isSceneNode
-          ? 'Write your scene content here...'
-          : 'Write your reference note here...'
+          ? '在此编写场景正文…'
+          : '在此编写参考笔记…'
 
   const hasContent = isTextAttachment
     ? true
@@ -603,7 +603,7 @@ export default function RightSidebar({ zone = 'right', share }) {
       >
         <div ref={headerLeftRef} className="flex items-center gap-2 min-w-0">
           <span className="text-[9px] text-accent-400 uppercase tracking-widest font-semibold bg-accent-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-            {(isEntityNotes || isKnowledgeNotes) ? 'Notes' : 'Editor'}
+            {(isEntityNotes || isKnowledgeNotes) ? '笔记' : '编辑器'}
           </span>
           {hasContent && isSceneNode && (
             // Phase 1.24c — pin button sits flush to the LEFT of the
@@ -621,8 +621,8 @@ export default function RightSidebar({ zone = 'right', share }) {
                     aria-pressed={isPinned}
                     data-help-region="editor-panel:pin_scene"
                     title={isPinned
-                      ? 'Editor pinned to this scene. Canvas selection won\'t auto-switch the editor. Click to unpin.'
-                      : 'Pin the editor to this scene so canvas selection won\'t auto-switch it.'}
+                      ? '编辑器已固定到此场景。画布选中变更不会自动切换编辑器。点击取消固定。'
+                      : '将编辑器固定到此场景，使画布选中变更时不会自动切换。'}
                     style={{ width: 18, height: 18, padding: 0, fontSize: 11 }}
                     className={`inline-flex items-center justify-center flex-shrink-0 leading-none rounded transition-colors border ${
                       isPinned
@@ -680,7 +680,7 @@ export default function RightSidebar({ zone = 'right', share }) {
             onClick={closeRightSidebar}
             data-help-region="editor-panel:close"
             className="text-zinc-500 hover:text-zinc-200 text-sm leading-none flex-shrink-0"
-            title="Close editor panel"
+            title="关闭编辑器面板"
           >
             ✕
           </button>
@@ -760,7 +760,7 @@ export default function RightSidebar({ zone = 'right', share }) {
           data-help-region="editor-panel:empty_state"
           className="flex-1 flex items-center justify-center text-zinc-600 text-sm px-4 text-center"
         >
-          Select a scene node to edit its content
+          请选择一个场景节点以编辑其内容
         </div>
       )}
     </>

@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { confirm } from '../../store/dialogStore'
+import {
+  ENTITY_TYPE_PLURAL_LABELS,
+  ATTRIBUTE_TYPE_LABELS,
+} from '../../utils/zhLabels'
 
 /**
  * Shared import-preview dialog for both Story Seeds and Default
@@ -19,14 +23,25 @@ import { confirm } from '../../store/dialogStore'
  */
 
 const BUCKET_LABELS = {
-  character: 'Characters',
-  location:  'Locations',
-  item:      'Items',
-  faction:   'Factions',
-  custom:    'Custom',
-  knowledge: 'Knowledge',
+  character: ENTITY_TYPE_PLURAL_LABELS.character,
+  location:  ENTITY_TYPE_PLURAL_LABELS.location,
+  item:      ENTITY_TYPE_PLURAL_LABELS.item,
+  faction:   ENTITY_TYPE_PLURAL_LABELS.faction,
+  custom:    ENTITY_TYPE_PLURAL_LABELS.custom,
+  knowledge: ENTITY_TYPE_PLURAL_LABELS.knowledge,
 }
 const BUCKET_ORDER = ['character', 'location', 'item', 'faction', 'custom', 'knowledge']
+const SCOPE_LABELS = {
+  Story: '故事',
+  story: '故事',
+  Default: '默认',
+  default: '默认',
+}
+
+function formatAttributeType(attrType) {
+  if (attrType === 'file') return ATTRIBUTE_TYPE_LABELS.media
+  return ATTRIBUTE_TYPE_LABELS[attrType] || attrType
+}
 
 export default function SeedsImportDialog({ filename, preview, scopeLabel, onApply, onCancel }) {
   const [stubSel, setStubSel] = useState({})
@@ -69,6 +84,7 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
     (acc, b) => acc + (preview.stubs?.[b]?.length || 0), 0,
   )
   const totalPl = (preview.preset_lists || []).length
+  const displayScope = SCOPE_LABELS[scopeLabel] || scopeLabel || ''
 
   function toggleStub(bucket, index) {
     setStubSel((prev) => {
@@ -100,14 +116,13 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
     const sel = buildSelection()
     if (!preview.target_is_empty) {
       const result = await confirm({
-        title: `Replace existing ${scopeLabel.toLowerCase()} seeds?`,
+        title: `替换现有的${displayScope}种子？`,
         message:
-          `Your current ${scopeLabel.toLowerCase()} seeds have content that will be ` +
-          `overwritten by the imported selection. Any stubs you had are discarded. ` +
-          `This can't be undone — save a backup first if you need one.`,
+          `当前的${displayScope}种子已有内容，继续操作将被所选导入内容覆盖，` +
+          `原有默认属性将被丢弃。此操作不可撤销——如有需要请先导出备份。`,
         buttons: [
-          { label: 'Replace',  value: 'replace', style: 'danger'  },
-          { label: 'Cancel',   value: 'cancel',  style: 'neutral' },
+          { label: '替换', value: 'replace', style: 'danger'  },
+          { label: '取消', value: 'cancel',  style: 'neutral' },
         ],
       })
       if (result !== 'replace') return
@@ -135,27 +150,25 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
         <div data-help-region="seeds-import:header" className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
           <div>
             <h2 className="text-sm font-semibold text-zinc-100">
-              Import {scopeLabel} Seeds
+              导入{displayScope}种子
             </h2>
             <div className="text-[11px] text-zinc-500 mt-0.5 truncate" title={filename}>
-              {filename} &middot; {totalStubs} stub{totalStubs !== 1 ? 's' : ''}, {totalPl} preset list{totalPl !== 1 ? 's' : ''}
+              {filename} &middot; {totalStubs} 个默认属性，{totalPl} 个预设列表
             </div>
           </div>
           <button
             onClick={onCancel}
             className="text-zinc-400 hover:text-zinc-200"
-            title="Cancel"
-            aria-label="Cancel import"
+            title="取消"
+            aria-label="取消导入"
           >✕</button>
         </div>
 
         {/* Body */}
         <div data-help-region="seeds-import:body" className="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-xs">
           <p className="text-zinc-400 leading-relaxed">
-            Uncheck anything you don&apos;t want to bring in. Conflict preset
-            lists (same name, different values) are skipped — rename or
-            remove the existing list in the target first if you want to
-            import the incoming one.
+            取消勾选不想导入的项目。发生冲突的预设列表（名称相同但选项值不同）
+            将自动跳过——如需导入新列表，请先在目标中重命名或移除现有列表。
           </p>
 
           {/* Stub sections */}
@@ -181,8 +194,8 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
                         onChange={() => toggleStub(bucket, row.index)}
                         className="cursor-pointer"
                       />
-                      <span className="text-zinc-200">{row.name || <em className="text-zinc-500">(unnamed)</em>}</span>
-                      <span className="text-[10px] text-zinc-500">{row.attribute_type}</span>
+                      <span className="text-zinc-200">{row.name || <em className="text-zinc-500">（未命名）</em>}</span>
+                      <span className="text-[10px] text-zinc-500">{formatAttributeType(row.attribute_type)}</span>
                       {row.attribute_type === 'preset' && row.preset_list_name && (
                         <span className="text-[10px] text-accent-400">→ {row.preset_list_name}</span>
                       )}
@@ -200,7 +213,7 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
           {(preview.preset_lists || []).length > 0 && (
             <section data-help-region="seeds-import:preset_list_section" className="space-y-1">
               <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
-                Preset lists &middot; {preview.preset_lists.length}
+                预设列表 &middot; {preview.preset_lists.length}
               </div>
               <div className="space-y-0.5 pl-1">
                 {preview.preset_lists.map((pl) => {
@@ -218,12 +231,12 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
                         <span className={`${isConflict ? 'text-zinc-500' : 'text-zinc-200'}`}>{pl.name}</span>
                         <MatchBadge matchType={pl.match_type} />
                         <span className="text-[10px] text-zinc-500 truncate">
-                          {pl.values.length} value{pl.values.length !== 1 ? 's' : ''}: {pl.values.slice(0, 5).join(', ')}{pl.values.length > 5 ? '…' : ''}
+                          {pl.values.length} 个选项值：{pl.values.slice(0, 5).join('、')}{pl.values.length > 5 ? '…' : ''}
                         </span>
                       </label>
                       {isConflict && pl.existing_values && (
                         <div className="ml-6 mt-0.5 text-[10px] text-red-300">
-                          Existing: {pl.existing_values.slice(0, 6).join(', ')}{pl.existing_values.length > 6 ? '…' : ''}
+                          现有内容：{pl.existing_values.slice(0, 6).join('、')}{pl.existing_values.length > 6 ? '…' : ''}
                         </div>
                       )}
                     </div>
@@ -240,23 +253,23 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
             onClick={onCancel}
             className="px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 rounded border border-zinc-600 hover:border-zinc-500"
           >
-            Cancel
+            取消
           </button>
           <button
             data-help-region="seeds-import:append"
             onClick={handleAppend}
             className="px-3 py-1.5 text-xs rounded border border-zinc-600 text-zinc-200 hover:bg-zinc-700"
-            title="Add selected items on top of your existing seeds"
+            title="将所选项目追加到现有种子中"
           >
-            Append
+            追加
           </button>
           <button
             data-help-region="seeds-import:replace"
             onClick={handleReplace}
             className="px-3 py-1.5 text-xs rounded bg-accent-700 hover:bg-accent-600 text-white"
-            title="Replace your current seeds with the selected items"
+            title="用所选项目替换当前种子"
           >
-            Replace
+            替换
           </button>
         </div>
       </div>
@@ -267,13 +280,13 @@ export default function SeedsImportDialog({ filename, preview, scopeLabel, onApp
 
 function MatchBadge({ matchType }) {
   if (matchType === 'new') {
-    return <span className="text-[9px] font-semibold uppercase tracking-wider text-green-400 bg-green-900/30 px-1 py-0.5 rounded">new</span>
+    return <span className="text-[9px] font-semibold uppercase tracking-wider text-green-400 bg-green-900/30 px-1 py-0.5 rounded">新增</span>
   }
   if (matchType === 'identical') {
-    return <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-400 bg-zinc-700/50 px-1 py-0.5 rounded">identical</span>
+    return <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-400 bg-zinc-700/50 px-1 py-0.5 rounded">一致</span>
   }
   if (matchType === 'conflict') {
-    return <span className="text-[9px] font-semibold uppercase tracking-wider text-red-300 bg-red-900/40 px-1 py-0.5 rounded">conflict</span>
+    return <span className="text-[9px] font-semibold uppercase tracking-wider text-red-300 bg-red-900/40 px-1 py-0.5 rounded">冲突</span>
   }
   return null
 }

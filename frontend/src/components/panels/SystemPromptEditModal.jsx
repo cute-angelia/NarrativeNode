@@ -89,7 +89,7 @@ export default function SystemPromptEditModal({
   const isCreate = mode === 'create'
   const isVolatile = mode === 'volatile'
 
-  const [draftName, setDraftName] = useState(prompt?.name || (isCreate ? 'New system prompt' : ''))
+  const [draftName, setDraftName] = useState(prompt?.name || (isCreate ? '新建系统提示词' : ''))
   const [draftPrompt, setDraftPrompt] = useState(prompt?.prompt || '')
   const [draftMessages, setDraftMessages] = useState(
     Array.isArray(prompt?.mock_messages) ? prompt.mock_messages.map((m) => ({ ...m })) : []
@@ -189,7 +189,7 @@ export default function SystemPromptEditModal({
       setDraftCategory(target)
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setSaveError(typeof detail === 'string' ? detail : (err?.message || 'Failed to move prompt'))
+      setSaveError(typeof detail === 'string' ? detail : (err?.message || '移动提示词失败'))
     } finally {
       setMoving(false)
     }
@@ -202,7 +202,7 @@ export default function SystemPromptEditModal({
   // Reset draft when the prompt prop changes (defensive — modal
   // callers normally unmount/remount).
   useEffect(() => {
-    setDraftName(prompt?.name || (isCreate ? 'New system prompt' : ''))
+    setDraftName(prompt?.name || (isCreate ? '新建系统提示词' : ''))
     setDraftPrompt(prompt?.prompt || '')
     const msgs = Array.isArray(prompt?.mock_messages) ? prompt.mock_messages.map((m) => ({ ...m })) : []
     setDraftMessages(msgs)
@@ -264,11 +264,11 @@ export default function SystemPromptEditModal({
   async function attemptClose() {
     if (!isDirty) { onClose?.(); return }
     const ok = await confirm({
-      title: 'Discard changes?',
-      message: 'You have unsaved changes. Close without saving?',
+      title: '放弃更改？',
+      message: '你有未保存的更改，确定要不保存直接关闭吗？',
       buttons: [
-        { label: 'Keep editing', value: false, style: 'neutral' },
-        { label: 'Discard',      value: true,  style: 'danger' },
+        { label: '继续编辑', value: false, style: 'neutral' },
+        { label: '放弃更改', value: true,  style: 'danger' },
       ],
     })
     if (ok) onClose?.()
@@ -287,7 +287,7 @@ export default function SystemPromptEditModal({
   }, [isDirty, draftName, draftPrompt, draftMessages])
 
   function buildDraft() {
-    const trimmedName = draftName.trim() || 'Untitled system prompt'
+    const trimmedName = draftName.trim() || '未命名系统提示词'
     return {
       ...(prompt || {}),
       id: prompt?.id || newId(),
@@ -339,8 +339,8 @@ export default function SystemPromptEditModal({
               try { await axios.delete(`/api/ai-context-cues/${id}`) } catch { /* swallow */ }
             }
             const detail = cueErr?.response?.data?.detail
-            const cueMsg = typeof detail === 'string' ? detail : (cueErr?.message || 'unknown error')
-            throw new Error(`Couldn't create Context Cue "${cue.name}": ${cueMsg}`)
+            const cueMsg = typeof detail === 'string' ? detail : (cueErr?.message || '未知错误')
+            throw new Error(`无法创建上下文线索“${cue.name}”：${cueMsg}`)
           }
         }
         // Refresh the in-memory cue library so the new cues appear
@@ -351,7 +351,7 @@ export default function SystemPromptEditModal({
       onClose?.()
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setSaveError(typeof detail === 'string' ? detail : (err?.message || 'Failed to save'))
+      setSaveError(typeof detail === 'string' ? detail : (err?.message || '保存失败'))
     } finally {
       setSaving(false)
     }
@@ -360,11 +360,11 @@ export default function SystemPromptEditModal({
   async function handleDelete() {
     if (!prompt?.id) return
     const ok = await confirm({
-      title: 'Delete system prompt',
-      message: `Delete "${prompt.name || 'this system prompt'}"? This can't be undone.`,
+      title: '删除系统提示词',
+      message: `确定要删除“${prompt.name || '此系统提示词'}”吗？此操作无法撤销。`,
       buttons: [
-        { label: 'Cancel', value: false, style: 'neutral' },
-        { label: 'Delete', value: true,  style: 'danger' },
+        { label: '取消', value: false, style: 'neutral' },
+        { label: '删除', value: true,  style: 'danger' },
       ],
     })
     if (!ok) return
@@ -375,7 +375,7 @@ export default function SystemPromptEditModal({
       onClose?.()
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setSaveError(typeof detail === 'string' ? detail : (err?.message || 'Failed to delete'))
+      setSaveError(typeof detail === 'string' ? detail : (err?.message || '删除失败'))
     } finally {
       setSaving(false)
     }
@@ -394,7 +394,7 @@ export default function SystemPromptEditModal({
       onClose?.()
     } catch (err) {
       const detail = err?.response?.data?.detail
-      setSaveError(typeof detail === 'string' ? detail : (err?.message || 'Failed to save back to base'))
+      setSaveError(typeof detail === 'string' ? detail : (err?.message || '写回原提示词失败'))
     } finally {
       setSaving(false)
     }
@@ -434,7 +434,7 @@ export default function SystemPromptEditModal({
             type="text"
             value={draftName}
             onChange={(e) => setDraftName(e.target.value)}
-            placeholder="Prompt name"
+            placeholder="提示词名称"
             data-help-region="system-prompt-edit:name"
             className="flex-1 bg-zinc-800 text-sm text-zinc-100 px-2.5 py-1.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
             autoFocus
@@ -446,10 +446,10 @@ export default function SystemPromptEditModal({
             onChange={handleCategoryChange}
             dataHelpRegion="system-prompt-edit:category"
             title={isCreate
-              ? 'Pick the category this prompt will land in on Save.'
+              ? '选择此提示词在保存后所属的分类。'
               : moving
-                ? 'Moving…'
-                : 'Change the category this prompt lives in. Moves the file on disk.'}
+                ? '正在移动…'
+                : '更改此提示词所属的分类（将同步移动磁盘上的文件）。'}
           />
           <button
             type="button"
@@ -457,44 +457,44 @@ export default function SystemPromptEditModal({
             aria-pressed={draftIsPersona}
             data-help-region="system-prompt-edit:persona_toggle"
             title={draftIsPersona
-              ? 'Persona prompt: eligible for use as a voice template for Character Chat. Click to remove the Persona flag (Save to commit).'
-              : 'Not a Persona prompt. Click to flag this as a Persona so it can be used as a voice template for Character Chat (Save to commit).'}
+              ? '角色人设（Persona）提示词：可作为角色对话的语音模板使用。点击取消角色人设标记（保存后生效）。'
+              : '非角色人设提示词。点击将其标记为角色人设，以便在角色对话中作为语音模板使用（保存后生效）。'}
             className={`flex-shrink-0 text-[10px] px-2 py-1 rounded border transition-colors ${
               draftIsPersona
                 ? 'bg-accent-900/40 border-accent-600/60 text-accent-100 hover:bg-accent-900/60'
                 : 'bg-zinc-800 border-zinc-600 text-zinc-400 hover:text-zinc-200'
             }`}
           >
-            🎭 Persona
+            🎭 角色人设
           </button>
           <button
             type="button"
             onClick={() => setModalRenderMode(renderMode === 'markdown' ? 'raw' : 'markdown')}
             data-help-region="system-prompt-edit:render_mode"
             title={renderMode === 'markdown'
-              ? 'Showing rendered markdown across the modal. Click to flip everything to raw text. Per-message buttons override locally.'
-              : 'Showing raw text across the modal. Click to flip everything to rendered markdown. Per-message buttons override locally.'}
+              ? '当前在整个弹窗中显示渲染后的 Markdown。点击将全部切换为纯文本源码。单条消息按钮可局部覆盖此设置。'
+              : '当前在整个弹窗中显示纯文本源码。点击将全部切换为渲染后的 Markdown。单条消息按钮可局部覆盖此设置。'}
             aria-pressed={renderMode === 'markdown'}
             className="text-[10px] px-2 py-1 rounded border border-zinc-700 bg-zinc-800/40 text-zinc-400 hover:text-zinc-200 transition-colors flex-shrink-0 min-w-[34px]"
           >
-            {renderMode === 'markdown' ? 'MD' : 'Raw'}
+            {renderMode === 'markdown' ? 'MD' : '源码'}
           </button>
           {prompt?.shipped && (
             <span
               className="text-[10px] text-sky-300 border border-sky-700/60 rounded px-1.5 py-0.5 flex-shrink-0"
-              title="Shipped with NarrativeNode."
-            >shipped</span>
+              title="随 NarrativeNode 内置提供。"
+            >内置</span>
           )}
           {isVolatile && (
             <span
               className="text-[10px] text-amber-300 border border-amber-700/60 rounded px-1.5 py-0.5 flex-shrink-0"
-              title="Volatile copy — changes don't save back to the source prompt unless you explicitly save."
-            >volatile copy</span>
+              title="临时副本 —— 除非你显式保存，否则修改不会写回源提示词。"
+            >临时副本</span>
           )}
           <button
             type="button"
             onClick={attemptClose}
-            aria-label="Close"
+            aria-label="关闭"
             data-help-region="system-prompt-edit:close"
             className="text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded w-7 h-7 flex items-center justify-center flex-shrink-0"
           >
@@ -507,14 +507,14 @@ export default function SystemPromptEditModal({
         {/* Volatile-mode banner */}
         {isVolatile && (
           <div className="px-4 py-2 bg-amber-950/30 border-b border-amber-900/40 text-[11px] text-amber-200/90">
-            Volatile copy — changes don&apos;t save back to the source prompt unless you explicitly save.
+            临时副本 —— 除非你显式保存，否则修改不会写回源提示词。
           </div>
         )}
 
         {/* ── Tab strip ──────────────────────────────────── */}
         <div data-help-region="system-prompt-edit:tab_strip" className="px-4 pt-2 border-b border-zinc-700 flex items-end gap-1 flex-shrink-0">
-          <TabButton label="Compose" active={activeTab === 'compose'} onClick={() => setActiveTab('compose')} />
-          <TabButton label="Preview" active={activeTab === 'preview'} onClick={() => setActiveTab('preview')} />
+          <TabButton label="编写" active={activeTab === 'compose'} onClick={() => setActiveTab('compose')} />
+          <TabButton label="预览" active={activeTab === 'preview'} onClick={() => setActiveTab('preview')} />
         </div>
 
         {/* ── Body ───────────────────────────────────────── */}
@@ -570,19 +570,19 @@ export default function SystemPromptEditModal({
                 onClick={attemptClose}
                 disabled={saving}
                 className="px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 text-zinc-100 rounded border border-zinc-600 transition-colors"
-              >Cancel</button>
+              >取消</button>
               <button
                 type="button"
                 onClick={handleSaveBackToBase}
                 disabled={saving || !isDirty}
                 className="px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 text-zinc-100 rounded border border-zinc-600 transition-colors"
-              >Save changes to base prompt</button>
+              >保存修改至原提示词</button>
               <button
                 type="button"
                 onClick={handleApplyToChat}
                 disabled={saving}
                 className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 disabled:opacity-50 text-white rounded transition-colors"
-              >Apply to this chat</button>
+              >应用到当前对话</button>
             </>
           ) : (
             <>
@@ -592,34 +592,33 @@ export default function SystemPromptEditModal({
                   onClick={handleDelete}
                   disabled={saving}
                   className="px-3 py-1.5 text-xs bg-red-900/40 hover:bg-red-900/60 disabled:opacity-50 text-red-200 rounded border border-red-800/60 transition-colors"
-                >Delete</button>
+                >删除</button>
               )}
               <button
                 type="button"
                 onClick={attemptClose}
                 disabled={saving}
                 className="px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 text-zinc-100 rounded border border-zinc-600 transition-colors"
-              >Cancel</button>
+              >取消</button>
               <button
                 type="button"
                 onClick={handleSave}
                 disabled={saving || (!isCreate && !isDirty)}
                 title={(() => {
-                  if (!isCreate) return draftName.trim() ? `Save changes to "${draftName.trim()}"` : 'Save changes'
-                  const promptLabel = draftName.trim() || 'Untitled system prompt'
-                  if (draftStagedCues.length === 0) return `Create system prompt "${promptLabel}"`
-                  const cueList = draftStagedCues.map((c) => `"${c.name}"`).join(', ')
-                  const cueNoun = draftStagedCues.length === 1 ? 'Context Cue' : 'Context Cues'
-                  return `Create system prompt "${promptLabel}" and ${draftStagedCues.length} new ${cueNoun}: ${cueList}`
+                  if (!isCreate) return draftName.trim() ? `保存对“${draftName.trim()}”的更改` : '保存更改'
+                  const promptLabel = draftName.trim() || '未命名系统提示词'
+                  if (draftStagedCues.length === 0) return `创建系统提示词“${promptLabel}”`
+                  const cueList = draftStagedCues.map((c) => `“${c.name}”`).join('、')
+                  return `创建系统提示词“${promptLabel}”及 ${draftStagedCues.length} 条新上下文线索：${cueList}`
                 })()}
                 className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 disabled:opacity-50 text-white rounded transition-colors"
               >{saving
-                  ? 'Saving…'
+                  ? '保存中…'
                   : isCreate
                     ? (draftStagedCues.length === 0
-                        ? 'Create'
-                        : `Create Prompt + ${draftStagedCues.length} Context Cue${draftStagedCues.length === 1 ? '' : 's'}`)
-                    : 'Save'}</button>
+                        ? '创建'
+                        : `创建提示词 + ${draftStagedCues.length} 条上下文线索`)
+                    : '保存'}</button>
             </>
           )}
         </div>
@@ -684,16 +683,16 @@ function ComposeTab({
       {isPersona && (
         <section data-help-region="system-prompt-edit:persona_preamble_preview" className="rounded border border-accent-700/40 bg-zinc-900/50">
           <header className="px-2.5 py-1.5 flex items-baseline gap-2 flex-wrap border-b border-zinc-800/60">
-            <span className="text-[10px] uppercase tracking-wide text-accent-300 font-semibold">🎭 Persona Preamble</span>
-            <span className="text-[9px] text-zinc-500">prepended automatically at send time</span>
+            <span className="text-[10px] uppercase tracking-wide text-accent-300 font-semibold">🎭 角色人设前置导语</span>
+            <span className="text-[9px] text-zinc-500">发送时自动前置添加</span>
             <span className="flex-1" />
             <button
               type="button"
               onClick={onOpenPreambleEditor}
-              title="Close this editor. The Persona Preamble lives at the bottom of Settings → System Prompts."
+              title="关闭此编辑器。角色人设前置导语位于“设置 → 系统提示词”底部。"
               className="text-[10px] text-accent-300 hover:text-accent-200 underline-offset-2 hover:underline"
             >
-              Edit in Settings ↗
+              在设置中编辑 ↗
             </button>
           </header>
           <div className="opacity-70 pointer-events-none">
@@ -709,15 +708,15 @@ function ComposeTab({
 
       {/* System prompt body */}
       <div data-help-region="system-prompt-edit:prompt_body">
-        <div className="text-[11px] text-zinc-400 mb-1">System prompt text</div>
+        <div className="text-[11px] text-zinc-400 mb-1">系统提示词正文</div>
         <MarkdownTextField
           value={draftPrompt}
           onChange={setDraftPrompt}
           renderMode={renderMode}
-          placeholder="Enter your system prompt instructions here."
+          placeholder="在此输入系统提示词指令。"
         />
         <p className="text-[10px] text-zinc-500 mt-1">
-          Sent as the <code className="px-1 bg-zinc-800 rounded text-[10px]">system</code> role message at the start of every chat session that uses this prompt.
+          在使用此提示词的每次对话会话开始时，作为 <code className="px-1 bg-zinc-800 rounded text-[10px]">system</code> 角色消息发送。
         </p>
       </div>
 
@@ -725,9 +724,9 @@ function ComposeTab({
       <div data-help-region="system-prompt-edit:message_history" className="border-t border-zinc-800 pt-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <div className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">Pre-Configured Message History</div>
+            <div className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">预设消息历史</div>
             <div className="text-[10px] text-zinc-500 leading-snug mt-0.5">
-              Optional. Sent to the LLM as if the conversation had already happened — seeds tone, style, and format via apparent prior turns.
+              可选。在发送时前置附加，使 LLM 视为已发生过这些对话回合 —— 用于预设语气、文风与输出格式。
             </div>
           </div>
           <button
@@ -735,13 +734,13 @@ function ComposeTab({
             onClick={onAddMessage}
             className="px-3 py-1.5 text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded border border-zinc-700 transition-colors flex-shrink-0"
           >
-            + Add message
+            + 添加消息
           </button>
         </div>
 
         {messages.length === 0 ? (
           <div className="rounded border border-dashed border-zinc-700 bg-zinc-900/30 px-3 py-3 text-center text-[11px] text-zinc-500 italic">
-            No messages configured.
+            暂无预设消息。
           </div>
         ) : (
           <ul className="space-y-2">
@@ -854,9 +853,9 @@ function AdditionalContextSection({ markers, cueIds, stagedCues = [], onChangeMa
     <div data-help-region="system-prompt-edit:additional_context" className="border-t border-zinc-800 pt-4 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <div className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">Additional Context</div>
+          <div className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">附加上下文</div>
           <div className="text-[10px] text-zinc-500 leading-snug mt-0.5">
-            Optional. Dynamic context pills and static cue attachments auto-attach to the surface when a writer picks this prompt. Writers can tweak each pill afterward.
+            可选。当写作者选择此提示词时，动态上下文标签和静态线索附件将自动附加到对应界面；写作者之后仍可逐个调整。
           </div>
         </div>
         <button
@@ -865,7 +864,7 @@ function AdditionalContextSection({ markers, cueIds, stagedCues = [], onChangeMa
           onClick={() => setPopoverOpen((v) => !v)}
           className="px-3 py-1.5 text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded border border-zinc-700 transition-colors flex-shrink-0"
         >
-          + Add Context
+          + 添加上下文
         </button>
       </div>
       {popoverOpen && (
@@ -880,7 +879,7 @@ function AdditionalContextSection({ markers, cueIds, stagedCues = [], onChangeMa
       )}
       {isEmpty ? (
         <div className="rounded border border-dashed border-zinc-700 bg-zinc-900/30 px-3 py-3 text-center text-[11px] text-zinc-500 italic">
-          No context attached.
+          未附加任何上下文。
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-1 p-2 rounded border border-zinc-700 bg-zinc-900/30">
@@ -903,7 +902,7 @@ function AdditionalContextSection({ markers, cueIds, stagedCues = [], onChangeMa
                 targetKey={null}
                 resolvedLabel={desc.label}
                 silentSkip={false}
-                tooltip={`Dynamic context: ${desc.label}`}
+                tooltip={`动态上下文：${desc.label}`}
                 onPreview={() => {}}
                 onRemove={() => removeMarker(idx)}
                 onConfigChange={(next) => updateMarker(idx, next)}
@@ -920,16 +919,16 @@ function AdditionalContextSection({ markers, cueIds, stagedCues = [], onChangeMa
             const cue = cuesList.find((c) => c && c.id === id)
             const staged = !cue && (stagedCues || []).find((c) => c.id === id)
             const isStaged = !!staged
-            const rawName = cue?.name || staged?.name || '(missing cue)'
-            const name = isStaged ? `${rawName} (new)` : rawName
+            const rawName = cue?.name || staged?.name || '（缺失的线索）'
+            const name = isStaged ? `${rawName}（新建）` : rawName
             const removeTitle = isStaged
-              ? 'Remove this draft Context Cue — it will not be created.'
-              : 'Remove this cue attachment'
+              ? '移除此草稿上下文线索 —— 将不会创建它。'
+              : '移除此线索附件'
             return (
               <span
                 key={`c-${id}`}
                 className={`inline-flex items-center gap-0.5${isStaged ? ' rounded border border-dashed border-accent-600/60 px-0.5' : ''}`}
-                title={isStaged ? 'New Context Cue — will be created when you click Create' : undefined}
+                title={isStaged ? '新上下文线索 —— 点击“创建”时将一并创建' : undefined}
               >
                 <CueLabelChip name={name} />
                 <button
@@ -937,7 +936,7 @@ function AdditionalContextSection({ markers, cueIds, stagedCues = [], onChangeMa
                   onClick={() => removeCueId(id)}
                   className="w-4 h-4 flex items-center justify-center text-[10px] leading-none rounded-full text-zinc-400 hover:text-white hover:bg-zinc-700/60"
                   title={removeTitle}
-                  aria-label="Remove cue"
+                  aria-label="移除线索"
                 >
                   ✕
                 </button>
@@ -995,38 +994,38 @@ function SurfaceDefaultsSection({ defs, onChange }) {
   return (
     <div data-help-region="system-prompt-edit:surface_defaults" className="border-t border-zinc-800 pt-4 space-y-2">
       <div>
-        <div className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">Surface Defaults</div>
+        <div className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">界面默认状态</div>
         <div className="text-[10px] text-zinc-500 leading-snug mt-0.5">
-          Optional. Click a pill to make the prompt opinionated about that surface affordance. An "on" pill forces the writer's surface to enable that affordance at prompt-pick time; an "off" pill leaves the writer's surface alone. Hover the Before / After pills for a word-count slider.
+          可选。点击选项按钮可让该提示词预设对应的界面功能状态。开启状态的按钮会在选择此提示词时强制开启对应功能；关闭状态的按钮则保留界面原有设置。悬停在“前文”/“后文”按钮上可调节字数滑块。
         </div>
       </div>
       <div className="flex flex-wrap items-start justify-center gap-6 px-2 py-3 rounded border border-zinc-700 bg-zinc-900/30">
         <div className="flex flex-col items-center gap-1">
-          <div className="text-[9px] uppercase tracking-wider text-zinc-500">All surfaces</div>
+          <div className="text-[9px] uppercase tracking-wider text-zinc-500">全部界面</div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <SimpleTogglePill
-              label={<span className="inline-flex items-center gap-1"><SceneContextIcon size={10} /> Scene context</span>}
+              label={<span className="inline-flex items-center gap-1"><SceneContextIcon size={10} /> 场景上下文</span>}
               on={sceneOn}
               onToggle={() => setSlot('scene_context', sceneOn ? null : true)}
               title={sceneOn
-                ? 'On — picking this prompt enables Scene Context on the writer\'s surface. Click to remove the prompt\'s opinion.'
-                : 'Off — the prompt has no opinion about Scene Context. Click to force it on at pick-time.'}
+                ? '开启 —— 选择此提示词时会在编辑界面启用“场景上下文”。点击移除此预设。'
+                : '关闭 —— 此提示词不干预“场景上下文”开关。点击以在选择时强制开启。'}
             />
           </div>
         </div>
         <div className="flex flex-col items-center gap-1">
-          <div className="text-[9px] uppercase tracking-wider text-zinc-500">Section Prompt</div>
+          <div className="text-[9px] uppercase tracking-wider text-zinc-500">分节提示</div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <SimpleTogglePill
-              label="Section content"
+              label="分节内容"
               on={sectionOn}
               onToggle={() => setSlot('host_section_content', sectionOn ? null : true)}
               title={sectionOn
-                ? 'On — picking this prompt includes the host Section\'s content. Click to remove the prompt\'s opinion.'
-                : 'Off — the prompt has no opinion about Section content. Click to force it on at pick-time.'}
+                ? '开启 —— 选择此提示词时会包含当前分节的内容。点击移除此预设。'
+                : '关闭 —— 此提示词不干预“分节内容”开关。点击以在选择时强制开启。'}
             />
             <ContextPill
-              label="Before"
+              label="前文"
               directionLabel="BEFORE"
               on={beforeOn}
               count={beforeN}
@@ -1035,7 +1034,7 @@ function SurfaceDefaultsSection({ defs, onChange }) {
               noPreviewSync
             />
             <ContextPill
-              label="After"
+              label="后文"
               directionLabel="AFTER"
               on={afterOn}
               count={afterN}
@@ -1061,8 +1060,8 @@ function MockMessageRow({ message, onChange, onRemove, collapsed, onToggleCollap
         <button
           type="button"
           onClick={onToggleCollapse}
-          aria-label={collapsed ? 'Expand message' : 'Collapse message'}
-          title={collapsed ? 'Expand message' : 'Collapse message'}
+          aria-label={collapsed ? '展开消息' : '收起消息'}
+          title={collapsed ? '展开消息' : '收起消息'}
           className="text-zinc-400 hover:text-zinc-100 w-4 flex-shrink-0 text-[11px]"
         >
           {collapsed ? '▸' : '▾'}
@@ -1070,14 +1069,14 @@ function MockMessageRow({ message, onChange, onRemove, collapsed, onToggleCollap
         <button
           type="button"
           onClick={() => onChange({ role: isUser ? 'assistant' : 'user' })}
-          title="Click to toggle role"
+          title="点击切换角色"
           className={`text-[10px] px-2 py-0.5 rounded border transition-colors flex-shrink-0 ${
             isUser
               ? 'border-sky-700/60 bg-sky-900/30 text-sky-200 hover:bg-sky-900/50'
               : 'border-violet-700/60 bg-violet-900/30 text-violet-200 hover:bg-violet-900/50'
           }`}
         >
-          {isUser ? 'User message' : 'Response'}
+          {isUser ? '用户消息' : '助手回复'}
         </button>
         {collapsed && previewLine && (
           <span className="text-[10px] text-zinc-500 truncate italic flex-1 min-w-0">&ldquo;{previewLine}&rdquo;</span>
@@ -1087,18 +1086,18 @@ function MockMessageRow({ message, onChange, onRemove, collapsed, onToggleCollap
           type="button"
           onClick={onToggleRenderMode}
           title={renderMode === 'markdown'
-            ? 'Showing rendered markdown. Click to flip this message to raw text.'
-            : 'Showing raw text. Click to flip this message to rendered markdown.'}
+            ? '当前显示渲染后的 Markdown。点击将此消息切换为纯文本源码。'
+            : '当前显示纯文本源码。点击将此消息切换为渲染后的 Markdown。'}
           aria-pressed={renderMode === 'markdown'}
           className="text-[9px] px-1.5 py-px rounded border border-zinc-700 bg-zinc-800/40 text-zinc-500 hover:text-zinc-300 transition-colors flex-shrink-0"
         >
-          {renderMode === 'markdown' ? 'MD' : 'Raw'}
+          {renderMode === 'markdown' ? 'MD' : '源码'}
         </button>
         <button
           type="button"
           onClick={onRemove}
-          aria-label="Remove message"
-          title="Remove message"
+          aria-label="移除消息"
+          title="移除消息"
           className="text-zinc-500 hover:text-red-300 hover:bg-zinc-800/60 rounded w-6 h-6 flex items-center justify-center flex-shrink-0"
         >
           <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
@@ -1112,7 +1111,7 @@ function MockMessageRow({ message, onChange, onRemove, collapsed, onToggleCollap
             value={message.body}
             onChange={(v) => onChange({ body: v })}
             renderMode={renderMode}
-            placeholder={isUser ? 'What the user would say…' : 'How the assistant would respond…'}
+            placeholder={isUser ? '模拟用户会说的话…' : '模拟助手应如何回复…'}
           />
         </div>
       )}
@@ -1148,11 +1147,11 @@ function PreviewTab({ draftPrompt, draftMessages, renderMode, isPersona, persona
     : promptBody
   return (
     <div data-help-region="system-prompt-edit:preview" className="space-y-3">
-      <PreviewRow role="system" body={systemBody} renderMode={renderMode} emptyHint="(No system prompt content yet.)" />
+      <PreviewRow role="system" body={systemBody} renderMode={renderMode} emptyHint="（暂无系统提示词内容。）" />
       {draftMessages.map((m) => (
         <PreviewRow key={m.id} role={m.role} body={m.body || ''} renderMode={renderMode} />
       ))}
-      <PreviewRow role="user" body="" renderMode={renderMode} emptyHint="Your message would appear here." placeholder />
+      <PreviewRow role="user" body="" renderMode={renderMode} emptyHint="你的消息将显示在这里。" placeholder />
     </div>
   )
 }
@@ -1183,9 +1182,9 @@ function _composePersonaSystemMessage(preamble, promptBody, characterContextFall
 }
 
 const _PREVIEW_ROLE_STYLES = {
-  system:    { label: 'System',    bar: 'border-amber-700/60',    badge: 'bg-amber-900/40 text-amber-200' },
-  user:      { label: 'User',      bar: 'border-sky-700/60',      badge: 'bg-sky-900/40 text-sky-200' },
-  assistant: { label: 'Assistant', bar: 'border-emerald-700/60',  badge: 'bg-emerald-900/40 text-emerald-200' },
+  system:    { label: '系统', bar: 'border-amber-700/60',    badge: 'bg-amber-900/40 text-amber-200' },
+  user:      { label: '用户', bar: 'border-sky-700/60',      badge: 'bg-sky-900/40 text-sky-200' },
+  assistant: { label: '助手', bar: 'border-emerald-700/60',  badge: 'bg-emerald-900/40 text-emerald-200' },
 }
 
 function PreviewRow({ role, body, renderMode, emptyHint, placeholder }) {
@@ -1269,11 +1268,11 @@ function MarkdownTextField({ value, onChange, renderMode, placeholder }) {
     <button
       type="button"
       onClick={() => setEditing(true)}
-      title="Click to edit"
+      title="点击编辑"
       className="w-full text-left bg-zinc-900/40 hover:bg-zinc-800/60 hover:border-zinc-500 text-sm text-zinc-100 px-2.5 py-2 rounded border border-zinc-700 transition-colors cursor-text"
     >
       {empty ? (
-        <span className="text-zinc-500 italic font-normal">{placeholder || '(empty — click to edit)'}</span>
+        <span className="text-zinc-500 italic font-normal">{placeholder || '（空 —— 点击编辑）'}</span>
       ) : renderMode === 'markdown' ? (
         <div className="prose-sm text-sm">
           <MarkdownBody content={value} />
@@ -1296,7 +1295,7 @@ function CategoryDropdown({ value, categories, disabled, onChange, title, dataHe
         onChange={(e) => onChange?.(e.target.value)}
         className={`bg-zinc-800 text-xs text-zinc-100 px-2 py-1 pr-6 rounded border border-zinc-600 appearance-none ${disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'} disabled:opacity-80`}
       >
-        <option value="">Uncategorized</option>
+        <option value="">未分类</option>
         {categories.map((c) => (
           <option key={c.name} value={c.name}>{c.name}</option>
         ))}

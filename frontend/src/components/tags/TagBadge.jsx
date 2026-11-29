@@ -126,7 +126,7 @@ function TagBadge({
         ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(e) } }
         : undefined
       }
-      title={chainAdded ? 'Added at a downstream scene' : undefined}
+      title={chainAdded ? '在下游场景中添加' : undefined}
     >
       <span className="font-mono leading-none flex-shrink-0">[#</span>
       <span className="truncate max-w-[14rem] uppercase tracking-wide">{name}</span>
@@ -141,7 +141,7 @@ function TagBadge({
           type="button"
           onClick={(e) => { e.stopPropagation(); onRemove() }}
           className="ml-0.5 text-zinc-500 hover:text-red-300 leading-none normal-case hidden group-hover:inline-block focus:inline-block focus-visible:inline-block"
-          title="Detach this tag"
+          title="移除此标签"
         >
           ×
         </button>

@@ -62,7 +62,7 @@ export function SceneDescriptionToggle({ expanded, onToggle }) {
       type="button"
       onClick={onToggle}
       aria-pressed={expanded}
-      title={expanded ? 'Collapse Scene Description' : 'Expand Scene Description'}
+      title={expanded ? '收起场景描述' : '展开场景描述'}
       className={`inline-flex items-center gap-1 flex-shrink-0 leading-none rounded transition-colors border text-[11px] px-1.5 py-0.5 ${
         expanded
           ? 'bg-accent-700/30 border-accent-500 text-accent-100 hover:bg-accent-700/50'
@@ -70,7 +70,7 @@ export function SceneDescriptionToggle({ expanded, onToggle }) {
       }`}
     >
       <span aria-hidden>{expanded ? '▾' : '▸'}</span>
-      <span>Description</span>
+      <span>场景描述</span>
     </button>
   )
 }
@@ -387,11 +387,11 @@ export function SceneDescriptionBody({ expanded, description, onChange, sceneId 
             if (pendingWrite) { clearTimeout(pendingWrite); pendingWrite = null }
             flushWrite()
           } else if (evt.type === 'error') {
-            errored = evt.detail || 'AI request failed'
+            errored = evt.detail || 'AI 请求失败'
           }
         }
       } catch (e) {
-        if (e?.name !== 'AbortError') errored = e?.message || 'AI request failed'
+        if (e?.name !== 'AbortError') errored = e?.message || 'AI 请求失败'
       }
       if (pendingWrite) { clearTimeout(pendingWrite); pendingWrite = null }
       if (accum) flushWrite()
@@ -418,7 +418,7 @@ export function SceneDescriptionBody({ expanded, description, onChange, sceneId 
       {/* Section header — uses the same small uppercase styling the
           shared DescriptionEditor's built-in label uses. */}
       <label className="text-[10px] text-zinc-500 uppercase tracking-wider">
-        Description
+        场景描述
       </label>
 
       {/* Live Prompt Block Header (Phase 2.9d item 1 / v0.2.9.42).
@@ -450,7 +450,7 @@ export function SceneDescriptionBody({ expanded, description, onChange, sceneId 
           value={value}
           onChange={handleChange}
           onBlur={flushChange}
-          placeholder="Write a scene description. Plain text only. Doubles as bidirectional metadata between you and the AI — your notes feed into AI context, and AI-generated summaries land here for reference."
+          placeholder="输入场景描述（仅支持纯文本）。这是你与 AI 之间的双向元数据：你的笔记会作为上下文提供给 AI，AI 生成的场景摘要也会保存在这里供参考。"
           rows={4}
           containerClassName=""
           hideLabel

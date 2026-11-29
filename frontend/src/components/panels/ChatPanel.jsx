@@ -309,7 +309,7 @@ function ChatHeader() {
             single ROW_HEIGHT_PX strip. */}
         <div className="flex items-center gap-1.5 self-center">
           <span className="text-[9px] text-accent-400 uppercase tracking-widest font-semibold bg-accent-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-            Chat
+            对话
           </span>
           {hasThread && (
             <button
@@ -317,8 +317,8 @@ function ChatHeader() {
               onClick={backToBrowser}
               data-help-region="chat-panel:back"
               className="text-zinc-500 hover:text-zinc-100 text-[11px] leading-none px-1 py-0.5 rounded hover:bg-zinc-800/60 transition-colors"
-              title="Back to conversations. Closes this view without deleting the thread; the saved copy stays in the browser list."
-              aria-label="Back to conversations"
+              title="返回会话列表。关闭此视图不会删除会话，已保存的副本仍保留在列表中。"
+              aria-label="返回会话列表"
             >
               ←
             </button>
@@ -341,7 +341,7 @@ function ChatHeader() {
                   Character 1 always left, Character 2 always right
                   (matches the bubble layout). */}
               <div className="flex items-center gap-1.5 min-w-0 leading-tight whitespace-nowrap">
-                <span className="text-[10px] flex-shrink-0" title="Two-character chat">🎭⇆🎭</span>
+                <span className="text-[10px] flex-shrink-0" title="双角色对话">🎭⇆🎭</span>
                 {twoCharacterHeaderInfo.char1?.synthEntity && (
                   <span className="flex-shrink-0 inline-flex items-center">
                     <EntityAvatar entity={twoCharacterHeaderInfo.char1.synthEntity} size={14} />
@@ -352,9 +352,9 @@ function ChatHeader() {
                   style={{ color: twoCharacterHeaderInfo.char1?.characterColour || '#7c3aed' }}
                   title={twoCharacterHeaderInfo.char1?.characterName}
                 >
-                  {twoCharacterHeaderInfo.char1?.characterName || '(Character 1)'}
+                  {twoCharacterHeaderInfo.char1?.characterName || '（角色 1）'}
                 </span>
-                <span className="text-[11px] text-zinc-500 truncate" title={`Anchored to: ${twoCharacterHeaderInfo.char1?.anchorLabel || ''}`}>
+                <span className="text-[11px] text-zinc-500 truncate" title={`锚定于：${twoCharacterHeaderInfo.char1?.anchorLabel || ''}`}>
                   @ {twoCharacterHeaderInfo.char1?.anchorLabel || ''}
                 </span>
                 <span className="text-[11px] text-zinc-500 flex-shrink-0 px-0.5">⇆</span>
@@ -368,9 +368,9 @@ function ChatHeader() {
                   style={{ color: twoCharacterHeaderInfo.char2?.characterColour || '#7c3aed' }}
                   title={twoCharacterHeaderInfo.char2?.characterName}
                 >
-                  {twoCharacterHeaderInfo.char2?.characterName || '(Character 2)'}
+                  {twoCharacterHeaderInfo.char2?.characterName || '（角色 2）'}
                 </span>
-                <span className="text-[11px] text-zinc-500 truncate" title={`Anchored to: ${twoCharacterHeaderInfo.char2?.anchorLabel || ''}`}>
+                <span className="text-[11px] text-zinc-500 truncate" title={`锚定于：${twoCharacterHeaderInfo.char2?.anchorLabel || ''}`}>
                   @ {twoCharacterHeaderInfo.char2?.anchorLabel || ''}
                 </span>
               </div>
@@ -378,15 +378,15 @@ function ChatHeader() {
                 <button
                   type="button"
                   onClick={requestOpenChatSettings}
-                  title={`${profile?.name && model ? `${profile.name} / ${model}` : (model || 'no model')}. Click to switch connection or model.`}
+                  title={`${profile?.name && model ? `${profile.name} / ${model}` : (model || '未选择模型')}。点击切换连接或模型。`}
                   className="text-[10px] text-zinc-500 truncate leading-tight text-left hover:text-zinc-200 hover:bg-zinc-800/60 rounded px-1 -mx-1 transition-colors min-w-0"
                 >
-                  {profile?.name && model ? `${profile.name} / ${model}` : (model || 'no model')}
+                  {profile?.name && model ? `${profile.name} / ${model}` : (model || '未选择模型')}
                 </button>
                 {profile?.api_type && (
                   <span
                     className="text-[9px] text-sky-300 border border-sky-700/60 rounded px-1 leading-tight flex-shrink-0"
-                    title={`Backend adapter handling this conversation: ${_apiTypeLabel(profile.api_type)} (${profile.api_type}).`}
+                    title={`处理此会话的后端适配器：${_apiTypeLabel(profile.api_type)} (${profile.api_type})。`}
                   >
                     {_apiTypeLabel(profile.api_type)}
                   </span>
@@ -397,13 +397,13 @@ function ChatHeader() {
           {hasThread && !twoCharacterChat && characterChat && characterHeaderInfo && (
             <>
               <div className="flex items-center gap-1.5 min-w-0 leading-tight">
-                <span className="text-[10px] flex-shrink-0" title="Character chat">🎭</span>
+                <span className="text-[10px] flex-shrink-0" title="角色对话">🎭</span>
                 {characterHeaderInfo.synthEntity && (
                   <span className="flex-shrink-0 inline-flex items-center">
                     <EntityAvatar entity={characterHeaderInfo.synthEntity} size={14} />
                   </span>
                 )}
-                <span className="text-[11px] text-zinc-400 flex-shrink-0">Talking with:</span>
+                <span className="text-[11px] text-zinc-400 flex-shrink-0">对话角色：</span>
                 <span
                   className="text-[11px] font-semibold truncate min-w-0"
                   style={{ color: characterHeaderInfo.characterColour }}
@@ -411,7 +411,7 @@ function ChatHeader() {
                 >
                   {characterHeaderInfo.characterName}
                 </span>
-                <span className="text-[11px] text-zinc-500 truncate min-w-0" title={`Anchored to: ${characterHeaderInfo.anchorLabel}`}>
+                <span className="text-[11px] text-zinc-500 truncate min-w-0" title={`锚定于：${characterHeaderInfo.anchorLabel}`}>
                   @ {characterHeaderInfo.anchorLabel}
                 </span>
               </div>
@@ -419,15 +419,15 @@ function ChatHeader() {
                 <button
                   type="button"
                   onClick={requestOpenChatSettings}
-                  title={`${profile?.name && model ? `${profile.name} / ${model}` : (model || 'no model')}. Click to switch connection or model.`}
+                  title={`${profile?.name && model ? `${profile.name} / ${model}` : (model || '未选择模型')}。点击切换连接或模型。`}
                   className="text-[10px] text-zinc-500 truncate leading-tight text-left hover:text-zinc-200 hover:bg-zinc-800/60 rounded px-1 -mx-1 transition-colors min-w-0"
                 >
-                  {profile?.name && model ? `${profile.name} / ${model}` : (model || 'no model')}
+                  {profile?.name && model ? `${profile.name} / ${model}` : (model || '未选择模型')}
                 </button>
                 {profile?.api_type && (
                   <span
                     className="text-[9px] text-sky-300 border border-sky-700/60 rounded px-1 leading-tight flex-shrink-0"
-                    title={`Backend adapter handling this conversation: ${_apiTypeLabel(profile.api_type)} (${profile.api_type}).`}
+                    title={`处理此会话的后端适配器：${_apiTypeLabel(profile.api_type)} (${profile.api_type})。`}
                   >
                     {_apiTypeLabel(profile.api_type)}
                   </span>
@@ -446,16 +446,16 @@ function ChatHeader() {
                   type="button"
                   onClick={requestOpenChatSettings}
                   data-help-region="chat-panel:model_connection"
-                  title={`${profile?.name && model ? `${profile.name} / ${model}` : (model || 'no model')}. Click to switch connection or model.`}
+                  title={`${profile?.name && model ? `${profile.name} / ${model}` : (model || '未选择模型')}。点击切换连接或模型。`}
                   className="text-[10px] text-zinc-500 truncate leading-tight text-left hover:text-zinc-200 hover:bg-zinc-800/60 rounded px-1 -mx-1 transition-colors min-w-0"
                 >
-                  {profile?.name && model ? `${profile.name} / ${model}` : (model || 'no model')}
+                  {profile?.name && model ? `${profile.name} / ${model}` : (model || '未选择模型')}
                 </button>
                 {profile?.api_type && (
                   <span
                     data-help-region="chat-panel:adapter_badge"
                     className="text-[9px] text-sky-300 border border-sky-700/60 rounded px-1 leading-tight flex-shrink-0"
-                    title={`Backend adapter handling this conversation: ${_apiTypeLabel(profile.api_type)} (${profile.api_type}).`}
+                    title={`处理此会话的后端适配器：${_apiTypeLabel(profile.api_type)} (${profile.api_type})。`}
                   >
                     {_apiTypeLabel(profile.api_type)}
                   </span>
@@ -466,7 +466,7 @@ function ChatHeader() {
                     onClick={requestOpenChatSettings}
                     data-help-region="chat-panel:system_prompt"
                     className="text-[9px] text-amber-300 border border-amber-700/60 rounded px-1 truncate max-w-[140px] flex-shrink-0 leading-tight hover:bg-amber-900/30 transition-colors"
-                    title={`Active system prompt: ${activeSystemPrompt.name}. Click to switch.`}
+                    title={`当前系统提示词：${activeSystemPrompt.name}。点击切换。`}
                   >★ {activeSystemPrompt.name}</button>
                 )}
               </div>
@@ -479,26 +479,28 @@ function ChatHeader() {
             they appear only when `hasThread`. */}
         <div className="flex items-center gap-2 flex-shrink-0 self-center">
           {/* Phase 2.12g — Re-anchor button moved to the chat gear
-              popover (ConversationView's `ChatSettingsPopover`) so
-              single-character AND two-character chats share one
-              affordance under the gear menu. Header no longer
-              renders a Re-anchor button. */}
+              popover (ConversationView's `ChatSettingsPopover`).
+              Modal mount + confirm handler live alongside the popover trigger
+              in ConversationView so the writer-facing button is under the
+              gear menu for BOTH single-character and two-character chats.
+              ChatHeader no longer owns this state — there's nothing to render
+              here. */}
           {hasThread && hasAnyMarkdown && (
             <button
               type="button"
               onClick={toggleRenderMode}
               data-help-region="chat-panel:render_mode"
               title={renderingMd
-                ? 'Messages render as Markdown. Click to switch the whole conversation to verbatim Raw text. This clears any per-message overrides.'
-                : 'Messages render as Raw verbatim text. Click to switch the whole conversation back to Markdown. This clears any per-message overrides.'}
-              aria-label="Toggle conversation markdown rendering"
+                ? '消息当前以 Markdown 渲染。点击将整个会话切换为纯原文显示，这将清除单条消息的独立覆盖设置。'
+                : '消息当前以纯原文显示。点击将整个会话切换回 Markdown 渲染，这将清除单条消息的独立覆盖设置。'}
+              aria-label="切换会话 Markdown 渲染模式"
               className={`text-[10px] rounded px-1.5 py-0.5 border transition-colors flex-shrink-0 ${
                 renderingMd
                   ? 'border-accent-700/60 bg-accent-900/30 text-accent-200 hover:bg-accent-900/50'
                   : 'border-zinc-600 bg-zinc-800/50 text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              {renderingMd ? 'MD' : 'Raw'}
+              {renderingMd ? 'MD' : '原文'}
             </button>
           )}
           {hasThread && (
@@ -507,16 +509,16 @@ function ChatHeader() {
               onClick={toggleAutoScroll}
               data-help-region="chat-panel:auto_scroll"
               title={autoScroll
-                ? 'Magnetic auto-scroll is on — the panel follows the latest message while you’re pinned to the bottom. Click to turn off.'
-                : 'Magnetic auto-scroll is off — scroll position is fully under your control. Click to turn on.'}
-              aria-label="Toggle magnetic auto-scroll"
+                ? '智能自动滚动已开启 — 位于底部时将自动跟随最新消息。点击关闭。'
+                : '智能自动滚动已关闭 — 由你完全控制滚动位置。点击开启。'}
+              aria-label="切换智能自动滚动"
               className={`text-[10px] rounded px-1.5 py-0.5 border transition-colors flex-shrink-0 ${
                 autoScroll
                   ? 'border-accent-700/60 bg-accent-900/30 text-accent-200 hover:bg-accent-900/50'
                   : 'border-zinc-600 bg-zinc-800/50 text-zinc-500 hover:text-zinc-300'
               }`}
             >
-              {autoScroll ? '↓ auto' : '↓ off'}
+              {autoScroll ? '↓ 自动' : '↓ 关闭'}
             </button>
           )}
           {hasThread && (
@@ -525,8 +527,8 @@ function ChatHeader() {
                 type="button"
                 onClick={() => setTagPickerOpen((v) => !v)}
                 data-help-region="chat-panel:tags"
-                title={`Tags on this conversation${currentTags.length ? `: ${currentTags.join(', ')}` : ' — none yet. Click to add.'}`}
-                aria-label="Edit conversation tags"
+                title={`当前会话标签${currentTags.length ? `：${currentTags.join('、')}` : ' — 暂无。点击添加。'}`}
+                aria-label="编辑会话标签"
                 aria-expanded={tagPickerOpen}
                 className={`text-[10px] rounded px-1.5 py-0.5 border transition-colors ${
                   currentTags.length > 0
@@ -564,7 +566,7 @@ function ChatHeader() {
                     suggestedTags={allKnownTags}
                     onAdd={(t) => { if (activeThreadId) addTagToThread(activeThreadId, t) }}
                     onRemove={(t) => { if (activeThreadId) removeTagFromThread(activeThreadId, t) }}
-                    placeholder="Add tag…"
+                    placeholder="添加标签…"
                     autoFocus
                   />
                 </div>
@@ -575,8 +577,8 @@ function ChatHeader() {
             onClick={closeChatPanel}
             data-help-region="chat-panel:close"
             className="text-zinc-500 hover:text-zinc-200 text-sm leading-none flex-shrink-0"
-            title="Close chat panel"
-            aria-label="Close chat panel"
+            title="关闭对话面板"
+            aria-label="关闭对话面板"
           >
             ✕
           </button>
@@ -607,7 +609,7 @@ function ChatHeader() {
 // chat panel alone the difference is invisible without a badge.
 function _apiTypeLabel(apiType) {
   if (apiType === 'lmstudio_rest_v1')   return 'LM Studio'
-  if (apiType === 'openai_compatible')  return 'OpenAI-compat'
+  if (apiType === 'openai_compatible')  return 'OpenAI 兼容'
   if (apiType === 'anthropic')          return 'Anthropic'
   return apiType
 }
@@ -666,10 +668,10 @@ function ThreadNameEditor({ threadName, onSave }) {
       type="button"
       onClick={begin}
       data-help-region="chat-panel:thread_name"
-      title={`${threadName || 'New conversation'}. Click to rename.`}
+      title={`${threadName || '新会话'}。点击重命名。`}
       className="text-xs text-zinc-100 font-medium truncate leading-tight text-left hover:bg-zinc-800/60 rounded px-1 -mx-1 transition-colors"
     >
-      {threadName || 'New conversation'}
+      {threadName || '新会话'}
     </button>
   )
 }

@@ -225,7 +225,7 @@ export default function HelpPanel() {
             onClick={() => toggleTour(tour.id)}
             className="text-[10px] text-zinc-500 hover:text-zinc-200 w-3 flex-shrink-0 leading-none"
             aria-expanded={isTourOpen}
-            aria-label={isTourOpen ? 'Collapse' : 'Expand'}
+            aria-label={isTourOpen ? '折叠' : '展开'}
           >
             {isTourOpen ? '▾' : '▸'}
           </button>
@@ -259,7 +259,7 @@ export default function HelpPanel() {
               })}
               {tour.sections.length === 0 && kids.length === 0 && (
                 <li className="pr-2 py-0.5 text-[11px] text-zinc-600 italic" style={{ paddingLeft: pad + 18 }}>
-                  (no sections yet)
+                  （暂无分节）
                 </li>
               )}
             </ul>
@@ -289,13 +289,13 @@ export default function HelpPanel() {
             >
               ?
             </span>
-            Help
+            帮助
           </h2>
           <button
             onClick={close}
             className="text-zinc-400 hover:text-zinc-200 leading-none"
-            title="Close (Esc)"
-            aria-label="Close help panel"
+            title="关闭 (Esc)"
+            aria-label="关闭帮助面板"
           >
             ✕
           </button>
@@ -348,7 +348,7 @@ export default function HelpPanel() {
             </div>
           ) : (
             <div className="flex-1 min-h-0 overflow-y-auto p-6 text-sm text-zinc-400 italic">
-              No help tours authored yet.
+              暂无帮助导览内容。
             </div>
           )}
         </div>

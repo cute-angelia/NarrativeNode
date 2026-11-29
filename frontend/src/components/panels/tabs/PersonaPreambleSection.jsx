@@ -63,7 +63,7 @@ export default function PersonaPreambleSection() {
         setLoaded(true)
       } catch (err) {
         if (cancelled) return
-        setLoadError(err?.response?.data?.detail || err?.message || 'Failed to load Persona Preamble')
+        setLoadError(err?.response?.data?.detail || err?.message || '加载角色人设前置导语失败')
       }
     }
     load()
@@ -82,7 +82,7 @@ export default function PersonaPreambleSection() {
       setSavedBody(body)
       setIsCustom(!!data?.is_custom)
     } catch (err) {
-      setWriteError(err?.response?.data?.detail || err?.message || 'Failed to save Persona Preamble')
+      setWriteError(err?.response?.data?.detail || err?.message || '保存角色人设前置导语失败')
     } finally {
       setBusy(false)
     }
@@ -98,7 +98,7 @@ export default function PersonaPreambleSection() {
       setSavedBody(body)
       setIsCustom(!!data?.is_custom)
     } catch (err) {
-      setWriteError(err?.response?.data?.detail || err?.message || 'Failed to reset Persona Preamble')
+      setWriteError(err?.response?.data?.detail || err?.message || '重置角色人设前置导语失败')
     } finally {
       setBusy(false)
     }
@@ -109,19 +109,19 @@ export default function PersonaPreambleSection() {
       <button
         type="button"
         onClick={() => setCollapsed((v) => !v)}
-        title={collapsed ? 'Expand Persona Preamble' : 'Collapse Persona Preamble'}
+        title={collapsed ? '展开角色人设前置导语' : '收起角色人设前置导语'}
         data-help-region="settings:persona_preamble_toggle"
         className="w-full px-3 py-2 border-b border-zinc-800 flex items-baseline gap-2 flex-wrap text-left hover:bg-zinc-800/40 transition-colors"
         style={collapsed ? { borderBottomColor: 'transparent' } : undefined}
       >
         <span className="text-[10px] text-zinc-500 flex-shrink-0">{collapsed ? '▸' : '▾'}</span>
-        <span className="text-[11px] uppercase tracking-wide text-accent-200 font-semibold">🎭 Persona Preamble</span>
-        <span className="text-[10px] text-zinc-500">prepended to every Persona system prompt at send time</span>
+        <span className="text-[11px] uppercase tracking-wide text-accent-200 font-semibold">🎭 角色人设前置导语</span>
+        <span className="text-[10px] text-zinc-500">发送时自动前置添加到每条角色人设系统提示词前</span>
       </button>
       {!collapsed && (
       <div className="px-3 py-2 space-y-2">
         <p className="text-[10px] text-zinc-500 leading-snug">
-          The Persona Preamble is the identity declaration the program prepends to every Persona-flagged system prompt automatically. It exists outside your voice templates so heavy customisation of a voice template can&apos;t accidentally strip the &ldquo;be this character&rdquo; instruction. Use the <code className="px-1 bg-zinc-800 rounded text-[10px]">{`{{character_name}}`}</code> placeholder where the resolved character name should appear; the program substitutes it at send time.
+          角色人设前置导语（Persona Preamble）是程序自动前置添加到每条标记为「角色人设」的系统提示词之前的身份声明。它独立于具体语音模板之外保存，避免你在大幅修改模板时误删“扮演该角色”的核心指令。在需要填入解析后角色名称的位置使用 <code className="px-1 bg-zinc-800 rounded text-[10px]">{`{{character_name}}`}</code> 占位符，程序会在发送时自动替换。
         </p>
         {loadError && (
           <div className="text-[11px] text-red-300 bg-red-900/20 border border-red-700/50 rounded px-2 py-1">
@@ -144,11 +144,11 @@ export default function PersonaPreambleSection() {
                 type="button"
                 onClick={() => editorRef.current?.insertPlaceholder('character_name')}
                 disabled={busy}
-                title="Insert {{character_name}} placeholder at the cursor. The program substitutes the resolved character name at send time."
+                title="在光标处插入 {{character_name}} 占位符。程序会在发送时替换为解析后的角色名称。"
                 data-help-region="settings:persona_preamble_insert_placeholder"
                 className="text-[10px] px-2 py-1 rounded border border-zinc-700 bg-zinc-800 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-700/60 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Insert {`{{character_name}}`}
+                插入 {`{{character_name}}`}
               </button>
               <div className="flex-1" />
               {writeError && (
@@ -159,12 +159,12 @@ export default function PersonaPreambleSection() {
                 onClick={handleReset}
                 disabled={busy || !isCustom}
                 title={isCustom
-                  ? 'Reset to the shipped default. Deletes your customisation file.'
-                  : 'Already on the shipped default — nothing to reset.'}
+                  ? '重置为内置默认值，并删除你的自定义文件。'
+                  : '当前已使用内置默认值，无需重置。'}
                 data-help-region="settings:persona_preamble_reset"
                 className="text-[10px] px-2 py-1 rounded border border-zinc-700 bg-zinc-800 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-700/60 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Reset to default
+                恢复默认
               </button>
               <button
                 type="button"
@@ -173,7 +173,7 @@ export default function PersonaPreambleSection() {
                 data-help-region="settings:persona_preamble_save"
                 className="text-[10px] px-2.5 py-1 rounded bg-accent-700 text-white hover:bg-accent-600 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {busy ? 'Saving…' : 'Save'}
+                {busy ? '保存中…' : '保存'}
               </button>
             </div>
           </>

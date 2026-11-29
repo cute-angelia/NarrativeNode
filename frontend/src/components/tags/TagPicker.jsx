@@ -53,7 +53,7 @@ export default function TagPicker({
   suggestedTags,
   onAdd,
   onRemove,
-  placeholder = 'Add tag…',
+  placeholder = '添加标签…',
   maxSuggestions = 20,
   autoFocus = false,
   renderAttachedChip,
@@ -189,7 +189,7 @@ export default function TagPicker({
                 type="button"
                 onClick={() => onRemove?.(tag)}
                 className="ml-0.5 text-zinc-500 hover:text-red-300 leading-none"
-                title="Detach this tag"
+                title="移除此标签"
               >
                 ✕
               </button>
@@ -231,7 +231,7 @@ export default function TagPicker({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => commit(query)}
             className={`inline-flex items-center justify-center ${buttonSizeCls} leading-none font-bold rounded border border-zinc-700 bg-zinc-800 text-accent-400 hover:border-accent-500 hover:bg-accent-900/30 hover:text-accent-300 transition-colors`}
-            title="Add tag"
+            title="添加标签"
           >
             {/* `+` glyph sits visually low in most sans-serif fonts
                 because flex-centering the line-box doesn't account
@@ -271,7 +271,7 @@ export default function TagPicker({
         <div className="absolute left-0 right-0 top-full mt-0.5 bg-zinc-900 border border-zinc-700 rounded shadow-lg z-10 px-2 py-1 text-[10px] text-zinc-500 italic">
           {addNewLabelFor
             ? addNewLabelFor(query.trim())
-            : <>Press Enter to add &quot;{query.trim()}&quot; as a new tag.</>}
+            : <>按 Enter 键将「{query.trim()}」添加为新标签。</>}
         </div>
       )}
     </div>

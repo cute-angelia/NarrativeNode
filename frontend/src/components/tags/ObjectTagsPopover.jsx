@@ -57,15 +57,15 @@ function ObjectTagsPopover({
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
           {hostHeader}
-          <span className="text-[11px] text-zinc-400 uppercase tracking-wider">Tags</span>
+          <span className="text-[11px] text-zinc-400 uppercase tracking-wider">标签</span>
         </div>
         {typeof onClose === 'function' && (
           <button
             type="button"
             onClick={onClose}
             className="w-5 h-5 inline-flex items-center justify-center rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-700/60"
-            title="Close"
-            aria-label="Close tag glance"
+            title="关闭"
+            aria-label="关闭标签预览"
           >
             ✕
           </button>
@@ -75,7 +75,7 @@ function ObjectTagsPopover({
       {/* Empty state */}
       {isEmpty && (
         <div className="text-[10px] italic text-zinc-600 px-1 py-1">
-          No tags attached.
+          暂无标签。
         </div>
       )}
 

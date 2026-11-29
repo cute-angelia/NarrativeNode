@@ -106,8 +106,8 @@ function LicenseModal({ onClose }) {
         if (cancelled) return
         const msg =
           err?.response?.status === 404
-            ? 'Licence file not found.'
-            : (err?.message || 'Failed to load licence.')
+            ? '未找到许可证文件。'
+            : (err?.message || '加载许可证失败。')
         setState({ status: 'error', text: '', error: msg })
       })
     return () => { cancelled = true }
@@ -132,30 +132,30 @@ function LicenseModal({ onClose }) {
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-zinc-100 truncate">NarrativeNode Licence</h3>
-            <p className="text-[10px] text-zinc-500 font-mono">Custom source-available</p>
+            <h3 className="text-sm font-semibold text-zinc-100 truncate">NarrativeNode 许可证</h3>
+            <p className="text-[10px] text-zinc-500 font-mono">自定义源码可用协议</p>
           </div>
           <button
             onClick={onClose}
             className="text-zinc-400 hover:text-zinc-200 text-lg leading-none w-7 h-7 flex items-center justify-center rounded hover:bg-zinc-800"
-            title="Close (Escape)"
+            title="关闭 (Esc)"
           >
             ✕
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
           {state.status === 'loading' && (
-            <p className="text-xs text-zinc-500 italic">Loading licence text...</p>
+            <p className="text-xs text-zinc-500 italic">正在加载许可证文本…</p>
           )}
           {state.status === 'ok' && (
             <pre className="text-[11px] text-zinc-300 font-mono whitespace-pre-wrap break-words leading-relaxed">{state.text}</pre>
           )}
           {state.status === 'error' && (
             <div className="text-xs text-zinc-300 space-y-2">
-              <p>The licence file could not be loaded from the local server.</p>
+              <p>无法从本地服务器加载许可证文件。</p>
               <p className="text-zinc-500">{state.error}</p>
               <p>
-                You can read it directly in the repository:&nbsp;
+                你可以在代码仓库中直接阅读：&nbsp;
                 <a
                   href={`${GITHUB_URL}/blob/master/LICENCE.md`}
                   target="_blank"
@@ -203,13 +203,13 @@ export default function AboutTab() {
               {version
                 ? formatVersionLabel(version)
                 : versionError
-                  ? 'version unavailable'
-                  : 'loading version…'}
+                  ? '无法获取版本'
+                  : '正在加载版本…'}
             </div>
           </div>
 
           <p className="text-sm text-zinc-400">
-            An interactive node-based plot planner for writers &amp; storytellers.
+            面向创作者与故事讲述者的交互式节点化剧情规划工具。
           </p>
 
           {/* Credits block — author + AI attribution. Two muted lines
@@ -217,7 +217,7 @@ export default function AboutTab() {
               the panel reads as a visual pair. */}
           <div data-help-region="settings:about_credits" className="text-[11px] text-zinc-500 space-y-0.5 pt-2">
             <div>
-              Made by{' '}
+              作者：{' '}
               {/* Hovering the maker credit reveals the maker's mark, the
                   same hover-preview used for entity images elsewhere. */}
               <ImageHoverPreview src={MAKER_MARK} size={200}>
@@ -232,7 +232,7 @@ export default function AboutTab() {
               </ImageHoverPreview>
             </div>
             <div>
-              with help from{' '}
+              由{' '}
               <a
                 href="https://claude.com/product/claude-code"
                 target="_blank"
@@ -241,6 +241,7 @@ export default function AboutTab() {
               >
                 Claude
               </a>{' '}
+              协助开发{' '}
               <button
                 type="button"
                 onClick={openHeartDestination}
@@ -278,9 +279,9 @@ export default function AboutTab() {
                 onClick={() => setLicenceOpen(true)}
                 data-help-region="settings:about_view_licence"
                 className="text-accent-400 hover:text-accent-300 underline"
-                title="View the NarrativeNode licence"
+                title="查看 NarrativeNode 许可证"
               >
-                View licence
+                查看许可证
               </button>
             </div>
           </div>

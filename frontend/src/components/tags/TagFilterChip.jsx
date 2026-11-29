@@ -76,18 +76,18 @@ const _STATE_GLYPH_COLOR = {
 }
 
 const _STATE_TOOLTIP_POPOVER = {
-  null: 'Click to require (AND)',
-  and:  'Required — click for OR',
-  or:   'Any of — click for NOT',
-  not:  'Excluded — click to remove',
+  null: '点击设为必须包含（AND）',
+  and:  '必须包含 — 点击切换为任一包含（OR）',
+  or:   '任一包含 — 点击切换为排除（NOT）',
+  not:  '已排除 — 点击移除筛选',
 }
 
 const _STATE_TOOLTIP_ACTIVE_ROW = {
   // null state isn't reachable in active-row mode; the chip is removed
   // from the row when state goes to null.
-  and:  'Required — click for OR',
-  or:   'Any of — click for NOT',
-  not:  'Excluded — click for AND',
+  and:  '必须包含 — 点击切换为任一包含（OR）',
+  or:   '任一包含 — 点击切换为排除（NOT）',
+  not:  '已排除 — 点击切换为必须包含（AND）',
 }
 
 // 4-state cycle (popover): null → and → or → not → null
@@ -158,8 +158,8 @@ function TagFilterChip({
           type="button"
           onClick={(e) => { e.stopPropagation(); onRemove() }}
           className="ml-0.5 hidden group-hover:inline-block focus:inline-block focus-visible:inline-block text-zinc-500 hover:text-red-300 leading-none normal-case text-[11px]"
-          title="Remove from filter"
-          aria-label="Remove from filter"
+          title="从筛选中移除"
+          aria-label="从筛选中移除"
         >
           ×
         </button>

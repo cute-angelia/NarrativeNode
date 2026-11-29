@@ -78,7 +78,7 @@ export default function DefaultSeedsTab() {
       })
       .catch((err) => {
         if (cancelled) return
-        setLoadError(err?.response?.data?.detail || err.message || 'Failed to load default seeds')
+        setLoadError(err?.response?.data?.detail || err.message || '加载默认种子失败')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -104,7 +104,7 @@ export default function DefaultSeedsTab() {
       clearTimeout(savedFlashTimeoutRef.current)
       savedFlashTimeoutRef.current = setTimeout(() => setSavedRecently(false), 2000)
     } catch (err) {
-      setLoadError(err?.response?.data?.detail || err.message || 'Failed to save default seeds')
+      setLoadError(err?.response?.data?.detail || err.message || '保存默认种子失败')
     } finally {
       setSaving(false)
     }
@@ -140,7 +140,7 @@ export default function DefaultSeedsTab() {
       const preview = await useProjectStore.getState().previewSeedsImport(file, 'default')
       setImportPreview(preview)
     } catch (err) {
-      setLoadError(err?.response?.data?.detail || err.message || 'Failed to read seeds from file')
+      setLoadError(err?.response?.data?.detail || err.message || '从文件读取种子失败')
       pendingImportFileRef.current = null
     }
   }
@@ -162,7 +162,7 @@ export default function DefaultSeedsTab() {
       clearTimeout(savedFlashTimeoutRef.current)
       savedFlashTimeoutRef.current = setTimeout(() => setSavedRecently(false), 2000)
     } catch (err) {
-      setLoadError(err?.response?.data?.detail || err.message || 'Import failed')
+      setLoadError(err?.response?.data?.detail || err.message || '导入失败')
     } finally {
       setImportPreview(null)
       setImportFilename('')
@@ -183,14 +183,14 @@ export default function DefaultSeedsTab() {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <ScopeBanner />
 
-        {loading && <div className="text-xs text-zinc-500">Loading default seeds…</div>}
+        {loading && <div className="text-xs text-zinc-500">正在加载默认种子…</div>}
         {loadError && (
           <div className="rounded border border-red-700/50 bg-red-900/20 px-3 py-2 text-xs text-red-200 flex items-center justify-between gap-3">
             <span>{loadError}</span>
             <button
               onClick={() => setFetchKey((k) => k + 1)}
               className="flex-shrink-0 px-2 py-1 text-[11px] rounded border border-red-700/60 hover:bg-red-900/40 text-red-200"
-            >Retry</button>
+            >重试</button>
           </div>
         )}
 
@@ -219,7 +219,7 @@ export default function DefaultSeedsTab() {
         <SeedsImportDialog
           filename={importFilename}
           preview={importPreview}
-          scopeLabel="Default"
+          scopeLabel="默认"
           onApply={handleImportApply}
           onCancel={handleImportCancel}
         />
@@ -235,21 +235,21 @@ export default function DefaultSeedsTab() {
             disabled={dirty}
             data-help-region="settings:default_seeds_import"
             className="px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 border border-zinc-600 hover:border-zinc-500 rounded disabled:opacity-40 disabled:cursor-not-allowed"
-            title={dirty ? 'Save or revert your unsaved changes before importing.' : 'Import default seeds from a .json or .nnz file'}
+            title={dirty ? '请先保存或还原未保存的更改后再导入。' : '从 .json 或 .nnz 文件导入默认种子'}
           >
-            Import…
+            导入…
           </button>
           <button
             onClick={handleExport}
             data-help-region="settings:default_seeds_export"
             className="px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 border border-zinc-600 hover:border-zinc-500 rounded"
-            title="Export these default seeds to a standalone .json file"
+            title="将当前默认种子导出为独立的 .json 文件"
           >
-            Export…
+            导出…
           </button>
           <span className="text-xs text-zinc-500">
-            {savedRecently && <span className="text-green-400">Saved ✓</span>}
-            {!savedRecently && dirty && <span>Unsaved changes</span>}
+            {savedRecently && <span className="text-green-400">已保存 ✓</span>}
+            {!savedRecently && dirty && <span>有未保存的更改</span>}
           </span>
         </div>
         <div className="flex gap-2">
@@ -259,7 +259,7 @@ export default function DefaultSeedsTab() {
             data-help-region="settings:default_seeds_revert"
             className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Revert
+            还原
           </button>
           <button
             onClick={handleSave}
@@ -267,7 +267,7 @@ export default function DefaultSeedsTab() {
             data-help-region="settings:default_seeds_save"
             className="px-4 py-1.5 text-sm bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? '保存中…' : '保存'}
           </button>
         </div>
       </div>
@@ -280,20 +280,13 @@ function ScopeBanner() {
   return (
     <div data-help-region="settings:default_seeds_scope_banner" className="rounded border border-amber-700/50 bg-amber-900/20 px-3 py-2 text-[11px] text-amber-200 space-y-1.5">
       <div>
-        <span className="font-semibold">Template for every new project.</span>{' '}
-        Define attributes and preset lists here once and they&apos;ll be
-        pre-populated on every <span className="font-semibold">new</span>{' '}
-        project you make — so you don&apos;t have to re-add the same
-        baseline fields to every story by hand. Good for things like an
-        &quot;Age&quot; attribute you always want on new Characters, or a
-        &quot;Climate&quot; attribute on new Locations.
+        <span className="font-semibold">适用于每个新项目的模板。</span>{' '}
+        在此定义一次属性和预设列表，它们会自动预填充到你创建的每一个
+        <span className="font-semibold">新</span>项目中 —— 不必每次开新故事都手动重新添加相同的基础字段。例如你可以预设每个新角色默认带有的&ldquo;年龄&rdquo;属性，或每个新地点默认带有的&ldquo;气候&rdquo;属性。
       </div>
       <div>
-        Existing projects aren&apos;t touched — these defaults only apply
-        to projects you create <span className="font-semibold">after</span>{' '}
-        your edits. To change seeds on a project that&apos;s already been
-        made, open it and use the <span className="font-semibold">Story
-        Seeds</span> tab.
+        现有项目不会受到影响 —— 这些默认值仅适用于你修改<span className="font-semibold">之后</span>新建的项目。如需修改已有项目的种子，请打开该项目并使用{' '}
+        <span className="font-semibold">故事种子</span>标签页。
       </div>
     </div>
   )

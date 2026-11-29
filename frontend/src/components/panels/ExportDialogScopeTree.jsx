@@ -53,8 +53,10 @@ function useScopeOutline() {
   const chapters = useProjectStore((s) => s.story?.chapters || EMPTY_ARRAY)
   const acts = useProjectStore((s) => s.story?.acts || EMPTY_ARRAY)
   const chapterMemberOpts = useChapterMemberOpts()
-  const chapterLabel = useProjectStore((s) => s.story?.chapter_label) || 'Chapter'
-  const actLabel = useProjectStore((s) => s.story?.act_label) || 'Act'
+  const rawChapterLabel = useProjectStore((s) => s.story?.chapter_label)
+  const rawActLabel = useProjectStore((s) => s.story?.act_label)
+  const chapterLabel = (!rawChapterLabel || rawChapterLabel === 'Chapter') ? '章节' : rawChapterLabel
+  const actLabel = (!rawActLabel || rawActLabel === 'Act') ? '幕' : rawActLabel
   const nodes = useProjectStore((s) => s.nodes)
   const edges = useProjectStore((s) => s.edges)
 
@@ -72,7 +74,7 @@ function useScopeOutline() {
         label:
           node.data?.title ||
           node.data?.description ||
-          `Scene ${entry.index}`,
+          `场景 ${entry.index}`,
         chainIndex: entry.index,
       }
       if (!chapterId) {
@@ -99,7 +101,7 @@ function useScopeOutline() {
       .sort((a, b) => (a.position?.x ?? 0) - (b.position?.x ?? 0))
       .map((n) => ({
         nodeId: n.id,
-        label: n.data?.title || n.data?.description || 'Untitled Scene',
+        label: n.data?.title || n.data?.description || '未命名场景',
       }))
 
     // Chapter id → Act metadata lookup
@@ -125,7 +127,7 @@ function useScopeOutline() {
             type: 'act',
             id: act.id,
             label: act.title
-              ? `${actLabel} ${actIdx + 1}: ${act.title}`
+              ? `${actLabel} ${actIdx + 1}：${act.title}`
               : `${actLabel} ${actIdx + 1}`,
             chapters: [],
           }
@@ -138,7 +140,7 @@ function useScopeOutline() {
       currentSection.chapters.push({
         id: c.id,
         label: c.title
-          ? `${chapterLabel} ${i + 1}: ${c.title}`
+          ? `${chapterLabel} ${i + 1}：${c.title}`
           : `${chapterLabel} ${i + 1}`,
         scenes: scenesByChapter.get(c.id) || [],
       })
@@ -260,7 +262,7 @@ export default function ExportDialogScopeTree({ selectedIds, onChange }) {
   if (!hasAnyContent) {
     return (
       <div className="text-[11px] text-zinc-500 italic px-2 py-3">
-        No scenes found in this story.
+        此故事中暂无场景。
       </div>
     )
   }
@@ -270,7 +272,7 @@ export default function ExportDialogScopeTree({ selectedIds, onChange }) {
       {/* Unchaptered group — top-level when present */}
       {outline.unchapteredScenes.length > 0 && (
         <SectionGroup
-          label="Unchaptered"
+          label="未分章节"
           groupIds={outline.unchapteredScenes.map((s) => s.nodeId)}
           selectedIds={selectedIds}
           onGroupClick={handleGroupClick}
@@ -301,7 +303,7 @@ export default function ExportDialogScopeTree({ selectedIds, onChange }) {
       {/* Off-screen scenes group — top-level when present */}
       {outline.offscreenScenes.length > 0 && (
         <SectionGroup
-          label="Off-screen scenes"
+          label="幕后场景"
           groupIds={outline.offscreenScenes.map((s) => s.nodeId)}
           selectedIds={selectedIds}
           onGroupClick={handleGroupClick}
@@ -369,7 +371,7 @@ function ChapterRow({
         <TriCheckbox
           state={state}
           onClick={() => onGroupClick(chapterIds, state)}
-          label={`${chapter.label}  (${chapter.scenes.length} scene${chapter.scenes.length === 1 ? '' : 's'})`}
+          label={`${chapter.label}（${chapter.scenes.length} 个场景）`}
           className="font-medium"
           dataHelpRegion="export-dialog:scope_tree_chapter"
         />

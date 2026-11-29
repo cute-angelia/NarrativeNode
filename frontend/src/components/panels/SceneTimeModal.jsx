@@ -225,14 +225,14 @@ function PriorSceneContextSection({
 }) {
   return (
     <section data-help-region="scene-time:prior_context">
-      <SectionHeader disabled={isFirstScene}>Prior scene context</SectionHeader>
+      <SectionHeader disabled={isFirstScene}>上一场景上下文</SectionHeader>
       {isFirstScene ? (
         <p className="text-[11px] text-zinc-500 italic">
-          This is the first POV scene of the story — no prior scene to reference.
+          这是故事的第一个视角（POV）场景，没有可供参考的上一场景。
         </p>
       ) : !priorNodeId ? (
         <p className="text-[11px] text-zinc-500 italic">
-          This scene isn't on the POV chain yet — no prior scene to reference.
+          此场景尚未接入视角（POV）链，没有可供参考的上一场景。
         </p>
       ) : (
         <ScenetimePassedVisual
@@ -242,8 +242,8 @@ function PriorSceneContextSection({
           dayShift={dayShift}
           accentColour={accentColour}
           orientation="vertical"
-          priorLabel="Previous scene"
-          currentLabel="This scene"
+          priorLabel="上一场景"
+          currentLabel="当前场景"
         />
       )}
     </section>
@@ -275,10 +275,10 @@ function WhenSection({
   }
   return (
     <section data-help-region="scene-time:when">
-      <SectionHeader>When this scene takes place</SectionHeader>
+      <SectionHeader>此场景发生时间</SectionHeader>
       <div className="space-y-4">
         <div data-help-region="scene-time:time_of_day">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500 mb-1 text-center">Time of Day</div>
+          <div className="text-[11px] uppercase tracking-wider text-zinc-500 mb-1 text-center">时段</div>
           <div className="flex justify-center">
             <TimeOfDayCarousel
               state={timeOfDayState}
@@ -291,18 +291,18 @@ function WhenSection({
         </div>
         <div data-help-region="scene-time:season">
           <div className="relative text-[11px] uppercase tracking-wider text-zinc-500 mb-1 text-center">
-            Season
+            季节
             {/* Season is non-constraining context. The "i" badge
                 anchors absolutely after the centred header so it
                 doesn't push "Season" off centre. */}
             <span
               className="absolute top-1/2 -translate-y-1/2 ml-1.5 inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-zinc-600 text-zinc-500 text-[8px] leading-none cursor-help font-bold"
               title={
-                'Season is non-constraining context. It does not affect when this scene can happen. '
-                + 'Different parts of the world experience different seasons at the same time of year '
-                + '(a protagonist flying from Canada to Australia in January goes from winter to summer).'
+                '季节仅作为非约束性背景参考，不会限制此场景的发生时间。'
+                + '世界不同地区在同一时间可能处于不同季节'
+                + '（例如主角一月从加拿大飞往澳大利亚，会从冬季进入夏季）。'
               }
-              aria-label="Season is non-constraining context and does not affect scene time"
+              aria-label="季节仅为非约束性背景参考，不影响场景时间"
             >
               i
             </span>
@@ -312,7 +312,7 @@ function WhenSection({
           </div>
         </div>
         <div data-help-region="scene-time:date">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Date</div>
+          <div className="text-[11px] uppercase tracking-wider text-zinc-500 mb-1">日期</div>
           <DateCarousel
             state={dateState}
             onChange={onDateChange}
@@ -340,7 +340,7 @@ function TimeSinceSection({
 }) {
   return (
     <section data-help-region="scene-time:gap">
-      <SectionHeader disabled={isFirstScene}>Add extra time since last scene</SectionHeader>
+      <SectionHeader disabled={isFirstScene}>追加距上一场景的额外时间</SectionHeader>
       <TimeSinceLastSceneField
         value={value}
         onChange={onChange}
@@ -356,7 +356,7 @@ function TimeSinceSection({
 function DurationSection({ state, onChange, startBucket, startTimeOfDayLabel }) {
   return (
     <section data-help-region="scene-time:duration">
-      <SectionHeader>This scene's duration</SectionHeader>
+      <SectionHeader>此场景持续时长</SectionHeader>
       <SceneDurationCarousel
         state={state}
         onChange={onChange}
@@ -372,7 +372,7 @@ export default function SceneTimeModal({
   onClose,
   onSave,
   initialState = null,
-  sceneTitle = 'Untitled Scene',
+  sceneTitle = '未命名场景',
   sceneId = null,
   isFirstScene = false,
   weekStart = 'sunday',
@@ -486,14 +486,14 @@ export default function SceneTimeModal({
     const factors = []
     const priorTimeText = formatTimeAtTier(priorEffectiveMinutes, 'value', { tier: priorTier, timeFormat })
     if (priorTimeText) {
-      factors.push(`Prior scene started at ${priorTimeText}`)
+      factors.push(`上一场景开始于：${priorTimeText}`)
     } else {
-      factors.push(`Prior scene's start time isn't pinned, so the floor is fuzzy`)
+      factors.push('上一场景的开始时间未指定，因此最早时间下限较为模糊')
     }
     if (priorDurationMinutes != null && priorDurationMinutes > 0) {
-      factors.push(`Prior scene took ${formatGap(priorDurationMinutes, 'gap-magnitude').replace(/^\+/, '')}`)
+      factors.push(`上一场景持续时长：${formatGap(priorDurationMinutes, 'gap-magnitude').replace(/^\+/, '')}`)
     } else {
-      factors.push(`Prior scene's duration is unspecified, so the floor stays at the prior scene's start time`)
+      factors.push('上一场景持续时长未指定，因此时间下限保持为上一场景的开始时间')
     }
     // Floor factor — suppressed in same-label / same-broad cases
     // because the floor's representative-minute can land in a
@@ -515,20 +515,20 @@ export default function SceneTimeModal({
     if (!sameLabel && !sameBroad) {
       const floorText = formatTimeAtTier(step.floorMinutes, 'value', { tier: floorTier, timeFormat })
       if (floorText) {
-        factors.push(`Earliest possible start (floor): ${floorText}`)
+        factors.push(`最早可开始时间（下限）：${floorText}`)
       }
     }
     if (step.snapForward) {
       const snapText = formatTimeAtTier(step.effectiveStartMinutes, 'value', { tier: thisTier, timeFormat })
       factors.push(
         snapText
-          ? `Your Time of Day pin is earlier in the day than the floor — snap-forward to the next day's ${snapText}`
-          : `Your Time of Day pin is earlier in the day than the floor — snap-forward to the next day's pin time`
+          ? `你设定的时段早于时间下限 —— 已自动顺延至次日的 ${snapText}`
+          : '你设定的时段早于时间下限 —— 已自动顺延至次日的设定时段'
       )
     }
     const ext = timeDeltaToMinutes(livePatch.gap_extension)
-    if (ext > 0)      factors.push(`Manual extension applied: ${formatGap(ext, 'gap-magnitude')}`)
-    else if (ext < 0) factors.push(`Manual extension applied (time travel): ${formatGap(ext, 'gap-magnitude')}`)
+    if (ext > 0)      factors.push(`已应用手动延长时间：${formatGap(ext, 'gap-magnitude')}`)
+    else if (ext < 0) factors.push(`已应用手动调整时间（时间回溯）：${formatGap(ext, 'gap-magnitude')}`)
     // Headline gap respects the looser of the two scenes' tiers — a
     // labelled→broad span shouldn't claim minute precision the
     // writer never committed to. e.g. Late Afternoon (labelled) +
@@ -585,26 +585,26 @@ export default function SceneTimeModal({
       }
       let dayPhrase
       if (useOffset === 0) {
-        dayPhrase = 'same day'
+        dayPhrase = '当天'
       } else if (useOffset === -1) {
-        dayPhrase = 'the previous day'
+        dayPhrase = '前一天'
       } else if (useOffset < 0) {
-        dayPhrase = `${Math.abs(useOffset)} days earlier`
+        dayPhrase = `提前 ${Math.abs(useOffset)} 天`
       } else if (weekdayPinName && useOffset >= 1 && useOffset <= 6) {
         // Same calendar week — natural prose anchors on the day name.
-        dayPhrase = `on ${weekdayPinName}`
+        dayPhrase = `${weekdayPinName}（同周）`
       } else if (weekdayPinName && useOffset >= 7 && useOffset <= 13) {
         // Next week — distinguish from same-week.
-        dayPhrase = `the following ${weekdayPinName}`
+        dayPhrase = `下个 ${weekdayPinName}`
       } else if (weekdayPinName) {
         // 14+ days out — fall back to explicit count for clarity.
-        dayPhrase = `${weekdayPinName}, ${useOffset} days later`
+        dayPhrase = `${weekdayPinName}（${useOffset} 天后）`
       } else if (useOffset === 1) {
-        dayPhrase = 'the next day'
+        dayPhrase = '次日'
       } else {
-        dayPhrase = `${useOffset} days later`
+        dayPhrase = `${useOffset} 天后`
       }
-      headline = `Earliest this scene can be: ${livePatch.time_of_day_labelled}, ${dayPhrase}.`
+      headline = `此场景最早可发生于：${livePatch.time_of_day_labelled}（${dayPhrase}）。`
     } else {
       // dayShift consistent with displayGapMinutes (overshoot from
       // floor) — "5 days later" here means 5 days beyond the natural
@@ -633,7 +633,7 @@ export default function SceneTimeModal({
         currentDateDay: (typeof livePatch?.date_day_of_month === 'number') ? livePatch.date_day_of_month : null,
         dayShift: overshootDayShift,
       })
-      headline = `Earliest this scene can be: ${gapText}.`
+      headline = `此场景最早可发生于：${gapText}。`
     }
     breakdown = {
       headline,
@@ -660,11 +660,11 @@ export default function SceneTimeModal({
       && livePatchForVisual != null
     if (showPopup) {
       const result = await confirm({
-        title: 'Confirm scene time',
+        title: '确认场景时间',
         message: (
           <div className="space-y-2">
             <div className="text-[12px] text-zinc-300 leading-snug">
-              Your settings mean:
+              你的设置意味着：
             </div>
             <ScenetimePassedVisual
               priorSceneData={priorSceneData}
@@ -676,8 +676,8 @@ export default function SceneTimeModal({
           </div>
         ),
         buttons: [
-          { label: 'Cancel',  value: 'cancel',  style: 'neutral' },
-          { label: 'Confirm', value: 'confirm', style: 'primary' },
+          { label: '取消', value: 'cancel',  style: 'neutral' },
+          { label: '确认', value: 'confirm', style: 'primary' },
         ],
       })
       if (result !== 'confirm') return
@@ -697,12 +697,12 @@ export default function SceneTimeModal({
       return
     }
     const result = await confirm({
-      title: 'Unsaved changes',
-      message: 'You have unsaved changes to this scene’s time data.',
+      title: '未保存的更改',
+      message: '此场景的时间数据有未保存的更改。',
       buttons: [
-        { label: 'Keep editing',       value: 'cancel',  style: 'neutral' },
-        { label: 'Discard & continue', value: 'discard', style: 'danger'  },
-        { label: 'Save & continue',    value: 'save',    style: 'primary' },
+        { label: '继续编辑',   value: 'cancel',  style: 'neutral' },
+        { label: '放弃并继续', value: 'discard', style: 'danger'  },
+        { label: '保存并继续', value: 'save',    style: 'primary' },
       ],
     })
     if (result === 'cancel') return
@@ -789,11 +789,11 @@ export default function SceneTimeModal({
     if (!followPrevAvailable) return
     if (draftHasTimeData()) {
       const result = await confirm({
-        title: 'Override scene time?',
-        message: 'This will replace the time settings on this scene with values that follow on from the previous scene. Your current edits will be lost.',
+        title: '覆盖场景时间？',
+        message: '这将使用紧接上一场景的时间设置来替换当前场景的时间设置，你当前的编辑将会丢失。',
         buttons: [
-          { label: 'Cancel',           value: 'cancel',  style: 'neutral' },
-          { label: 'Override',         value: 'confirm', style: 'danger'  },
+          { label: '取消', value: 'cancel',  style: 'neutral' },
+          { label: '覆盖', value: 'confirm', style: 'danger'  },
         ],
       })
       if (result !== 'confirm') return
@@ -816,7 +816,7 @@ export default function SceneTimeModal({
         <div className="flex items-center px-3 py-2 border-b border-zinc-800 flex-shrink-0 gap-2">
           <ClockIcon size={14} style={accentColour ? { color: accentColour } : undefined} />
           <span className="text-[9px] text-accent-400 uppercase tracking-widest font-semibold bg-accent-900/30 px-1.5 py-0.5 rounded">
-            Scene Time
+            场景时间
           </span>
           <div className="flex-1 min-w-0 ml-3 flex items-center">
             {sceneId && nodes && entityMap ? (
@@ -828,7 +828,7 @@ export default function SceneTimeModal({
           <button
             onClick={tryClose}
             className="text-zinc-500 hover:text-zinc-200 text-sm leading-none ml-2"
-            title="Close"
+            title="关闭"
           >✕</button>
         </div>
 
@@ -858,9 +858,9 @@ export default function SceneTimeModal({
                 onClick={handleFollowPrevious}
                 data-help-region="scene-time:follow_previous"
                 className="w-full text-[11px] px-2 py-1.5 rounded border border-zinc-700 bg-zinc-900/60 text-zinc-200 hover:bg-zinc-800 hover:border-zinc-600 transition-colors text-left leading-snug"
-                title="Set this scene's time to the earliest possible follow-on from the previous scene, at the previous scene's granularity."
+                title="按上一场景的时间粒度，将此场景的时间设置为紧接上一场景的最早可行时间。"
               >
-                Set this scene to follow the previous scene
+                设为紧接上一场景时间
               </button>
             )}
             <TimeSinceSection
@@ -902,14 +902,14 @@ export default function SceneTimeModal({
             onClick={handleCancel}
             className="text-xs px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded"
           >
-            Cancel
+            取消
           </button>
           <button
             type="button"
             onClick={handleSave}
             className="text-xs px-3 py-1 bg-accent-600 hover:bg-accent-500 text-white rounded"
           >
-            Save
+            保存
           </button>
         </div>
       </div>

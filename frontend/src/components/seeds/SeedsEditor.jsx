@@ -26,6 +26,10 @@
  * exists somewhere the runtime can see it.
  */
 import { useMemo, useState } from 'react'
+import {
+  ENTITY_TYPE_PLURAL_LABELS,
+  ATTRIBUTE_TYPE_LABELS,
+} from '../../utils/zhLabels'
 
 // Knowledge is intentionally NOT in this list. Knowledge is a first-
 // class object type with a fixed schema (name / description / colour /
@@ -35,11 +39,11 @@ import { useMemo, useState } from 'react'
 // stays in the model for save-format compatibility but no UI or apply
 // path consumes it.
 const ENTITY_TYPES = [
-  { key: 'character', label: 'Characters' },
-  { key: 'location',  label: 'Locations' },
-  { key: 'item',      label: 'Items' },
-  { key: 'faction',   label: 'Factions' },
-  { key: 'custom',    label: 'Custom' },
+  { key: 'character', label: ENTITY_TYPE_PLURAL_LABELS.character },
+  { key: 'location',  label: ENTITY_TYPE_PLURAL_LABELS.location },
+  { key: 'item',      label: ENTITY_TYPE_PLURAL_LABELS.item },
+  { key: 'faction',   label: ENTITY_TYPE_PLURAL_LABELS.faction },
+  { key: 'custom',    label: ENTITY_TYPE_PLURAL_LABELS.custom },
 ]
 
 // User-facing labels for attribute types on stub rows. MUST match the
@@ -47,11 +51,11 @@ const ENTITY_TYPES = [
 // UIs feel like the same concept: "Text", "Preset", "Media", "Text
 // List", "Entity List".
 const ATTRIBUTE_TYPES = [
-  { value: 'text',        label: 'Text' },
-  { value: 'preset',      label: 'Preset' },
-  { value: 'file',        label: 'Media' },
-  { value: 'text_list',   label: 'Text List' },
-  { value: 'entity_list', label: 'Entity List' },
+  { value: 'text',        label: ATTRIBUTE_TYPE_LABELS.text },
+  { value: 'preset',      label: ATTRIBUTE_TYPE_LABELS.preset },
+  { value: 'file',        label: ATTRIBUTE_TYPE_LABELS.media },
+  { value: 'text_list',   label: ATTRIBUTE_TYPE_LABELS.text_list },
+  { value: 'entity_list', label: ATTRIBUTE_TYPE_LABELS.entity_list },
 ]
 
 
@@ -111,7 +115,7 @@ export default function SeedsEditor({ value, onChange, projectPresetLists = [] }
     <div data-help-region="seeds-editor:editor" className="space-y-6">
       {/* ── Attribute stubs ─────────────────────────────────────────── */}
       <section data-help-region="seeds-editor:default_attributes">
-        <SectionHeader title="Default Attributes" subtitle="Every new entity of the matching type will be created with these attributes pre-populated." />
+        <SectionHeader title="默认属性" subtitle="创建对应类型的新实体时，将自动预填这些属性。" />
         <div className="space-y-3">
           {ENTITY_TYPES.map((t) => (
             <TypeGroup
@@ -132,8 +136,8 @@ export default function SeedsEditor({ value, onChange, projectPresetLists = [] }
       {/* ── Bundled preset lists ────────────────────────────────────── */}
       <section data-help-region="seeds-editor:bundled_preset_lists">
         <SectionHeader
-          title="Bundled Preset Lists"
-          subtitle="Preset lists saved alongside the seeds. Any preset-type default attribute can reference a list here by name, even if the list doesn&apos;t exist elsewhere in the project yet."
+          title="内置预设列表"
+          subtitle="随种子一并保存的预设列表。任何「预设」类型的默认属性均可按名称引用此处列表，即使该列表尚未在当前项目中单独创建。"
         />
         <BundledPresetListsEditor
           lists={value.preset_lists || []}
@@ -165,13 +169,13 @@ function TypeGroup({ label, stubs, availablePresetNames, presetValuesByName, onA
           data-help-region="seeds-editor:add_stub"
           onClick={onAdd}
           className="text-xs text-accent-400 hover:text-accent-300 px-1.5 py-0.5"
-          title={`Add a new default attribute for ${label}`}
+          title={`为${label}添加新的默认属性`}
         >
-          + Add
+          + 添加
         </button>
       </div>
       {stubs.length === 0 ? (
-        <div className="text-[11px] text-zinc-600 italic px-1 py-1">No default attributes yet.</div>
+        <div className="text-[11px] text-zinc-600 italic px-1 py-1">暂无默认属性。</div>
       ) : (
         <div className="space-y-1.5">
           {stubs.map((stub, i) => (
@@ -250,7 +254,7 @@ function StubRow({ stub, availablePresetNames, presetValuesByName, onChange, onR
         <input
           value={stub.name}
           onChange={(e) => onChange({ name: e.target.value })}
-          placeholder="Attribute name"
+          placeholder="属性名称"
           className={`${inputCls} flex-1 min-w-0`}
         />
       )}
@@ -266,7 +270,7 @@ function StubRow({ stub, availablePresetNames, presetValuesByName, onChange, onR
         type="button"
         onClick={onRemove}
         className="text-zinc-500 hover:text-red-400 text-xs px-1.5 py-1"
-        title="Remove this attribute"
+        title="移除此属性"
       >
         ×
       </button>
@@ -288,10 +292,10 @@ function PresetListNameSelect({ value, availableNames, onChange, inputCls }) {
       className={`${inputCls} flex-1 min-w-0 appearance-none ${
         orphan ? 'border-amber-500 text-amber-300' : ''
       }`}
-      title={orphan ? 'No preset list with this name exists in the project or bundled here' : ''}
+      title={orphan ? '项目中和此处内置列表中均不存在同名预设列表' : ''}
     >
-      <option value="">— pick a preset list —</option>
-      {orphan && <option value={value}>{value} (not found)</option>}
+      <option value="">— 选择预设列表 —</option>
+      {orphan && <option value={value}>{value}（未找到）</option>}
       {availableNames.map((n) => (
         <option key={n} value={n}>{n}</option>
       ))}
@@ -315,7 +319,7 @@ function ValueConfig({ stub, presetValuesByName, onChange, inputCls }) {
       <input
         value={stub.default_value ?? ''}
         onChange={(e) => onChange({ default_value: e.target.value === '' ? null : e.target.value })}
-        placeholder="Default value (optional)"
+        placeholder="默认值（可选）"
         className={`${inputCls} flex-shrink-0 w-48`}
       />
     )
@@ -338,14 +342,14 @@ function ValueConfig({ stub, presetValuesByName, onChange, inputCls }) {
         } disabled:opacity-50 disabled:cursor-not-allowed`}
         title={
           !listName
-            ? 'Pick a preset list first'
+            ? '请先选择预设列表'
             : orphan
-              ? 'This default value is not in the picked preset list'
+              ? '此默认值不在所选预设列表中'
               : ''
         }
       >
-        <option value="">— default (optional) —</option>
-        {orphan && <option value={current}>{current} (not in list)</option>}
+        <option value="">— 默认值（可选） —</option>
+        {orphan && <option value={current}>{current}（不在列表中）</option>}
         {values.map((v) => (
           <option key={v} value={v}>{v}</option>
         ))}
@@ -408,7 +412,7 @@ function TextListDefaultEditor({ stub, onChange }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addValue() } }}
-          placeholder="Default values (press Enter)"
+          placeholder="默认值（按 Enter 确认）"
           className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
         />
         <button
@@ -511,7 +515,7 @@ function BundledPresetListsEditor({ lists, onChange }) {
                 commitValue(values, setValues, valueInput, setValueInput)
               }
             }}
-            placeholder="Add value, press Enter…"
+            placeholder="添加选项值，按 Enter 确认…"
             className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
           <button
@@ -532,7 +536,7 @@ function BundledPresetListsEditor({ lists, onChange }) {
         onClick={() => setShowAdd((v) => !v)}
         className="w-full text-xs text-accent-400 hover:text-accent-300 text-left px-1 py-1"
       >
-        {showAdd ? '× Cancel' : '+ New Preset List'}
+        {showAdd ? '× 取消' : '+ 新建预设列表'}
       </button>
 
       {showAdd && (
@@ -547,14 +551,14 @@ function BundledPresetListsEditor({ lists, onChange }) {
               autoFocus
               value={addName}
               onChange={(e) => setAddName(e.target.value)}
-              placeholder="List name (e.g. Species)"
+              placeholder="列表名称（例如：种族）"
               className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
             />
             <button
               onClick={handleAdd}
               className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1 flex-shrink-0"
             >
-              Save List
+              保存列表
             </button>
           </div>
           {renderValueEditor(addValues, setAddValues, addInput, setAddInput)}
@@ -562,7 +566,7 @@ function BundledPresetListsEditor({ lists, onChange }) {
       )}
 
       {lists.length === 0 && !showAdd && (
-        <p className="text-[11px] text-zinc-600 italic px-1">No bundled preset lists.</p>
+        <p className="text-[11px] text-zinc-600 italic px-1">暂无内置预设列表。</p>
       )}
 
       {lists.map((pl, i) => (
@@ -582,13 +586,13 @@ function BundledPresetListsEditor({ lists, onChange }) {
                   onClick={() => setEditingIndex(null)}
                   className="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-1 flex-shrink-0"
                 >
-                  Cancel
+                  取消
                 </button>
                 <button
                   onClick={commitEdit}
                   className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1 flex-shrink-0"
                 >
-                  Save
+                  保存
                 </button>
               </div>
               {renderValueEditor(editValues, setEditValues, editInput, setEditInput)}
@@ -596,11 +600,11 @@ function BundledPresetListsEditor({ lists, onChange }) {
           ) : (
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-zinc-200 truncate">{pl.name || '(unnamed)'}</div>
+                <div className="text-xs font-semibold text-zinc-200 truncate">{pl.name || '（未命名）'}</div>
                 <div className="text-[11px] text-zinc-500 truncate">
                   {pl.values?.length
                     ? pl.values.join(' · ')
-                    : 'No values yet.'}
+                    : '暂无选项值。'}
                 </div>
               </div>
               <div className="flex gap-1 flex-shrink-0">
@@ -608,13 +612,13 @@ function BundledPresetListsEditor({ lists, onChange }) {
                   onClick={() => startEdit(i)}
                   className="text-[11px] text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5"
                 >
-                  Edit
+                  编辑
                 </button>
                 <button
                   onClick={() => removeList(i)}
                   className="text-[11px] text-zinc-500 hover:text-red-400 px-1.5 py-0.5"
                 >
-                  Remove
+                  移除
                 </button>
               </div>
             </div>

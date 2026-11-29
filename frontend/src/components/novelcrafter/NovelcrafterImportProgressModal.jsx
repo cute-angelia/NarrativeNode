@@ -42,7 +42,7 @@ export default function NovelcrafterImportProgressModal({
   onCancelRequested,
 }) {
   const [progress, setProgress] = useState({
-    phase: 'Starting…',
+    phase: '正在启动…',
     phase_index: 0,
     phase_total: 0,
     unit_done: 0,
@@ -176,12 +176,12 @@ export default function NovelcrafterImportProgressModal({
   // takes over the line entirely.
   let activityLine
   if (cancelled) {
-    activityLine = 'Cancelling — rolling back…'
+    activityLine = '正在取消 — 正在回滚…'
   } else if (progress.done) {
-    activityLine = 'Done'
+    activityLine = '完成'
   } else {
     const unitSuffix = progress.unit_total > 0
-      ? ` (${progress.unit_done} / ${progress.unit_total})`
+      ? `（${progress.unit_done} / ${progress.unit_total}）`
       : ''
     activityLine = `${progress.phase}${unitSuffix}`
   }
@@ -198,7 +198,7 @@ export default function NovelcrafterImportProgressModal({
           id="nc-import-progress-title"
           className="text-sm font-semibold text-zinc-100 mb-1"
         >
-          Importing Novelcrafter bundle
+          正在导入 NovelCrafter 导出包
         </h2>
         <p className="text-[11px] text-zinc-300 mb-3 truncate">
           {activityLine}
@@ -231,7 +231,7 @@ export default function NovelcrafterImportProgressModal({
                 : 'border-red-800/70 bg-red-950/40 text-red-200 hover:bg-red-900/50'
             }`}
           >
-            {cancelled ? 'Cancelling…' : 'Cancel import'}
+            {cancelled ? '正在取消…' : '取消导入'}
           </button>
         </div>
       </div>

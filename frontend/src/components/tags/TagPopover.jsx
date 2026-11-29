@@ -23,6 +23,7 @@ import {
 import { useTagHostIndex } from '../../hooks/useTagHostIndex'
 import { useStoryOrder } from '../../hooks/useStoryOrder'
 import { TYPE_ICONS, ENTITY_BUCKETS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_PLURAL_LABELS } from '../../utils/zhLabels'
 import {
   EntityLabelChip,
   KnowledgeLabelChip,
@@ -173,7 +174,7 @@ export default function TagPopover({ isOpen, onClose, mode, tag = null, count, a
   const handleSave = useCallback(async () => {
     const trimmed = name.trim().replace(/^#+/, '').trim()
     if (!trimmed) {
-      setErrorMsg('Tag name cannot be empty.')
+      setErrorMsg('标签名称不能为空。')
       return
     }
     setBusy(true)
@@ -200,8 +201,8 @@ export default function TagPopover({ isOpen, onClose, mode, tag = null, count, a
       }
       onClose()
     } catch (err) {
-      const detail = err?.response?.data?.detail || err?.message || 'Failed to save tag.'
-      setErrorMsg(typeof detail === 'string' ? detail : 'Failed to save tag.')
+      const detail = err?.response?.data?.detail || err?.message || '保存标签失败。'
+      setErrorMsg(typeof detail === 'string' ? detail : '保存标签失败。')
       setBusy(false)
     }
   }, [name, mode, isCreate, color, initialName, initialColor, tag, createProjectTag, updateProjectTag, programCreate, programRename, programSetColor, onClose])
@@ -216,8 +217,7 @@ export default function TagPopover({ isOpen, onClose, mode, tag = null, count, a
     if (isCreate || effectiveCount === 0) return null
     const willRename = name.trim().replace(/^#+/, '').trim() !== initialName
     if (!willRename) return null
-    const noun = effectiveCount === 1 ? 'object' : 'objects'
-    return `Renaming this tag will update its label on ${effectiveCount} ${noun}.`
+    return `重命名此标签将同步更新 ${effectiveCount} 个对象上的标签显示。`
   })()
 
   return createPortal(
@@ -244,7 +244,7 @@ export default function TagPopover({ isOpen, onClose, mode, tag = null, count, a
             onClick={() => setPickerOpen((v) => !v)}
             className="w-7 h-7 rounded border border-zinc-600 hover:border-zinc-400 transition-colors shrink-0"
             style={{ backgroundColor: color }}
-            title="Edit colour"
+            title="修改颜色"
             disabled={busy}
           />
           <input
@@ -255,7 +255,7 @@ export default function TagPopover({ isOpen, onClose, mode, tag = null, count, a
             onKeyDown={(e) => {
               if (e.key === 'Enter') { e.preventDefault(); handleSave() }
             }}
-            placeholder="tag name"
+            placeholder="标签名称"
             className="flex-1 min-w-0 px-2 py-1 text-xs bg-zinc-800 border border-zinc-700 rounded text-zinc-200 focus:outline-none focus:border-accent-500"
             disabled={busy}
           />
@@ -265,7 +265,7 @@ export default function TagPopover({ isOpen, onClose, mode, tag = null, count, a
             onClick={handleSave}
             className="w-7 h-7 inline-flex items-center justify-center rounded border border-accent-600 bg-accent-700/40 text-accent-200 hover:bg-accent-700/60 transition-colors shrink-0 disabled:opacity-50"
             disabled={busy}
-            title={busy ? 'Saving…' : 'Save'}
+            title={busy ? '保存中…' : '保存'}
           >
             <span style={{ display: 'block', lineHeight: 1, transform: 'translateY(-1px)' }}>✓</span>
           </button>
@@ -274,7 +274,7 @@ export default function TagPopover({ isOpen, onClose, mode, tag = null, count, a
             onClick={onClose}
             className="w-7 h-7 inline-flex items-center justify-center rounded border border-zinc-700 bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200 transition-colors shrink-0 disabled:opacity-50"
             disabled={busy}
-            title="Cancel"
+            title="取消"
           >
             <span style={{ display: 'block', lineHeight: 1, transform: 'translateY(-1px)' }}>✕</span>
           </button>
@@ -333,6 +333,20 @@ const _HOST_GLYPHS = {
   referenceNode: '📌',
   presetList:    '📋',
   conversation:  '💬',
+}
+
+const _HOST_GROUP_LABELS = {
+  character:     ENTITY_TYPE_PLURAL_LABELS.character,
+  location:      ENTITY_TYPE_PLURAL_LABELS.location,
+  item:          ENTITY_TYPE_PLURAL_LABELS.item,
+  faction:       ENTITY_TYPE_PLURAL_LABELS.faction,
+  custom:        ENTITY_TYPE_PLURAL_LABELS.custom,
+  knowledge:     ENTITY_TYPE_PLURAL_LABELS.knowledge,
+  relationship:  ENTITY_TYPE_PLURAL_LABELS.relationship,
+  cue:           '上下文线索',
+  referenceNode: '参考节点',
+  presetList:    '预设列表',
+  conversation:  '会话',
 }
 
 function TaggedObjectsSection({ tag, mode, onNavigate }) {
@@ -451,7 +465,7 @@ function TaggedObjectsSection({ tag, mode, onNavigate }) {
         bucket.push({
           kind: subtype,
           id,
-          name: displayEntity.name || '(unnamed)',
+          name: displayEntity.name || '（未命名）',
           entity: displayEntity,
           anchorId,
         })
@@ -470,7 +484,7 @@ function TaggedObjectsSection({ tag, mode, onNavigate }) {
         groups.knowledge.push({
           kind: 'knowledge',
           id,
-          name: displayName || '(unnamed)',
+          name: displayName || '（未命名）',
           anchorId,
         })
       } else if (kind === 'relationship') {
@@ -486,25 +500,25 @@ function TaggedObjectsSection({ tag, mode, onNavigate }) {
         groups.relationship.push({
           kind: 'relationship',
           id,
-          name: displayName || '(unnamed relationship)',
+          name: displayName || '（未命名关系）',
           anchorId,
         })
       } else if (kind === 'referenceNode') {
         const n = refNodeById.get(id)
         if (!n) continue
-        groups.referenceNode.push({ kind: 'referenceNode', id, name: n.data?.title || '(untitled note)' })
+        groups.referenceNode.push({ kind: 'referenceNode', id, name: n.data?.title || '（无标题笔记）' })
       } else if (kind === 'presetList') {
         const p = presetListById.get(id)
         if (!p) continue
-        groups.presetList.push({ kind: 'presetList', id, name: p.name || '(unnamed list)' })
+        groups.presetList.push({ kind: 'presetList', id, name: p.name || '（未命名列表）' })
       } else if (kind === 'cue') {
         const c = cueById.get(id)
         if (!c) continue
-        groups.cue.push({ kind: 'cue', id, name: c.name || '(unnamed cue)' })
+        groups.cue.push({ kind: 'cue', id, name: c.name || '（未命名线索）' })
       } else if (kind === 'conversation') {
         const c = conversationById.get(id)
         if (!c) continue
-        groups.conversation.push({ kind: 'conversation', id, name: c.name || c.title || '(unnamed thread)' })
+        groups.conversation.push({ kind: 'conversation', id, name: c.name || c.title || '（未命名会话）' })
       }
     }
 
@@ -564,7 +578,7 @@ function TaggedObjectsSection({ tag, mode, onNavigate }) {
   if (totalHits === 0) {
     return (
       <div className="mt-2 pt-2 border-t border-zinc-800">
-        <div className="text-xs italic text-zinc-600">No objects carry this tag yet.</div>
+        <div className="text-xs italic text-zinc-600">暂无对象使用此标签。</div>
       </div>
     )
   }
@@ -576,7 +590,7 @@ function TaggedObjectsSection({ tag, mode, onNavigate }) {
         if (!group || group.length === 0) return null
         return (
           <div key={key} className="mb-2 last:mb-0">
-            <div className="text-[11px] uppercase tracking-wide text-zinc-500 mb-1">{LIBRARY_HOST_LABELS[key] || key}</div>
+            <div className="text-[11px] uppercase tracking-wide text-zinc-500 mb-1">{_HOST_GROUP_LABELS[key] || LIBRARY_HOST_LABELS[key] || key}</div>
             <div className="flex flex-wrap gap-1">
               {group.map((host) => {
                 const k = host.kind

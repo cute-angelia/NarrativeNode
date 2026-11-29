@@ -192,15 +192,14 @@ export default function TagsAndListsSection({ nameFilter = '', presetListsSectio
   const deleteObject = useProjectStore((s) => s.deleteObject)
 
   const handleDeleteProjectTag = async (tag, count) => {
-    const noun = count === 1 ? 'object' : 'objects'
     const ok = await confirm({
-      title: 'Delete tag',
+      title: '删除标签',
       message: count > 0
-        ? `Remove tag "${tag.name}"? This will strip it from ${count} ${noun}.`
-        : `Delete tag "${tag.name}"? Nothing currently uses it.`,
+        ? `确定移除标签「${tag.name}」吗？这将从 ${count} 个对象中清除该标签。`
+        : `确定删除标签「${tag.name}」吗？当前暂无对象使用该标签。`,
       buttons: [
-        { label: 'Delete', value: 'delete', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'default' },
+        { label: '删除', value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'default' },
       ],
     })
     if (ok !== 'delete') return
@@ -218,15 +217,14 @@ export default function TagsAndListsSection({ nameFilter = '', presetListsSectio
     // after the user confirms — to avoid the dialog feeling
     // committed before they say yes.
     const total = tag.count || 0
-    const noun = total === 1 ? 'object' : 'objects'
     const ok = await confirm({
-      title: 'Delete program tag',
+      title: '删除全局标签',
       message: total > 0
-        ? `Remove tag "${tag.name}"? This will strip it from ${total} ${noun} (across context cues + conversations).`
-        : `Delete tag "${tag.name}"? Nothing currently uses it.`,
+        ? `确定移除标签「${tag.name}」吗？这将从 ${total} 个对象（上下文线索和会话）中清除该标签。`
+        : `确定删除标签「${tag.name}」吗？当前暂无对象使用该标签。`,
       buttons: [
-        { label: 'Delete', value: 'delete', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'default' },
+        { label: '删除', value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'default' },
       ],
     })
     if (ok !== 'delete') return
@@ -256,7 +254,7 @@ export default function TagsAndListsSection({ nameFilter = '', presetListsSectio
         <section data-help-region="tags-and-lists:project_tags" className="space-y-1">
           <header className="flex items-center justify-between px-1 py-1 border-b border-zinc-800">
             <h3 className="text-zinc-400 text-[11px] uppercase tracking-wide font-semibold">
-              Project Tags
+              项目标签
               <span className="ml-1 text-zinc-600 font-normal normal-case">({projectTagRows.length})</span>
             </h3>
             <button
@@ -264,14 +262,14 @@ export default function TagsAndListsSection({ nameFilter = '', presetListsSectio
               data-help-region="tags-and-lists:new_project_tag"
               onClick={(e) => openEditModal('project', null, 0, e)}
               className="text-[10px] px-1.5 py-0.5 rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40"
-              title="New project tag"
+              title="新建项目标签"
             >
-              + New
+              + 新建
             </button>
           </header>
           {projectTagRows.length === 0 ? (
             <div className="text-zinc-500 text-[11px] px-2 py-2 italic">
-              No project tags yet. Tag entities, knowledges, or relationships and pool entries appear here.
+              暂无项目标签。为实体、知识或关系添加标签后，标签条目将显示在此处。
             </div>
           ) : (
             <div className="flex flex-wrap gap-1 px-1 py-1">
@@ -294,7 +292,7 @@ export default function TagsAndListsSection({ nameFilter = '', presetListsSectio
         <section data-help-region="tags-and-lists:program_tags" className="space-y-1">
           <header className="flex items-center justify-between px-1 py-1 border-b border-zinc-800">
             <h3 className="text-zinc-400 text-[11px] uppercase tracking-wide font-semibold">
-              Program Tags
+              全局标签
               <span className="ml-1 text-zinc-600 font-normal normal-case">({programTagRows.length})</span>
             </h3>
             <button
@@ -302,14 +300,14 @@ export default function TagsAndListsSection({ nameFilter = '', presetListsSectio
               data-help-region="tags-and-lists:new_program_tag"
               onClick={(e) => openEditModal('program', null, 0, e)}
               className="text-[10px] px-1.5 py-0.5 rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40"
-              title="New program tag"
+              title="新建全局标签"
             >
-              + New
+              + 新建
             </button>
           </header>
           {programTagRows.length === 0 ? (
             <div className="text-zinc-500 text-[11px] px-2 py-2 italic">
-              No program tags yet. Tag context cues or conversations and pool entries appear here.
+              暂无全局标签。为上下文线索或会话添加标签后，标签条目将显示在此处。
             </div>
           ) : (
             <div className="flex flex-wrap gap-1 px-1 py-1">

@@ -60,83 +60,131 @@ import {
   formatGapExtension,
 } from '../../utils/scenetimeVerbiage'
 import { getTimeOfDaySvg, getSeasonSvg } from '../../utils/exportSceneTimeIcons.jsx'
+import { EXPORT_FORMAT_LABELS } from '../../utils/zhLabels'
+
+const PRESET_ZH = {
+  native: {
+    label: 'NarrativeNode 原生格式',
+    description:
+      '创作者工作副本。包含每个场景的变更记录区块、完整实体参考表与过渡备注——涵盖 NarrativeNode 追踪的全部内容。\n' +
+      '适用场景：连续性核查、分享创作进度、个人存档。',
+  },
+  prose: {
+    label: 'NarrativeNode 纯正文',
+    description:
+      '与 NarrativeNode 原生格式类似，但移除了元数据信息框（场景描述、上下文区块——POV / 角色 / 物品 / 处境与动机 / 时间——以及单场景变更记录区块），仅保留故事正文。' +
+      '下方单个开关可控制是否在文末附加参考表（实体参考表与知识附录）。\n' +
+      '适用场景：生成干净的阅读版本。',
+  },
+  shunn: {
+    label: 'Shunn 投稿手稿格式',
+    description:
+      '符合 William Shunn 制定之标准小说投稿格式的可提交手稿。包含含联系信息的扉页、双倍行距 Times New Roman 12pt 正文、章节分页、居中 `#` 场景分隔符与 `# # #` 完结标记。仅含正文，按叙事顺序导出（发布模式）。\n' +
+      '适用场景：向出版代理或编辑投稿。\n\n' +
+      '注：Shunn DOCX 与 PDF 渲染器将在后续子阶段提供，当前选择此预设暂不生成特定排版输出。',
+  },
+  novelcrafter: {
+    label: 'NovelCrafter 兼容格式',
+    description:
+      '专为导入 NovelCrafter 优化的干净导出格式。手稿文件仅含正文，场景间以 `***` 分隔；词条表（Codex）包含实体信息（名称、类型、别名、描述）。\n' +
+      '适用场景：将项目迁移至 NovelCrafter 继续撰写草稿。',
+  },
+  customize: {
+    label: '自定义',
+    description:
+      '由你自行设置每一项导出选项。可任选文件格式，并自由开关任意内容区块。\n' +
+      '适用场景：生成不匹配任何预设的特定输出（例如仅导出章节结构，或不含实体参考表的创作笔记副本）。',
+  },
+}
+
+function presetLabel(key, spec) {
+  const raw = spec?.label || ''
+  if (/[\u4e00-\u9fff]/.test(raw)) return raw
+  return PRESET_ZH[key]?.label || raw
+}
+
+function presetDescription(key, spec) {
+  const raw = spec?.description || ''
+  if (/[\u4e00-\u9fff]/.test(raw)) return raw
+  return PRESET_ZH[key]?.description || raw
+}
 
 // Group toggles by the visual section they belong to in the Customize body.
 const TOGGLE_GROUPS = [
   {
     id: 'header',
-    label: 'Header',
+    label: '文档头信息',
     items: [
-      { key: 'include_cover_image',            label: 'Cover image (first page)' },
-      { key: 'include_author',                 label: 'Author' },
-      { key: 'include_genre',                  label: 'Genre' },
-      { key: 'include_story_description',       label: 'Story description' },
-      { key: 'include_tags',                   label: 'Tags' },
-      { key: 'include_generated_timestamp',    label: 'Generated timestamp' },
-      { key: 'include_tense',                  label: 'Tense' },
-      { key: 'include_pov_type',               label: 'POV style' },
-      { key: 'include_language',               label: 'Language' },
-      { key: 'include_default_pov_character',  label: 'Default POV character' },
+      { key: 'include_cover_image',            label: '封面图片（首页）' },
+      { key: 'include_author',                 label: '作者' },
+      { key: 'include_genre',                  label: '题材类型' },
+      { key: 'include_story_description',      label: '故事简介' },
+      { key: 'include_tags',                   label: '标签' },
+      { key: 'include_generated_timestamp',    label: '生成时间戳' },
+      { key: 'include_tense',                  label: '时态' },
+      { key: 'include_pov_type',               label: '视角（POV）类型' },
+      { key: 'include_language',               label: '语言' },
+      { key: 'include_default_pov_character',  label: '默认 POV 角色' },
     ],
   },
   {
     id: 'structure',
-    label: 'Structure',
+    label: '结构',
     items: [
-      { key: 'include_act_headings',           label: 'Act headings' },
-      { key: 'include_chapter_headings',       label: 'Chapter headings' },
-      { key: 'include_unchaptered_heading',    label: 'Unchaptered section heading' },
-      { key: 'include_scene_separator',        label: 'Scene break separator  (between scenes in the same chapter)' },
+      { key: 'include_act_headings',           label: '幕标题' },
+      { key: 'include_chapter_headings',       label: '章节标题' },
+      { key: 'include_unchaptered_heading',    label: '未分章节标题' },
+      { key: 'include_scene_separator',        label: '场景分隔符（同章节内场景之间）' },
     ],
   },
   {
     id: 'scene',
-    label: 'Per-scene',
+    label: '逐场景内容',
     items: [
-      { key: 'include_transition_text',        label: 'Transition text' },
-      { key: 'include_scene_title',            label: 'Scene title' },
-      { key: 'include_scene_description',      label: 'Scene description' },
-      { key: 'include_scene_pov_line',         label: 'POV line' },
-      { key: 'include_entity_context_line',    label: 'Entity context line' },
-      { key: 'include_scene_body',             label: 'Scene body' },
-      { key: 'include_scene_changes_block',    label: 'Changes block', isParent: true },
-      { key: 'include_metadata_changes',       label: 'Metadata changes  (names / colours / descriptions / images)', dependsOn: 'include_scene_changes_block' },
-      { key: 'include_attribute_changes',      label: 'Attribute changes  (add / modify / remove)',                   dependsOn: 'include_scene_changes_block' },
-      { key: 'include_relationship_changes',   label: 'Relationship changes  (add / modify / remove)',                 dependsOn: 'include_scene_changes_block' },
-      { key: 'include_alias_changes',          label: 'Alias changes',                                                 dependsOn: 'include_scene_changes_block' },
-      { key: 'include_awareness_changes',      label: 'Awareness changes',                                             dependsOn: 'include_scene_changes_block' },
-      { key: 'include_scene_cm_block',         label: 'Circumstances & motivators block' },
-      { key: 'include_scene_time',             label: 'Scene time line  (date / weekday / time of day / season / duration / gap)' },
+      { key: 'include_transition_text',        label: '过渡文本' },
+      { key: 'include_scene_title',            label: '场景标题' },
+      { key: 'include_scene_description',      label: '场景描述' },
+      { key: 'include_scene_pov_line',         label: 'POV 视角行' },
+      { key: 'include_entity_context_line',    label: '实体上下文行' },
+      { key: 'include_scene_body',             label: '场景正文' },
+      { key: 'include_scene_changes_block',    label: '变更记录区块', isParent: true },
+      { key: 'include_metadata_changes',       label: '元数据变更（名称 / 颜色 / 描述 / 图片）', dependsOn: 'include_scene_changes_block' },
+      { key: 'include_attribute_changes',      label: '属性变更（新增 / 修改 / 移除）', dependsOn: 'include_scene_changes_block' },
+      { key: 'include_relationship_changes',   label: '关系变更（新增 / 修改 / 移除）', dependsOn: 'include_scene_changes_block' },
+      { key: 'include_alias_changes',          label: '别名变更', dependsOn: 'include_scene_changes_block' },
+      { key: 'include_awareness_changes',      label: '认知变更', dependsOn: 'include_scene_changes_block' },
+      { key: 'include_scene_cm_block',         label: '处境与动机区块' },
+      { key: 'include_scene_time',             label: '场景时间线（日期 / 星期 / 时段 / 季节 / 时长 / 间隔）' },
     ],
   },
   {
     id: 'appendices',
-    label: 'Appendices',
+    label: '附录',
     items: [
-      { key: 'include_offscreen_appendix',     label: 'Off-screen scenes' },
-      { key: 'include_entity_sheets',          label: 'Entity reference sheets', isParent: true },
-      { key: 'embed_assets',                   label: 'Embed asset images in sheets', dependsOn: 'include_entity_sheets' },
-      { key: 'include_entity_notes',           label: 'Notes section',                dependsOn: 'include_entity_sheets' },
-      { key: 'include_knowledge_section',         label: 'Knowledge appendix',                                isParent: true },
-      { key: 'include_knowledge_chain_history',   label: 'Knowledge chain history',  dependsOn: 'include_knowledge_section' },
+      { key: 'include_offscreen_appendix',     label: '幕后场景' },
+      { key: 'include_entity_sheets',          label: '实体参考表', isParent: true },
+      { key: 'embed_assets',                   label: '在参考表中嵌入资源图片', dependsOn: 'include_entity_sheets' },
+      { key: 'include_entity_notes',           label: '备注部分', dependsOn: 'include_entity_sheets' },
+      { key: 'include_knowledge_section',         label: '知识附录', isParent: true },
+      { key: 'include_knowledge_chain_history',   label: '知识链历史记录', dependsOn: 'include_knowledge_section' },
     ],
   },
   {
     id: 'media',
-    label: 'Media attributes',
+    label: '媒体属性',
     items: [
-      { key: 'include_media_attributes',          label: 'Embed media-type attributes inline',                    isParent: true },
-      { key: 'include_media_attribute_images',    label: 'Images  (png / jpg / gif / webp / svg)',                dependsOn: 'include_media_attributes' },
-      { key: 'include_media_attribute_audio',     label: 'Audio  (mp3 / wav / ogg / m4a)',                         dependsOn: 'include_media_attributes' },
-      { key: 'include_media_attribute_video',     label: 'Video  (mp4 / webm / mov)',                              dependsOn: 'include_media_attributes' },
+      { key: 'include_media_attributes',          label: '内联嵌入媒体类型属性', isParent: true },
+      { key: 'include_media_attribute_images',    label: '图片（png / jpg / gif / webp / svg）', dependsOn: 'include_media_attributes' },
+      { key: 'include_media_attribute_audio',     label: '音频（mp3 / wav / ogg / m4a）', dependsOn: 'include_media_attributes' },
+      { key: 'include_media_attribute_video',     label: '视频（mp4 / webm / mov）', dependsOn: 'include_media_attributes' },
     ],
   },
   {
     id: 'appearance',
-    label: 'Appearance',
+    label: '外观与格式',
     items: [
-      { key: 'use_entity_colours',                label: 'Use per-entity colours for entity mentions & sheets' },
-      { key: 'render_markdown_in_text_fields',    label: 'Render markdown in text fields  (descriptions, attributes, notes)' },
+      { key: 'use_entity_colours',                label: '为实体提及与参考表使用实体专属颜色' },
+      { key: 'render_markdown_in_text_fields',    label: '在文本字段中渲染 Markdown（描述、属性、备注）' },
     ],
   },
 ]
@@ -182,10 +230,10 @@ async function triggerExportDownload(slug, options) {
     body: JSON.stringify(options),
   })
   if (!response.ok) {
-    let detail = 'Export failed.'
+    let detail = '导出失败。'
     try {
       const data = await response.json()
-      if (data?.detail) detail = `Export failed: ${data.detail}`
+      if (data?.detail) detail = `导出失败：${data.detail}`
     } catch {
       // Swallow — we still raise below with the default message.
     }
@@ -560,7 +608,7 @@ export default function ExportDialog() {
       await triggerExportDownload(slug, payload)
       close()
     } catch (e) {
-      setError(e?.message || 'Export failed.')
+      setError(e?.message || '导出失败。')
     } finally {
       setExporting(false)
     }
@@ -707,10 +755,10 @@ export default function ExportDialog() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(next),
       })
-      if (!res.ok) throw new Error('Could not save defaults.')
-      setStatusMessage('Saved.')
+      if (!res.ok) throw new Error('无法保存默认设置。')
+      setStatusMessage('已保存。')
     } catch (e) {
-      setError(e?.message || 'Could not save defaults.')
+      setError(e?.message || '无法保存默认设置。')
     } finally {
       setSavingDefault(false)
     }
@@ -723,6 +771,7 @@ export default function ExportDialog() {
   // as fallback label so the UI degrades gracefully when the
   // /formats fetch fails.
   function formatLabel(formatKey) {
+    if (EXPORT_FORMAT_LABELS[formatKey]) return EXPORT_FORMAT_LABELS[formatKey]
     const entry = formatsList.find((f) => f.format_id === formatKey)
     return entry?.label || FORMAT_FALLBACK_LABELS[formatKey] || formatKey.toUpperCase()
   }
@@ -736,8 +785,8 @@ export default function ExportDialog() {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
-          <h2 className="text-sm font-semibold text-zinc-100">Export Story</h2>
-          <button onClick={close} className="text-zinc-400 hover:text-zinc-200 text-base leading-none">✕</button>
+          <h2 className="text-sm font-semibold text-zinc-100">导出故事</h2>
+          <button onClick={close} className="text-zinc-400 hover:text-zinc-200 text-base leading-none" title="关闭" aria-label="关闭">✕</button>
         </div>
 
         {/* Body */}
@@ -745,7 +794,7 @@ export default function ExportDialog() {
 
           {/* PRESET — list-left + description-right */}
           <section data-help-region="export-dialog:preset">
-            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">Preset</h3>
+            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">预设</h3>
             <div className="flex border border-zinc-700 rounded overflow-hidden">
               <div className="w-[160px] bg-zinc-900/40 flex flex-col flex-shrink-0">
                 {PRESET_ORDER.map((key) => {
@@ -763,18 +812,18 @@ export default function ExportDialog() {
                           : 'border-l-transparent text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200'
                       }`}
                     >
-                      {spec.label}
+                      {presetLabel(key, spec)}
                     </button>
                   )
                 })}
               </div>
               <div className="flex-1 px-3 py-2.5 bg-zinc-800/40">
-                <div className="text-sm font-semibold text-zinc-100 mb-1">{presetInfo.label}</div>
+                <div className="text-sm font-semibold text-zinc-100 mb-1">{presetLabel(preset, presetInfo)}</div>
                 <p className="text-[11px] text-zinc-300 leading-snug whitespace-pre-line">
-                  {presetInfo.description}
+                  {presetDescription(preset, presetInfo)}
                 </p>
                 <div className="text-[10px] text-zinc-500 mt-2">
-                  Available formats: {presetInfo.supportedFormats.map((f) => formatLabel(f)).join(', ')}
+                  支持格式：{presetInfo.supportedFormats.map((f) => formatLabel(f)).join('、')}
                 </div>
               </div>
             </div>
@@ -782,7 +831,7 @@ export default function ExportDialog() {
 
           {/* FORMAT — gated by preset.supportedFormats */}
           <section data-help-region="export-dialog:format">
-            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">Format</h3>
+            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">格式</h3>
             <div className="flex flex-wrap gap-x-4 gap-y-1.5">
               {presetInfo.supportedFormats.map((fkey) => (
                 <label key={fkey} data-help-region={`export-dialog:format_${fkey}`} className="flex items-center gap-2 text-sm text-zinc-200 cursor-pointer">
@@ -798,7 +847,7 @@ export default function ExportDialog() {
             </div>
             {preset === 'novelcrafter' && (
               <p className="text-[10px] text-zinc-500 mt-1.5 italic">
-                Novelcrafter's importer ingests either prose or summaries — not both. Pick one in the per-scene options below; the file is suffixed -Prose or -Summaries.
+                NovelCrafter 的导入器只能接收正文或摘要其中之一，不可兼得。请在下方单场景选项中选择其一；导出文件名将附带 -Prose 或 -Summaries 后缀。
               </p>
             )}
           </section>
@@ -806,7 +855,7 @@ export default function ExportDialog() {
           {/* PAGE SIZE — only shown for paginated formats */}
           {showPageSize && (
             <section data-help-region="export-dialog:page_size">
-              <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">Page size</h3>
+              <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">页面大小</h3>
               <div className="flex items-center gap-4">
                 <label data-help-region="export-dialog:page_size_a4" className="flex items-center gap-2 text-sm text-zinc-200 cursor-pointer">
                   <input
@@ -815,7 +864,7 @@ export default function ExportDialog() {
                     onChange={() => setPageSize('a4')}
                     className="accent-accent-500"
                   />
-                  A4  <span className="text-[10px] text-zinc-500">210 × 297 mm</span>
+                  A4  <span className="text-[10px] text-zinc-500">210 × 297 毫米</span>
                 </label>
                 <label data-help-region="export-dialog:page_size_letter" className="flex items-center gap-2 text-sm text-zinc-200 cursor-pointer">
                   <input
@@ -824,7 +873,7 @@ export default function ExportDialog() {
                     onChange={() => setPageSize('letter')}
                     className="accent-accent-500"
                   />
-                  Letter  <span className="text-[10px] text-zinc-500">8½ × 11 in</span>
+                  Letter 信纸  <span className="text-[10px] text-zinc-500">8½ × 11 英寸</span>
                 </label>
               </div>
             </section>
@@ -832,7 +881,7 @@ export default function ExportDialog() {
 
           {/* SCOPE — Track 9 — limit the export to specific scenes */}
           <section data-help-region="export-dialog:scope">
-            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">Scope</h3>
+            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">导出范围</h3>
             <div className="space-y-1.5">
               <label data-help-region="export-dialog:scope_whole" className="flex items-center gap-2 text-sm text-zinc-200 cursor-pointer">
                 <input
@@ -841,7 +890,7 @@ export default function ExportDialog() {
                   onChange={() => setScopeMode('whole')}
                   className="accent-accent-500"
                 />
-                Whole story  <span className="text-[10px] text-zinc-500">every scene in Story Order</span>
+                完整故事  <span className="text-[10px] text-zinc-500">按故事顺序包含所有场景</span>
               </label>
               <label data-help-region="export-dialog:scope_pov_only" className="flex items-center gap-2 text-sm text-zinc-200 cursor-pointer">
                 <input
@@ -850,7 +899,7 @@ export default function ExportDialog() {
                   onChange={() => setScopeMode('pov_only')}
                   className="accent-accent-500"
                 />
-                POV only  <span className="text-[10px] text-zinc-500">reader-facing manuscript; off-screen scenes excluded</span>
+                仅 POV 视角线  <span className="text-[10px] text-zinc-500">面向读者的手稿；排除幕后场景</span>
               </label>
               <label data-help-region="export-dialog:scope_selected" className="flex items-center gap-2 text-sm text-zinc-200 cursor-pointer">
                 <input
@@ -859,7 +908,7 @@ export default function ExportDialog() {
                   onChange={() => setScopeMode('selected')}
                   className="accent-accent-500"
                 />
-                Selected scope…  <span className="text-[10px] text-zinc-500">tick specific scenes</span>
+                自选范围…  <span className="text-[10px] text-zinc-500">勾选特定场景</span>
               </label>
             </div>
             {scopeMode === 'selected' && (
@@ -870,8 +919,8 @@ export default function ExportDialog() {
                 />
                 <p className="text-[11px] text-zinc-500 mt-1.5 leading-snug">
                   {selectedSceneIds.size === 0
-                    ? 'Tick scenes in the tree to include them in the export.'
-                    : `${selectedSceneIds.size} scene${selectedSceneIds.size === 1 ? '' : 's'} selected.`}
+                    ? '请在树状列表中勾选要导出的场景。'
+                    : `已选择 ${selectedSceneIds.size} 个场景。`}
                 </p>
               </div>
             )}
@@ -886,7 +935,7 @@ export default function ExportDialog() {
             {scopeMode === 'selected' && (
               <div data-help-region="export-dialog:entity_state_boundary" className="mt-3">
                 <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">
-                  Entity state in reference sheets
+                  参考表中的实体状态
                 </div>
                 <div className="space-y-1">
                   <label className="flex items-start gap-2 text-xs cursor-pointer text-zinc-200 hover:text-zinc-100">
@@ -897,9 +946,9 @@ export default function ExportDialog() {
                       className="accent-accent-500 mt-0.5"
                     />
                     <span>
-                      <strong>Use full story starting state</strong>
+                      <strong>使用完整故事初始状态</strong>
                       <span className="block text-zinc-500 text-[11px] leading-snug mt-0.5">
-                        Entity reference sheets show each entity's library / origin state, same as a whole-story export.
+                        实体参考表显示每个实体的实体库 / 初始节点状态，与完整故事导出一致。
                       </span>
                     </span>
                   </label>
@@ -911,9 +960,9 @@ export default function ExportDialog() {
                       className="accent-accent-500 mt-0.5"
                     />
                     <span>
-                      <strong>Use scope starting state</strong>
+                      <strong>使用所选范围起始状态</strong>
                       <span className="block text-zinc-500 text-[11px] leading-snug mt-0.5">
-                        Walk each entity's chain forward to the moment immediately before the earliest exported scene. A reader who only receives Chapter&nbsp;7 sees characters as they are at the start of Chapter&nbsp;7, not as they are at Chapter&nbsp;1. Sheets are also filtered to only entities that appear in the exported scope.
+                        将每条实体链向前推演至最早导出场景前一刻的状态。例如仅阅读第 7 章的读者将看到角色在第 7 章开篇时的状态，而非第 1 章时的初始状态；同时参考表也会仅保留出现在导出范围内的实体。
                       </span>
                     </span>
                   </label>
@@ -925,7 +974,7 @@ export default function ExportDialog() {
           {/* PROSE — one exposed toggle: append reference sheets or not. */}
           {preset === 'prose' && (
             <section data-help-region="export-dialog:prose_options">
-              <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">Prose options</h3>
+              <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">纯正文选项</h3>
               <label className="flex items-start gap-2 text-xs cursor-pointer text-zinc-200 hover:text-zinc-100 border border-zinc-700 rounded p-2.5">
                 <input
                   type="checkbox"
@@ -941,9 +990,9 @@ export default function ExportDialog() {
                   className="accent-accent-500 mt-0.5"
                 />
                 <span>
-                  <strong>Include reference sheets at the end</strong>
+                  <strong>在末尾附加参考表</strong>
                   <span className="block text-zinc-500 text-[11px] leading-snug mt-0.5">
-                    Append the entity reference sheets and the Knowledge appendix after the prose. Turn off for prose only.
+                    在正文末尾附加实体参考表与知识附录。关闭则仅导出纯正文。
                   </span>
                 </span>
               </label>
@@ -953,7 +1002,7 @@ export default function ExportDialog() {
           {/* CUSTOMIZE — toggle pane visible only for the Customize preset */}
           {preset === 'customize' && (
             <section data-help-region="export-dialog:customize">
-              <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">Customize</h3>
+              <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">自定义</h3>
               {/* Entity context mode — verbosity of the per-scene
                   entity-context line. Sits ahead of the toggle
                   groups because it's an enum, not a boolean. The
@@ -963,19 +1012,19 @@ export default function ExportDialog() {
                   emitted. */}
               <div data-help-region="export-dialog:entity_context_mode" className="border border-zinc-700 rounded mb-3 p-2.5 space-y-1">
                 <label className="block text-[10px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
-                  Entity context line detail
+                  实体上下文行详细程度
                 </label>
                 <select
                   value={options.entity_context_mode || 'minimal'}
                   onChange={(e) => setOptions((prev) => ({ ...prev, entity_context_mode: e.target.value }))}
                   className="w-full bg-zinc-900 text-xs text-zinc-200 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                 >
-                  <option value="off">Off</option>
-                  <option value="minimal">Minimal — names only</option>
-                  <option value="full">Full — names + types + hover popovers</option>
+                  <option value="off">关闭</option>
+                  <option value="minimal">精简 — 仅显示名称</option>
+                  <option value="full">完整 — 名称 + 类型 + 悬停详情提示</option>
                 </select>
                 <p className="text-[10px] text-zinc-500 leading-snug pt-1">
-                  Affects the per-scene entity context line when the line itself is enabled (Per-scene group below).
+                  当下方“逐场景内容”分组中启用了“实体上下文行”时，控制其显示详细程度。
                 </p>
               </div>
               <div className="space-y-3">
@@ -1053,9 +1102,9 @@ export default function ExportDialog() {
                 disabled={savingDefault || exporting}
                 data-help-region="export-dialog:save_as_default"
                 className="px-3 py-1.5 text-xs rounded bg-zinc-700 hover:bg-zinc-600 text-zinc-200 disabled:opacity-50"
-                title="Save the current Customize toggles + format as your default Customize state for the next time you open this dialog."
+                title="将当前的自定义开关与格式保存为下次打开此对话框时的默认自定义配置。"
               >
-                {savingDefault ? 'Saving…' : 'Save as default'}
+                {savingDefault ? '正在保存…' : '设为默认'}
               </button>
             )}
           </div>
@@ -1065,7 +1114,7 @@ export default function ExportDialog() {
               disabled={exporting}
               className="px-3 py-1.5 text-xs rounded bg-zinc-700 hover:bg-zinc-600 text-zinc-200 disabled:opacity-50"
             >
-              Cancel
+              取消
             </button>
             {/* Phase 3.11 — Novelcrafter preset splits the single
                 Export action into three buttons: Story alone, Codex
@@ -1082,28 +1131,28 @@ export default function ExportDialog() {
                   onClick={() => handleExport(`${currentSlug}-story`)}
                   disabled={exporting || (scopeMode === 'selected' && selectedSceneIds.size === 0)}
                   data-help-region="export-dialog:download_story"
-                  title="Download the manuscript file alone (Prose or Summaries, per the per-scene depth pick above)."
+                  title="仅下载手稿文件（正文或摘要，取决于上方单场景选项）。"
                   className="px-3 py-1.5 text-xs rounded bg-accent-700 hover:bg-accent-600 text-white disabled:opacity-50"
                 >
-                  {exporting ? 'Exporting…' : 'Download story'}
+                  {exporting ? '正在导出…' : '下载故事'}
                 </button>
                 <button
                   onClick={() => handleExport(`${currentSlug}-codex`)}
                   disabled={exporting || (scopeMode === 'selected' && selectedSceneIds.size === 0)}
                   data-help-region="export-dialog:download_codex"
-                  title="Download the entity codex sheet alone."
+                  title="仅下载实体词条（Codex）表。"
                   className="px-3 py-1.5 text-xs rounded bg-accent-700 hover:bg-accent-600 text-white disabled:opacity-50"
                 >
-                  {exporting ? 'Exporting…' : 'Download codex'}
+                  {exporting ? '正在导出…' : '下载词条表'}
                 </button>
                 <button
                   onClick={() => handleExport()}
                   disabled={exporting || (scopeMode === 'selected' && selectedSceneIds.size === 0)}
                   data-help-region="export-dialog:download_bundle"
-                  title="Download a ZIP containing both the manuscript and the codex."
+                  title="下载同时包含手稿与词条表的 ZIP 压缩包。"
                   className="px-3 py-1.5 text-xs rounded bg-accent-700 hover:bg-accent-600 text-white disabled:opacity-50"
                 >
-                  {exporting ? 'Exporting…' : 'Download bundle (zip)'}
+                  {exporting ? '正在导出…' : '下载压缩包 (.zip)'}
                 </button>
               </>
             ) : (
@@ -1113,12 +1162,12 @@ export default function ExportDialog() {
                 data-help-region="export-dialog:export_button"
                 title={
                   scopeMode === 'selected' && selectedSceneIds.size === 0
-                    ? 'Select at least one scene in the Scope tree first.'
+                    ? '请先在导出范围树中至少选择一个场景。'
                     : undefined
                 }
                 className="px-3 py-1.5 text-xs rounded bg-accent-700 hover:bg-accent-600 text-white disabled:opacity-50"
               >
-                {exporting ? 'Exporting…' : 'Export'}
+                {exporting ? '正在导出…' : '导出'}
               </button>
             )}
           </div>
@@ -1133,9 +1182,9 @@ export default function ExportDialog() {
 // backend-supplied label. Kept narrow on purpose — the renderer
 // catalogue is the source of truth for human-readable format names.
 const FORMAT_FALLBACK_LABELS = {
-  docx: 'Microsoft Word (.docx)',
+  docx: 'Word (.docx)',
   pdf: 'PDF',
-  markdown: 'Markdown',
-  html: 'HTML',
-  txt: 'Plain text (.txt)',
+  markdown: 'Markdown (.md)',
+  html: 'HTML 网页',
+  txt: '纯文本 (.txt)',
 }

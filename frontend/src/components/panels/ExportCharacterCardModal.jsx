@@ -215,7 +215,7 @@ export default function ExportCharacterCardModal({ open, onClose }) {
       // it is reserved for the catch path below.
       onClose?.()
     } catch {
-      useUiStore.getState().showTransientAlert('Could not export the character card.')
+      useUiStore.getState().showTransientAlert('无法导出角色卡。')
     } finally {
       setExporting(false)
     }
@@ -230,7 +230,7 @@ export default function ExportCharacterCardModal({ open, onClose }) {
     const profileId = pickedProfileId
     const model = pickedModel
     if (!profileId || !model) {
-      useUiStore.getState().showTransientAlert('Pick an AI connection and model first.')
+      useUiStore.getState().showTransientAlert('请先选择 AI 连接和模型。')
       return
     }
     setEnhancing(true)
@@ -239,15 +239,14 @@ export default function ExportCharacterCardModal({ open, onClose }) {
       const effNow = effectiveStateForCard(entity, latestAnchor, proj.nodes || [], proj.edges || [])
       const name = effNow?.name || entity.name
       const systemPrompt =
-        'You write the opening message (greeting) for a roleplay character card. ' +
-        'Using only the character details provided, write a short, in-character greeting ' +
-        'that addresses the user directly and invites interaction. Use {{char}} for the ' +
-        'character name and {{user}} for the user. Return ONLY the greeting itself: one to ' +
-        'three short paragraphs, no preamble, no surrounding quotes, no commentary.'
+        '你负责为角色扮演角色卡撰写开场白（问候语）。请仅根据提供的角色资料，' +
+        '写出一段简短、符合角色人设的开场白，直接面向用户并引导互动（除非角色设定明确使用其他语言，否则请使用简体中文）。' +
+        '使用 {{char}} 代表角色名称，使用 {{user}} 代表用户。仅输出开场白正文本身：' +
+        '1 到 3 个简短段落，不要包含开场说明、外层引号或任何额外评论。'
       const userMsg =
-        `Character name: ${name}\n\n` +
-        `Character details:\n${description || '(none provided)'}\n\n` +
-        `Current draft greeting to improve or replace:\n${firstMes || '(none)'}`
+        `角色名称：${name}\n\n` +
+        `角色资料：\n${description || '（未提供）'}\n\n` +
+        `当前待改进或替换的开场白草稿：\n${firstMes || '（无）'}`
       let acc = ''
       for await (const event of streamChat({
         profileId,
@@ -263,11 +262,11 @@ export default function ExportCharacterCardModal({ open, onClose }) {
           if (event.text) acc = event.text
           setFirstMes(acc)
         } else if (event.type === 'error') {
-          throw new Error(event.detail || 'AI error')
+          throw new Error(event.detail || 'AI 请求出错')
         }
       }
     } catch {
-      useUiStore.getState().showTransientAlert('Could not enhance the greeting with AI.')
+      useUiStore.getState().showTransientAlert('无法通过 AI 润色开场白。')
     } finally {
       setEnhancing(false)
     }
@@ -285,11 +284,11 @@ export default function ExportCharacterCardModal({ open, onClose }) {
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700">
-          <h2 className="text-sm font-semibold text-zinc-100">Export Character Card</h2>
+          <h2 className="text-sm font-semibold text-zinc-100">导出角色卡</h2>
           <button
             onClick={onClose}
             className="text-zinc-400 hover:text-zinc-200 text-xl leading-none px-1"
-            aria-label="Close"
+            aria-label="关闭"
           >
             ×
           </button>
@@ -300,7 +299,7 @@ export default function ExportCharacterCardModal({ open, onClose }) {
               is never clipped by this scroll container when the modal is
               short on first open. */}
           <div>
-            <label className="block text-xs text-zinc-400 mb-1">Entity</label>
+            <label className="block text-xs text-zinc-400 mb-1">实体</label>
             {/* Nothing selected yet: the picker is the only action, so it
                 stays expanded (no collapse button). Once an entity is chosen,
                 a compact button lets the user reopen it to change. */}
@@ -309,7 +308,7 @@ export default function ExportCharacterCardModal({ open, onClose }) {
                 onClick={() => setPickerOpen(true)}
                 className="w-full text-left px-3 py-2 rounded border border-zinc-700 bg-zinc-800 text-sm text-zinc-100 hover:border-zinc-500"
               >
-                {selectedEntity.name} <span className="text-zinc-500">(change)</span>
+                {selectedEntity.name} <span className="text-zinc-500">（更换）</span>
               </button>
             )}
             {(!selectedEntity || pickerOpen) && (
@@ -340,14 +339,14 @@ export default function ExportCharacterCardModal({ open, onClose }) {
                   </ImageHoverPreview>
                 ) : (
                   <div className="w-28 h-28 rounded-lg border-2 border-dashed border-zinc-700 flex items-center justify-center text-center text-[10px] text-zinc-500 px-2">
-                    No profile image. A name placeholder is embedded.
+                    暂无头像图片，导出时将嵌入名称占位图。
                   </div>
                 )}
                 <div className="text-sm font-medium text-zinc-100">{eff?.name || selectedEntity.name}</div>
               </div>
 
               <div>
-                <label className="block text-xs text-zinc-400 mb-1">Snapshot at scene</label>
+                <label className="block text-xs text-zinc-400 mb-1">场景状态快照</label>
                 <div className="border border-zinc-700 rounded bg-zinc-900/40 flex flex-col">
                   <ChainRangeSelector
                     ref={selectorRef}
@@ -364,7 +363,7 @@ export default function ExportCharacterCardModal({ open, onClose }) {
                   />
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-1">
-                  The card captures the entity exactly as it stands at this scene. No scene selected uses its starting state.
+                  角色卡将捕获该实体在此场景下的状态。若未选择场景，则使用其初始状态。
                 </p>
               </div>
 
@@ -374,23 +373,23 @@ export default function ExportCharacterCardModal({ open, onClose }) {
                   checked={includeRelationships}
                   onChange={(e) => setIncludeRelationships(e.target.checked)}
                 />
-                Include a relationships section in the description
+                在描述中包含关系章节
               </label>
 
               <div>
-                <label className="block text-xs text-zinc-400 mb-1">Description (editable)</label>
+                <label className="block text-xs text-zinc-400 mb-1">角色描述（可编辑）</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={10}
                   className="w-full px-3 py-2 rounded border border-zinc-700 bg-zinc-800 text-sm text-zinc-100 resize-y"
-                  placeholder="Composed from the entity's state at the chosen scene."
+                  placeholder="根据所选场景中的实体状态自动生成。"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs text-zinc-400">First message</label>
+                  <label className="block text-xs text-zinc-400">开场白</label>
                   {/* The greeting enhancer + its connection picker are AI
                       surfaces: hidden entirely when AI integrations are off. */}
                   {!aiDisabled && (
@@ -400,11 +399,11 @@ export default function ExportCharacterCardModal({ open, onClose }) {
                         onClick={handleEnhanceGreeting}
                         disabled={!canEnhance || enhancing}
                         title={canEnhance
-                          ? 'Generate a greeting with the selected AI connection'
-                          : 'Pick a connection and model first'}
+                          ? '使用所选 AI 连接生成开场白'
+                          : '请先选择连接和模型'}
                         className="text-[11px] px-2 py-0.5 rounded border border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
                       >
-                        {enhancing ? 'Enhancing…' : 'Enhance with AI'}
+                        {enhancing ? '正在润色…' : 'AI 润色'}
                       </button>
                       <ConnectionGearButton
                         modelTree={modelTree}
@@ -422,7 +421,7 @@ export default function ExportCharacterCardModal({ open, onClose }) {
                   onChange={(e) => setFirstMes(e.target.value)}
                   rows={4}
                   className="w-full px-3 py-2 rounded border border-zinc-700 bg-zinc-800 text-sm text-zinc-100 resize-y"
-                  placeholder="The character's opening message. {{char}} is replaced with the name."
+                  placeholder="角色的开场问候语。{{char}} 将被替换为角色名称。"
                 />
               </div>
             </>
@@ -434,14 +433,14 @@ export default function ExportCharacterCardModal({ open, onClose }) {
             onClick={onClose}
             className="px-3 py-1.5 rounded text-sm text-zinc-300 hover:bg-zinc-800"
           >
-            Cancel
+            取消
           </button>
           <button
             onClick={handleExport}
             disabled={!selectedEntity || exporting}
             className="px-3 py-1.5 rounded text-sm bg-accent-600 text-white hover:bg-accent-500 disabled:opacity-50"
           >
-            {exporting ? 'Exporting…' : 'Export Card'}
+            {exporting ? '正在导出…' : '导出角色卡'}
           </button>
         </div>
       </div>
@@ -486,9 +485,9 @@ function ConnectionGearButton({ modelTree, pickedProfileId, pickedModel, default
         ref={btnRef}
         type="button"
         onClick={() => { if (open) { setOpen(false) } else { recompute(); setOpen(true) } }}
-        title={pickedModel ? `AI connection: ${pickedModel}` : 'Choose AI connection and model'}
+        title={pickedModel ? `AI 连接：${pickedModel}` : '选择 AI 连接与模型'}
         className="text-[12px] leading-none px-1.5 py-1 rounded border border-zinc-700 text-zinc-300 hover:bg-zinc-800"
-        aria-label="Choose AI connection and model"
+        aria-label="选择 AI 连接与模型"
       >
         ⚙
       </button>
@@ -505,7 +504,7 @@ function ConnectionGearButton({ modelTree, pickedProfileId, pickedModel, default
             defaultProfileId={defaultProfileId}
             defaultModel={defaultModel}
             onPick={(p, m) => { onPick(p, m); setOpen(false) }}
-            emptyMessage="No connections configured."
+            emptyMessage="暂未配置连接。"
           />
         </div>,
         document.body,

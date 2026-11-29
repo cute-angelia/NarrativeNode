@@ -48,14 +48,14 @@ import ThanksTab from './tabs/ThanksTab'
  * dirty guard.
  */
 const TABS = [
-  { id: 'story', label: 'Story Settings' },
-  { id: 'storySeeds', label: 'Story Seeds' },
-  { id: 'defaultSeeds', label: 'Default Seeds' },
-  { id: 'program', label: 'Program Settings' },
-  { id: 'mcpApi', label: 'MCP & API Connections' },
-  { id: 'systemPrompts', label: 'System Prompts' },
-  { id: 'about', label: 'About' },
-  { id: 'thanks', label: 'Thanks' },
+  { id: 'story', label: '故事设置' },
+  { id: 'storySeeds', label: '故事种子' },
+  { id: 'defaultSeeds', label: '默认种子' },
+  { id: 'program', label: '程序设置' },
+  { id: 'mcpApi', label: 'MCP 与 API 连接' },
+  { id: 'systemPrompts', label: '系统提示词' },
+  { id: 'about', label: '关于' },
+  { id: 'thanks', label: '致谢' },
 ]
 
 // Phase 5.7 — tabs hidden when AI integrations are disabled. Module-level
@@ -109,7 +109,7 @@ export default function SettingsPanel({ onClose, initialTabId }) {
     if (dirtyIds.length === 0) return true
     const tabLabels = dirtyIds
       .map((id) => TABS.find((t) => t.id === id)?.label || id)
-      .join(', ')
+      .join('、')
     // Only offer "Save & continue" when every dirty tab has a
     // registered save callback. If any dirty tab can't save itself
     // (none currently, but defensible), fall back to the 2-button
@@ -117,17 +117,17 @@ export default function SettingsPanel({ onClose, initialTabId }) {
     const allSavable = dirtyIds.every((id) => typeof saveCallbacksRef.current[id] === 'function')
     const buttons = allSavable
       ? [
-          { label: 'Keep editing',        value: 'cancel',  style: 'neutral' },
-          { label: 'Discard & continue',  value: 'discard', style: 'danger'  },
-          { label: 'Save & continue',     value: 'save',    style: 'primary' },
+          { label: '继续编辑',   value: 'cancel',  style: 'neutral' },
+          { label: '放弃并继续', value: 'discard', style: 'danger'  },
+          { label: '保存并继续', value: 'save',    style: 'primary' },
         ]
       : [
-          { label: 'Keep editing',        value: 'cancel',  style: 'neutral' },
-          { label: 'Discard & continue',  value: 'discard', style: 'danger'  },
+          { label: '继续编辑',   value: 'cancel',  style: 'neutral' },
+          { label: '放弃并继续', value: 'discard', style: 'danger'  },
         ]
     const result = await confirm({
-      title: 'Unsaved changes',
-      message: `You have unsaved changes in ${tabLabels}.`,
+      title: '未保存的更改',
+      message: `${tabLabels} 中有未保存的更改。`,
       buttons,
     })
     if (result === 'cancel') return false
@@ -193,8 +193,8 @@ export default function SettingsPanel({ onClose, initialTabId }) {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
-          <h2 className="text-sm font-semibold text-zinc-100">Settings</h2>
-          <button onClick={tryClose} className="text-zinc-400 hover:text-zinc-200">✕</button>
+          <h2 className="text-sm font-semibold text-zinc-100">设置</h2>
+          <button onClick={tryClose} title="关闭" className="text-zinc-400 hover:text-zinc-200">✕</button>
         </div>
 
         {/* Body: left tab sidebar + right tab content */}

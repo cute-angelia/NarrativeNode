@@ -90,7 +90,7 @@ export default function TagFilterBar({
   pool,
   filterState,
   onFilterStateChange,
-  triggerLabel = 'Tags',
+  triggerLabel = '标签',
   size = 'sm',
   programScope = 'all',
 }) {
@@ -346,7 +346,7 @@ export default function TagFilterBar({
         ref={triggerRef}
         data-help-region="tag-filter:trigger"
         onClick={() => setOpen((v) => !v)}
-        title={isEmpty ? 'Filter by tag' : `${activeCount} tag filter${activeCount === 1 ? '' : 's'} active — click to edit`}
+        title={isEmpty ? '按标签筛选' : `已启用 ${activeCount} 个标签筛选 — 点击编辑`}
         className={`inline-flex items-center gap-1 px-1.5 py-1 rounded border text-[11px] transition-colors ${
           isEmpty
             ? 'border-zinc-700 bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200'
@@ -375,13 +375,13 @@ export default function TagFilterBar({
         >
           {/* Popover header */}
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] text-zinc-400 uppercase tracking-wider">Filter by tag</span>
+            <span className="text-[11px] text-zinc-400 uppercase tracking-wider">按标签筛选</span>
             <button
               type="button"
               onClick={closePopover}
               className="w-5 h-5 inline-flex items-center justify-center rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-700/60"
-              title="Close"
-              aria-label="Close filter popover"
+              title="关闭"
+              aria-label="关闭筛选弹窗"
             >
               ✕
             </button>
@@ -392,7 +392,7 @@ export default function TagFilterBar({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="search tags…"
+            placeholder="搜索标签…"
             data-help-region="tag-filter:search"
             className="w-full mb-2 px-2 py-1 text-xs bg-zinc-800 border border-zinc-700 rounded text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-accent-500"
           />
@@ -402,8 +402,8 @@ export default function TagFilterBar({
             {filteredPool.length === 0 ? (
               <div className="text-[10px] italic text-zinc-600 px-1 py-1">
                 {sortedPool.length === 0
-                  ? (pool === 'project' ? 'No project tags yet.' : 'No program tags yet.')
-                  : 'No tags match this search.'}
+                  ? (pool === 'project' ? '暂无项目标签。' : '暂无全局标签。')
+                  : '没有匹配的标签。'}
               </div>
             ) : (
               filteredPool.map((r) => (
@@ -432,9 +432,9 @@ export default function TagFilterBar({
                   ? 'text-zinc-700 cursor-not-allowed'
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
               }`}
-              title="Clear every active tag filter"
+              title="清除所有已启用的标签筛选"
             >
-              Clear all
+              全部清除
             </button>
             <button
               type="button"
@@ -442,7 +442,7 @@ export default function TagFilterBar({
               data-help-region="tag-filter:done"
               className="text-[10px] uppercase tracking-wider rounded px-2 py-1 text-accent-300 hover:text-accent-200 hover:bg-zinc-800"
             >
-              Done
+              完成
             </button>
           </div>
         </div>,

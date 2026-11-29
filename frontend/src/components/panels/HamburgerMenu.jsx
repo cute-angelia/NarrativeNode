@@ -113,8 +113,8 @@ export default function HamburgerMenu({
         onClick={() => setOpen((v) => !v)}
         data-help-region="menu-bar:app_menu"
         className="w-9 h-9 flex items-center justify-center rounded text-zinc-200 hover:bg-zinc-700 transition-colors"
-        title="Application menu"
-        aria-label="Application menu"
+        title="应用菜单"
+        aria-label="应用菜单"
         aria-expanded={open}
       >
         <span className="text-xl leading-none">☰</span>
@@ -125,8 +125,8 @@ export default function HamburgerMenu({
           className="absolute left-0 top-full mt-1 w-64 bg-zinc-800 border border-zinc-600 rounded shadow-lg z-50 py-1"
           data-help-region="menu-bar:app_menu_dropdown"
         >
-          <MenuItem icon={<NewIcon />}     label="New"      onClick={fire(onNew)} dataHelpRegion="menu-bar:menu_new" />
-          <MenuItem icon={<OpenIcon />}    label="Open…"    onClick={fire(onOpen)} dataHelpRegion="menu-bar:menu_open" />
+          <MenuItem icon={<NewIcon />}     label="新建"      onClick={fire(onNew)} dataHelpRegion="menu-bar:menu_new" />
+          <MenuItem icon={<OpenIcon />}    label="打开…"    onClick={fire(onOpen)} dataHelpRegion="menu-bar:menu_open" />
           {recents.length > 0 && (
             <div className="ml-4 mr-1 mb-1 border-l border-zinc-700" data-help-region="menu-bar:menu_recents">
               {recents.map((entry) => (
@@ -142,49 +142,49 @@ export default function HamburgerMenu({
             </div>
           )}
           {onLibrary && (
-            <MenuItem icon={<LibraryIcon />} label="Library" onClick={fire(onLibrary)} dataHelpRegion="menu-bar:menu_library" />
+            <MenuItem icon={<LibraryIcon />} label="项目库" onClick={fire(onLibrary)} dataHelpRegion="menu-bar:menu_library" />
           )}
           <Divider />
-          <MenuItem icon={<SaveIcon />}    label="Save"     onClick={fire(onSave)} dataHelpRegion="menu-bar:menu_save" />
-          <MenuItem icon={<SaveAsIcon />}  label="Save As…" onClick={fire(onSaveAs)} dataHelpRegion="menu-bar:menu_save_as" />
+          <MenuItem icon={<SaveIcon />}    label="保存"     onClick={fire(onSave)} dataHelpRegion="menu-bar:menu_save" />
+          <MenuItem icon={<SaveAsIcon />}  label="另存为…" onClick={fire(onSaveAs)} dataHelpRegion="menu-bar:menu_save_as" />
           <Divider />
-          <MenuItem icon={<FindIcon />}    label="Find…"    onClick={fire(onFind)} dataHelpRegion="menu-bar:menu_find" />
+          <MenuItem icon={<FindIcon />}    label="查找…"    onClick={fire(onFind)} dataHelpRegion="menu-bar:menu_find" />
           <Divider />
 
           {/* Import flyout */}
           <FlyoutItem
             icon={<ImportIcon />}
-            label="Import"
+            label="导入"
             isOpen={hoverFlyout === 'import'}
             onEnter={() => openFlyout('import')}
             onLeave={scheduleCloseFlyout}
             dataHelpRegion="menu-bar:menu_import"
           >
-            <MenuItem label="Import Entities…"     onClick={fire(onImportEntities)} />
-            <MenuItem label="Import Story Seeds…" onClick={fire(onImportStorySeeds)} />
-            <MenuItem label="Import from Template…" onClick={fire(onImportTemplate)} />
-            <MenuItem label="Import from Novelcrafter…" onClick={fire(onImportNovelcrafter)} />
-            <MenuItem label="Import Character Card…" onClick={fire(onImportCharacterCard)} />
+            <MenuItem label="导入实体…"     onClick={fire(onImportEntities)} />
+            <MenuItem label="导入故事种子…" onClick={fire(onImportStorySeeds)} />
+            <MenuItem label="从模板导入…" onClick={fire(onImportTemplate)} />
+            <MenuItem label="从 NovelCrafter 导入…" onClick={fire(onImportNovelcrafter)} />
+            <MenuItem label="导入角色卡…" onClick={fire(onImportCharacterCard)} />
           </FlyoutItem>
 
           {/* Export flyout */}
           <FlyoutItem
             icon={<ExportIcon />}
-            label="Export"
+            label="导出"
             isOpen={hoverFlyout === 'export'}
             onEnter={() => openFlyout('export')}
             onLeave={scheduleCloseFlyout}
             dataHelpRegion="menu-bar:menu_export"
           >
-            <MenuItem label="Export Story…"        onClick={fire(onExportStory)} />
-            <MenuItem label="Export as .nnz"       onClick={fire(onExportNnz)} />
-            <MenuItem label="Export Story Seeds"   onClick={fire(onExportStorySeeds)} />
-            <MenuItem label="Export Character Card…" onClick={fire(onExportCharacterCard)} />
+            <MenuItem label="导出故事…"        onClick={fire(onExportStory)} />
+            <MenuItem label="导出为 .nnz"       onClick={fire(onExportNnz)} />
+            <MenuItem label="导出故事种子"   onClick={fire(onExportStorySeeds)} />
+            <MenuItem label="导出角色卡…" onClick={fire(onExportCharacterCard)} />
           </FlyoutItem>
 
           <Divider />
-          <MenuItem icon={<HelpIcon />}    label="Help"     onClick={fire(onHelp)} dataHelpRegion="menu-bar:menu_help" />
-          <MenuItem icon={<GearIcon />}    label="Settings" onClick={fire(onSettings)} dataHelpRegion="menu-bar:menu_settings" />
+          <MenuItem icon={<HelpIcon />}    label="帮助"     onClick={fire(onHelp)} dataHelpRegion="menu-bar:menu_help" />
+          <MenuItem icon={<GearIcon />}    label="设置" onClick={fire(onSettings)} dataHelpRegion="menu-bar:menu_settings" />
         </div>
       )}
     </div>

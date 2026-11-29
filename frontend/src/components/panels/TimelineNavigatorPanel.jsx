@@ -81,14 +81,14 @@ const IDENTITY_CELL_W = 180
 // picker minus the preset_lists tab (preset lists never appear on
 // the timeline grid, so they don't get a filter).
 const TYPE_TABS = [
-  { key: 'all',       icon: '⊕',                  label: 'All entity types' },
-  { key: 'character', icon: TYPE_ICONS.character, label: 'Characters' },
-  { key: 'location',  icon: TYPE_ICONS.location,  label: 'Locations' },
-  { key: 'item',      icon: TYPE_ICONS.item,      label: 'Items' },
-  { key: 'faction',   icon: TYPE_ICONS.faction,   label: 'Factions' },
-  { key: 'custom',    icon: TYPE_ICONS.custom,    label: 'Custom entities' },
-  { key: 'knowledge', icon: TYPE_ICONS.knowledge, label: 'Knowledge' },
-  { key: 'relationship', icon: <RelationshipIcon size={12} />, label: 'Relationships' },
+  { key: 'all',       icon: '⊕',                  label: '全部实体类型' },
+  { key: 'character', icon: TYPE_ICONS.character, label: '角色' },
+  { key: 'location',  icon: TYPE_ICONS.location,  label: '地点' },
+  { key: 'item',      icon: TYPE_ICONS.item,      label: '物品' },
+  { key: 'faction',   icon: TYPE_ICONS.faction,   label: '阵营' },
+  { key: 'custom',    icon: TYPE_ICONS.custom,    label: '自定义实体' },
+  { key: 'knowledge', icon: TYPE_ICONS.knowledge, label: '知识' },
+  { key: 'relationship', icon: <RelationshipIcon size={12} />, label: '关系' },
 ]
 
 /**
@@ -627,27 +627,27 @@ function TimelineNavigatorPanelBody({ anchorTop, anchorLeft }) {
   // ── Tooltip overrides (navigation-flavoured) ────────────────
 
   const columnHeaderTooltip = useCallback((col) => {
-    if (col._kind === 'origin') return 'Origin state — click a dot to jump to an entity setup node'
-    if (col._kind === 'final')  return 'Final state — click a dot to jump to an entity\'s last scene'
-    return `Navigate to ${col.title}`
+    if (col._kind === 'origin') return '初始状态 —— 点击圆点跳转到实体初始节点'
+    if (col._kind === 'final')  return '最终状态 —— 点击圆点跳转到实体的最后一个场景'
+    return `跳转到 ${col.title}`
   }, [])
 
   const chapterHeaderTooltip = useCallback((ch) => (
-    `Navigate to ${ch.title || `Chapter ${ch.number}`}`
+    `跳转到 ${ch.title || `章节 ${ch.number}`}`
   ), [])
 
   const actHeaderTooltip = useCallback((act) => (
-    `Navigate to ${act.title || `Act ${act.number}`}`
+    `跳转到 ${act.title || `幕 ${act.number}`}`
   ), [])
 
   const dotTooltip = useCallback((ent, col) => {
-    if (col._kind === 'origin') return `${ent.name} at origin state — navigate`
-    if (col._kind === 'final')  return `${ent.name} at final state — navigate`
-    return `${ent.name} in ${col.title} — navigate`
+    if (col._kind === 'origin') return `${ent.name} 的初始状态 —— 点击跳转`
+    if (col._kind === 'final')  return `${ent.name} 的最终状态 —— 点击跳转`
+    return `${ent.name} 在 ${col.title} —— 点击跳转`
   }, [])
 
   const modifierDotTooltip = useCallback((ent, mod) => (
-    `${ent.name} — modifier #${mod.chain_index} — navigate`
+    `${ent.name} —— 变更节点 #${mod.chain_index} —— 点击跳转`
   ), [])
 
   // ── Drag-to-resize handlers ──────────────────────────────────
@@ -745,7 +745,7 @@ function TimelineNavigatorPanelBody({ anchorTop, anchorLeft }) {
             letterSpacing: '0.05em',
           }}
         >
-          Timeline Navigator
+          时间线导航
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} data-help-region="timeline-navigator:pin">
           <PinButton isPinned={isPinned} onToggle={togglePinned} />
@@ -809,7 +809,7 @@ function TimelineNavigatorPanelBody({ anchorTop, anchorLeft }) {
                     data-help-region="timeline-navigator:search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search…"
+                    placeholder="搜索…"
                     className="flex-1 min-w-0 bg-zinc-700 text-[11px] text-zinc-100 px-1.5 py-0.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                   />
                   <span className="text-[9px] text-zinc-500 flex-shrink-0">
@@ -825,11 +825,11 @@ function TimelineNavigatorPanelBody({ anchorTop, anchorLeft }) {
             without losing context. */}
         {!hasStoryEntities ? (
           <div className="px-4 py-6 text-center text-xs text-zinc-500">
-            Your project doesn't have any entities yet. Add some from the Entity Library panel on the left, then reopen this view.
+            你的项目还没有任何实体。请先在左侧“实体库”面板中添加实体，然后再重新打开此视图。
           </div>
         ) : filteredEntities.length === 0 ? (
           <div className="px-4 py-6 text-center text-xs text-zinc-500">
-            No entities match the current filter.
+            没有符合当前筛选条件的实体。
           </div>
         ) : null}
       </div>
@@ -840,7 +840,7 @@ function TimelineNavigatorPanelBody({ anchorTop, anchorLeft }) {
           it doesn't interfere with horizontal scrolling. */}
       <div
         onPointerDown={handleRightEdgeDown}
-        title="Drag to resize width"
+        title="拖拽调整宽度"
         style={{
           position: 'absolute',
           top: 0,
@@ -859,7 +859,7 @@ function TimelineNavigatorPanelBody({ anchorTop, anchorLeft }) {
           pattern, 6px along the bottom edge. */}
       <div
         onPointerDown={handleBottomEdgeDown}
-        title="Drag to resize height"
+        title="拖拽调整高度"
         style={{
           position: 'absolute',
           left: 0,

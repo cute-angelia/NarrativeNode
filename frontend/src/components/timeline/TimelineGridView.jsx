@@ -57,6 +57,20 @@ import ImageHoverPreview from '../ui/ImageHoverPreview'
 import { useStoryOrder } from '../../hooks/useStoryOrder'
 import { RelationshipIcon, RelationshipLabelStack } from '../ui/IdentityBadges'
 import { useEntitiesStore } from '../../store/entitiesStore'
+import { ENTITY_TYPE_LABELS } from '../../utils/zhLabels'
+
+const _ENTITY_TYPE_TOOLTIPS = {
+  ...ENTITY_TYPE_LABELS,
+  relationship: '关系',
+  knowledge: '知识',
+}
+
+const _PICK_KIND_LABELS = {
+  origin: '初始',
+  final: '最终',
+  scene: '场景',
+  modifier: '变更',
+}
 
 // ── Layout constants ───────────────────────────────────────────────
 // Kept as constants (not tokens) so a designer can tweak them in one
@@ -284,7 +298,7 @@ function buildGridColumns(preview) {
   return [
     {
       id: '__origin__',
-      title: 'Origin',
+      title: '初始',
       chapter_id: null,
       is_pov_chain: false,
       chain_index: 0,
@@ -293,7 +307,7 @@ function buildGridColumns(preview) {
     ...preview.columns.map((c) => ({ ...c, _kind: 'scene' })),
     {
       id: '__final__',
-      title: 'Final',
+      title: '最终',
       chapter_id: null,
       is_pov_chain: false,
       chain_index: null,
@@ -765,9 +779,9 @@ function TimelineGridView({
   dotTooltip = null,              // (entity, col) => string
   modifierDotTooltip = null,      // (entity, mod) => string
 
-  // Header label override. Default "Entity". Ignored when
+  // Header label override. Default "实体". Ignored when
   // `identityHeaderContent` is provided.
-  identityHeaderLabel = 'Entity',
+  identityHeaderLabel = '实体',
 
   // When non-null, takes over the entire identity-column header
   // area — replacing the default "Entity" label and visually
@@ -1066,10 +1080,10 @@ function TimelineGridView({
   // dialog's more informative strings are always a pure override.
   const selectedCount = selectedRowIds?.size || 0
   const defaultColumnTooltip  = (col) => col.title
-  const defaultChapterTooltip = (ch) => ch.title || `Chapter ${ch.number}`
-  const defaultActTooltip     = (act) => act.title || `Act ${act.number}`
+  const defaultChapterTooltip = (ch) => ch.title || `第 ${ch.number} 章`
+  const defaultActTooltip     = (act) => act.title || `第 ${act.number} 幕`
   const defaultDotTooltip     = (_ent, col) => col.title
-  const defaultModifierDotTooltip = (_ent, mod) => `Modifier #${mod.chain_index}`
+  const defaultModifierDotTooltip = (_ent, mod) => `变更 #${mod.chain_index}`
 
   // Sum of the heights of each header row that's actually rendered.
   // Used by the optional `identityHeaderContent` overlay to span all
@@ -1184,7 +1198,7 @@ function TimelineGridView({
                   onMouseEnter={(e) => { if (!disabled) e.currentTarget.style.backgroundColor = hoverBg }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = baseBg }}
                 >
-                  {act.title || `Act ${act.number}`}
+                  {act.title || `第 ${act.number} 幕`}
                 </button>
               )
             })}
@@ -1249,7 +1263,7 @@ function TimelineGridView({
                   onMouseEnter={(e) => { if (!disabled) e.currentTarget.style.backgroundColor = hoverBg }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = baseBg }}
                 >
-                  {ch.title || `Chapter ${ch.number}`}
+                  {ch.title || `第 ${ch.number} 章`}
                 </button>
               )
             })}
@@ -1297,8 +1311,8 @@ function TimelineGridView({
               }
             }}
             title={(selectedRowIds?.size || 0) === gridEntities.length
-              ? 'Deselect all rows'
-              : 'Select all rows'}
+              ? '取消全选所有行'
+              : '全选所有行'}
             className="sticky left-0 z-10 bg-zinc-900/95 hover:bg-zinc-800 flex items-end px-2 pb-1 text-[10px] font-semibold text-zinc-500 hover:text-zinc-200 uppercase tracking-wider border-r border-zinc-700 transition-colors"
             style={{ width: IDENTITY_CELL_W, height: SCENE_HEADER_H }}
           >
@@ -1364,7 +1378,7 @@ function TimelineGridView({
             const isRegressed = col.is_chain_regressed
             const isColHighlighted = highlightedColumnId === col.id
             const title = isRegressed
-              ? `${baseTitle} — POV chain regresses here (this scene is in an earlier chapter than the previous POV scene)`
+              ? `${baseTitle} — POV 链在此回退（该场景所在章节早于上一个 POV 场景）`
               : baseTitle
             return (
               <button
@@ -1402,7 +1416,7 @@ function TimelineGridView({
                       left: '50%',
                       transform: 'translateX(-50%)',
                     }}
-                    aria-label="POV chain regresses at this scene"
+                    aria-label="POV 链在该场景发生回退"
                   >
                     ⚠
                   </span>
@@ -1416,7 +1430,7 @@ function TimelineGridView({
                 {col.is_pov_chain ? (
                   <span className="text-[8px] text-zinc-600 leading-none mt-0.5">#{col.chain_index}</span>
                 ) : (
-                  <span className="text-[8px] text-zinc-600 leading-none mt-0.5" title="Non-POV">·</span>
+                  <span className="text-[8px] text-zinc-600 leading-none mt-0.5" title="非 POV 场景">·</span>
                 )}
               </button>
             )
@@ -1555,8 +1569,8 @@ function TimelineGridView({
               }`}
               style={{ width: IDENTITY_CELL_W }}
               title={pick
-                ? `${ent.name} — picked: ${pick.kind === 'scene' ? 'scene' : pick.kind}`
-                : `${ent.name} — click to navigate to origin`}
+                ? `${ent.name} — 已选：${_PICK_KIND_LABELS[pick.kind] || pick.kind}`
+                : `${ent.name} — 点击跳转至初始节点`}
             >
               <GridThumb
                 entity={ent}
@@ -1575,7 +1589,7 @@ function TimelineGridView({
                     />
                   : <span className="truncate block">{identityState.name}</span>}
               </div>
-              <span className="text-[10px] opacity-60" title={ent.type}>
+              <span className="text-[10px] opacity-60" title={_ENTITY_TYPE_TOOLTIPS[ent.type] || ent.type}>
                 {TYPE_ICONS[ent.type] || '?'}
               </span>
               {onRemoveEntity && (
@@ -1584,7 +1598,7 @@ function TimelineGridView({
                   onClick={(e) => { e.stopPropagation(); onRemoveEntity(ent.id) }}
                   onPointerDown={(e) => e.stopPropagation()}
                   className="text-zinc-500 hover:text-red-400 text-sm font-bold leading-none"
-                  title="Remove from grid"
+                  title="从网格中移除"
                 >
                   −
                 </button>
@@ -1673,7 +1687,7 @@ function TimelineGridView({
                           e.preventDefault()
                           onOtherPinMarkerContextMenu(_otherCoversOrigin.sessionId, '__origin__', { x: e.clientX, y: e.clientY }, _otherCoversOrigin)
                         }}
-                        title={`Already attached as context: ${_otherCoversOrigin.label || ''}. Right-click to remove.`}
+                        title={`已作为上下文附加：${_otherCoversOrigin.label || ''}。右键点击可移除。`}
                         style={{ pointerEvents: 'auto' }}
                       />
                     )
@@ -1893,7 +1907,7 @@ function TimelineGridView({
                             e.preventDefault()
                             onOtherPinMarkerContextMenu(otherMatch.sessionId, col.id, { x: e.clientX, y: e.clientY }, otherMatch)
                           }}
-                          title={`Already attached as context: ${otherMatch.label || ''}. Right-click to remove.`}
+                          title={`已作为上下文附加：${otherMatch.label || ''}。右键点击可移除。`}
                           style={{ pointerEvents: 'auto' }}
                         />
                       )
@@ -1968,7 +1982,7 @@ function TimelineGridView({
                             e.preventDefault()
                             onOtherPinMarkerContextMenu(otherMatch.sessionId, mod.modifier_node_id, { x: e.clientX, y: e.clientY }, otherMatch)
                           }}
-                          title={`Already attached as context: ${otherMatch.label || ''}. Right-click to remove.`}
+                          title={`已作为上下文附加：${otherMatch.label || ''}。右键点击可移除。`}
                           style={{ pointerEvents: 'auto' }}
                         />
                       )
@@ -2029,7 +2043,7 @@ function TimelineGridView({
                           e.preventDefault()
                           onOtherPinMarkerContextMenu(_otherCoversFinal.sessionId, '__final__', { x: e.clientX, y: e.clientY }, _otherCoversFinal)
                         }}
-                        title={`Already attached as context: ${_otherCoversFinal.label || ''}. Right-click to remove.`}
+                        title={`已作为上下文附加：${_otherCoversFinal.label || ''}。右键点击可移除。`}
                         style={{ pointerEvents: 'auto' }}
                       />
                     )

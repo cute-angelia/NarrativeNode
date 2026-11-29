@@ -205,7 +205,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
       })
       setPreview(data)
     } catch (err) {
-      const detail = err?.response?.data?.detail || err?.message || 'Failed to read bundle.'
+      const detail = err?.response?.data?.detail || err?.message || '读取导出包失败。'
       setError(typeof detail === 'string' ? detail : JSON.stringify(detail))
     } finally {
       setLoading(false)
@@ -221,9 +221,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
   const handleImport = useCallback(async () => {
     if (!preview?.session_id || committing) return
     if (guardUnsavedChanges) {
-      const guard = await guardUnsavedChanges(
-        'Importing a Novelcrafter bundle (replaces the active project)'
-      )
+      const guard = await guardUnsavedChanges('导入 NovelCrafter 存档')
       if (guard !== 'proceed') return
     }
     setCommitting(true)
@@ -317,7 +315,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
         return
       }
       if (!data?.applied) {
-        setError('Import did not complete — see server logs.')
+        setError('导入未完成 — 请查看服务端日志。')
         setCommitting(false)
         return
       }
@@ -367,7 +365,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
       } catch { /* ignore */ }
       close()
     } catch (err) {
-      const detail = err?.response?.data?.detail || err?.message || 'Import failed.'
+      const detail = err?.response?.data?.detail || err?.message || '导入失败。'
       setError(typeof detail === 'string' ? detail : JSON.stringify(detail))
       setCommitting(false)
     }
@@ -438,7 +436,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
       setStagedRefinement(null)
       close()
     } catch (err) {
-      const detail = err?.response?.data?.detail || err?.message || 'Staged commit failed.'
+      const detail = err?.response?.data?.detail || err?.message || '暂存提交失败。'
       setError(typeof detail === 'string' ? detail : JSON.stringify(detail))
       setCommitting(false)
     }
@@ -598,12 +596,12 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
         {/* ── Header ───────────────────────────────────────────────── */}
         <div data-help-region="nc-import:header" className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
           <h2 className="text-zinc-100 font-semibold">
-            Import from Novelcrafter
+            从 NovelCrafter 导入
           </h2>
           <button
             onClick={close}
             className="text-zinc-400 hover:text-zinc-100 text-xl leading-none"
-            aria-label="Close"
+            aria-label="关闭"
           >
             ✕
           </button>
@@ -623,24 +621,24 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
             className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-50"
             disabled={loading}
           >
-            {preview ? 'Choose a different bundle…' : 'Choose Novelcrafter bundle…'}
+            {preview ? '更换导出包…' : '选择 NovelCrafter 导出包…'}
           </button>
           <div className="text-xs text-zinc-400 flex-1 truncate">
             {loading
-              ? <span className="text-zinc-300">Reading {fileName}…</span>
+              ? <span className="text-zinc-300">正在读取 {fileName}…</span>
               : preview
                 ? <>
                     <span className="text-zinc-200 font-medium">
                       {preview.novelcrafter_title || fileName}
                     </span>
                     {preview.novelcrafter_author && (
-                      <span className="text-zinc-500"> by {preview.novelcrafter_author}</span>
+                      <span className="text-zinc-500"> · 作者：{preview.novelcrafter_author}</span>
                     )}
-                    <span className="text-zinc-500"> · {formatLabel(preview.format)} bundle</span>
+                    <span className="text-zinc-500"> · {formatLabel(preview.format)} 导出包</span>
                   </>
                 : fileName
                   ? <span className="text-zinc-500">{fileName}</span>
-                  : <span className="text-zinc-600">No file chosen</span>}
+                  : <span className="text-zinc-600">未选择文件</span>}
           </div>
         </div>
 
@@ -655,16 +653,16 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
         <div data-help-region="nc-import:preview" className="flex-1 overflow-y-auto p-4">
           {!preview ? (
             <div className="h-full flex items-center justify-center text-zinc-500 text-xs text-center px-8">
-              Choose a Novelcrafter export bundle (.zip) to preview what will be imported.
-              The import always creates a new NarrativeNode project.
+              选择一个 NovelCrafter 导出包（.zip）以预览即将导入的内容。
+              导入操作始终会创建一个新的 NarrativeNode 项目。
             </div>
           ) : (
             <div className="space-y-4">
-              <PreviewSection title="Story settings (Novelcrafter doesn't export these)">
+              <PreviewSection title="故事设置（NovelCrafter 导出包中不包含这些信息）">
                 <div data-help-region="nc-import:story_settings" className="space-y-3 px-3 py-2">
                   <div data-help-region="nc-import:default_pov">
                     <label className="block text-[11px] text-zinc-400 mb-1">
-                      Default POV character
+                      默认 POV 角色
                     </label>
                     <PovCharacterDropdown
                       charList={charList}
@@ -673,45 +671,45 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                       disabled={committing}
                     />
                     <p className="mt-1 text-[11px] text-amber-300 leading-snug">
-                      Sets the picked character as POV on every imported scene. NarrativeNode cannot recover per-scene POV from Novelcrafter's export; scenes that should belong to other POVs must be updated manually after import (or via the planned AI-assisted scene wiring once available).
+                      将所选角色设为所有导入场景的默认 POV。NarrativeNode 无法从 NovelCrafter 导出文件中恢复每个场景的单独 POV；若部分场景属于其他角色视角，请在导入后手动修改（或使用下方的 AI 辅助场景优化功能）。
                     </p>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] text-zinc-400 mb-1">Tense</label>
+                      <label className="block text-[11px] text-zinc-400 mb-1">时态</label>
                       <select
                         value={tense}
                         onChange={(e) => setTense(e.target.value)}
                         className="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-accent-500"
                         disabled={committing}
                       >
-                        <option value="">(unset)</option>
-                        <option value="past">Past</option>
-                        <option value="present">Present</option>
+                        <option value="">（未设置）</option>
+                        <option value="past">过去时</option>
+                        <option value="present">现在时</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] text-zinc-400 mb-1">POV type</label>
+                      <label className="block text-[11px] text-zinc-400 mb-1">视角类型（POV）</label>
                       <select
                         value={povType}
                         onChange={(e) => setPovType(e.target.value)}
                         className="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-accent-500"
                         disabled={committing}
                       >
-                        <option value="">(unset)</option>
-                        <option value="first">First person</option>
-                        <option value="second">Second person</option>
-                        <option value="third_limited">Third person limited</option>
-                        <option value="third_omniscient">Third person omniscient</option>
+                        <option value="">（未设置）</option>
+                        <option value="first">第一人称</option>
+                        <option value="second">第二人称</option>
+                        <option value="third_limited">第三人称（限知视角）</option>
+                        <option value="third_omniscient">第三人称（全知视角）</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] text-zinc-400 mb-1">Language</label>
+                      <label className="block text-[11px] text-zinc-400 mb-1">语言</label>
                       <input
                         type="text"
                         value={language}
                         onChange={(e) => setLanguage(e.target.value)}
-                        placeholder="e.g. en, en-CA, fr"
+                        placeholder="例如：zh-CN、en、en-CA、fr"
                         className="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-accent-500"
                         disabled={committing}
                       />
@@ -732,13 +730,13 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                           disabled={committing}
                           className="accent-accent-500"
                         />
-                        Auto-place entity chips on scenes by name/alias match
+                        按名称/别名匹配自动在场景中放置实体卡
                       </label>
                       <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-                        Scans each scene's prose for whole-word matches of every entity's name and aliases. Characters and locations are placed on a single match; items and customs use the threshold below. Knowledges are not auto-placed (they live in their own canvas column).
+                        扫描每个场景的正文，全词匹配所有实体的名称与别名。角色和地点匹配 1 次即放置实体卡；物品和自定义实体使用下方阈值。知识实体不会自动放置（它们位于独立的画布列中）。
                       </p>
                       <div className="mt-2 flex items-center gap-2 flex-wrap">
-                        <label className="text-[11px] text-zinc-400">Items + customs threshold:</label>
+                        <label className="text-[11px] text-zinc-400">物品与自定义实体阈值：</label>
                         <input
                           type="number"
                           min="1"
@@ -747,7 +745,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                           disabled={committing || !autoPlaceEntities}
                           className="w-16 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-accent-500 disabled:opacity-50"
                         />
-                        <span className="text-[11px] text-zinc-500">minimum mentions to place a chip</span>
+                        <span className="text-[11px] text-zinc-500">至少提及次数才放置实体卡</span>
                       </div>
                     </div>
                     {/* Phase 3.10 Layer 5 — AI scene refinement toggle.
@@ -760,7 +758,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                         }`}
                         title={hasAiProvider
                           ? ''
-                          : 'Configure an AI provider in Settings to enable this.'}
+                          : '请先在设置中配置 AI 服务商以启用此功能。'}
                       >
                         <input
                           type="checkbox"
@@ -769,21 +767,21 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                           disabled={committing || !hasAiProvider}
                           className="accent-accent-500"
                         />
-                        Refine scene placements with AI before committing
+                        提交前使用 AI 优化场景实体配置
                       </label>
                       <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-                        After clicking Import, opens a scene-review modal where you can run a configured AI model to refine chip placement and POV per scene. The import is not finalised until you click Apply on the review modal.
+                        点击「导入」后，将打开场景优化弹窗，你可以调用已配置的 AI 模型逐场景微调实体卡放置与 POV。在优化弹窗中点击「应用」之前，导入不会最终提交。
                         {!hasAiProvider && (
                           <span className="block mt-1 text-amber-400/80">
-                            Disabled: no AI provider configured. Open{' '}
+                            已禁用：尚未配置 AI 服务商。打开{' '}
                             <button
                               type="button"
                               onClick={() => { close(); requestSettingsOpen('mcpApi') }}
                               className="underline font-medium text-amber-300 hover:text-amber-200"
                             >
-                              Settings → MCP &amp; API Connections
+                              设置 → MCP 与 API 连接
                             </button>{' '}
-                            to add one.
+                            添加配置。
                           </span>
                         )}
                       </p>
@@ -802,7 +800,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                             disabled={committing}
                             className="accent-accent-500"
                           />
-                          Import snippets to Context Cue Library
+                          将片段（Snippets）导入到上下文线索库
                         </label>
                         <ImportItemPicker
                           items={preview?.snippets_preview || []}
@@ -813,7 +811,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                         />
                       </div>
                       <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-                        Context Cues are program-level — they apply to every project. Leave unchecked to skip the snippets folder entirely.
+                        上下文线索属于全局级别——对所有项目均生效。取消勾选则完全跳过 snippets 文件夹。
                       </p>
                     </div>
                     {/* Chats opt-in + per-item picker (Phase 3.9) */}
@@ -827,7 +825,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                             disabled={committing}
                             className="accent-accent-500"
                           />
-                          Import chats to Conversation threads
+                          将对话（Chats）导入到会话列表
                         </label>
                         <ImportItemPicker
                           items={preview?.chats_preview || []}
@@ -838,7 +836,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                         />
                       </div>
                       <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-                        Threads land in this project's conversation list, tagged with the story title + `Imported`. Profile / model / system prompt left empty — pick those on first resume. Leave unchecked to skip the chats folder entirely.
+                        会话将放入本项目的会话列表，并自动加上故事标题与「Imported」标签。服务商配置、模型与系统提示词将保持为空，首次恢复对话时可自行选择。取消勾选则完全跳过 chats 文件夹。
                       </p>
                     </div>
                   </div>
@@ -851,15 +849,15 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                         disabled={committing}
                         className="accent-accent-500"
                       />
-                      Clean Chapter / Act titles
+                      清理章 / 幕标题前缀
                     </label>
                     <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-                      Removes a leading &quot;Chapter One&quot;, &quot;Act 1:&quot;, &quot;Ch. 3 -&quot; style prefix from imported chapter and act titles, keeping the rest of the title. Turn off to import titles exactly as written.
+                      从导入的章节与幕标题中移除开头的 &quot;Chapter One&quot;、&quot;Act 1:&quot;、&quot;Ch. 3 -&quot; 等前缀，仅保留标题主体。关闭此选项则按原样导入标题。
                     </p>
                   </div>
                   <div data-help-region="nc-import:origin_layout" className="pt-2 border-t border-zinc-800">
                     <label htmlFor="nc-layout-mode" className="block text-[11px] text-zinc-400 mb-1">
-                      Origin layout
+                      初始节点布局
                     </label>
                     <select
                       id="nc-layout-mode"
@@ -868,13 +866,13 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                       disabled={committing}
                       className="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-accent-500"
                     >
-                      <option value="columns">Group origins before chapters</option>
-                      <option value="first_appearance">Place origins by first appearance</option>
+                      <option value="columns">在章节前按类型分列集中放置初始节点</option>
+                      <option value="first_appearance">按首次出现位置放置初始节点</option>
                     </select>
                     <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
                       {layoutMode === 'columns'
-                        ? 'All entity origin nodes sit in per-type columns to the left of chapter 1.'
-                        : 'Each origin lands in the chapter of the scene where it first appears as a chip; chapters widen on the left to fit. Entities never appearing as a chip fall back to columns.'}
+                        ? '所有实体的初始节点将按类型分列放置在第一章左侧。'
+                        : '每个实体的初始节点将放置在它首次作为实体卡出现的场景所属章节内（章节左侧会自动加宽以容纳）；从未作为实体卡出现的实体将回退到分列放置。'}
                     </p>
                   </div>
                 </div>
@@ -886,58 +884,58 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
                   drills into entities. Values come from the prose
                   walker now running at preview time (was previously
                   hardcoded to 0). */}
-              <PreviewSection title="Story structure">
-                <Stat label="Acts"     value={counts.acts     ?? 0} />
-                <Stat label="Chapters" value={counts.chapters ?? 0} />
-                <Stat label="Scenes"   value={counts.scenes   ?? 0} />
+              <PreviewSection title="故事结构">
+                <Stat label="幕"     value={counts.acts     ?? 0} />
+                <Stat label="章节" value={counts.chapters ?? 0} />
+                <Stat label="场景"   value={counts.scenes   ?? 0} />
               </PreviewSection>
 
-              <PreviewSection title="Codex">
-                <Stat label="Characters"   value={counts.characters ?? 0} />
-                <Stat label="Locations"    value={counts.locations  ?? 0} />
-                <Stat label="Items"        value={counts.items      ?? 0} />
-                <Stat label="Other"        value={counts.other      ?? 0} />
+              <PreviewSection title="设定集（Codex）">
+                <Stat label="角色"   value={counts.characters ?? 0} />
+                <Stat label="地点"    value={counts.locations  ?? 0} />
+                <Stat label="物品"        value={counts.items      ?? 0} />
+                <Stat label="其他"        value={counts.other      ?? 0} />
               </PreviewSection>
 
               {charList.length > 0 && (
                 <EntityTypeList
-                  title="Characters"
+                  title="角色"
                   rows={charList}
                   povCharacter={defaultPovCharacter}
                   onSetPov={setDefaultPovCharacter}
                 />
               )}
               {locList.length > 0 && (
-                <EntityTypeList title="Locations" rows={locList} />
+                <EntityTypeList title="地点" rows={locList} />
               )}
               {itemList.length > 0 && (
-                <EntityTypeList title="Items" rows={itemList} />
+                <EntityTypeList title="物品" rows={itemList} />
               )}
               {knowList.length > 0 && (
-                <EntityTypeList title="Knowledge (from Lore)" rows={knowList} />
+                <EntityTypeList title="知识（来自 Lore）" rows={knowList} />
               )}
               {refNodeList.length > 0 && (
-                <EntityTypeList title="Reference Nodes (from Subplots)" rows={refNodeList} />
+                <EntityTypeList title="参考节点（来自 Subplots）" rows={refNodeList} />
               )}
               {custList.length > 0 && (
-                <EntityTypeList title="Custom entities" rows={custList} />
+                <EntityTypeList title="自定义实体" rows={custList} />
               )}
 
-              <PreviewSection title="Lore">
-                <Stat label="Knowledges" value={lore.knowledge ?? 0} />
+              <PreviewSection title="世界观设定（Lore）">
+                <Stat label="知识" value={lore.knowledge ?? 0} />
               </PreviewSection>
 
-              <PreviewSection title="Subplots">
-                <Stat label="Reference Nodes" value={subplots.reference_nodes ?? 0} />
+              <PreviewSection title="子情节（Subplots）">
+                <Stat label="参考节点" value={subplots.reference_nodes ?? 0} />
               </PreviewSection>
 
-              <PreviewSection title="Snippets & chats">
-                <Stat label="Snippets" value={counts.snippets ?? 0} />
-                <Stat label="Chats"    value={counts.chats    ?? 0} />
+              <PreviewSection title="片段与对话">
+                <Stat label="片段" value={counts.snippets ?? 0} />
+                <Stat label="对话"    value={counts.chats    ?? 0} />
               </PreviewSection>
 
               {Array.isArray(preview.warnings) && preview.warnings.length > 0 && (
-                <PreviewSection title="Warnings">
+                <PreviewSection title="警告">
                   <ul className="text-xs text-amber-300 space-y-1">
                     {preview.warnings.map((w, i) => <li key={i}>{w}</li>)}
                   </ul>
@@ -953,7 +951,7 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
             onClick={close}
             className="px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-100 rounded"
           >
-            Cancel
+            取消
           </button>
           <button
             data-help-region="nc-import:import_action"
@@ -962,13 +960,13 @@ export default function NovelcrafterImportDialog({ onApplied, onCancelled, guard
             className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed"
             title={
               !preview
-                ? 'Choose a bundle first'
+                ? '请先选择导出包'
                 : committing
-                  ? 'Importing...'
-                  : 'Replace the active project with the previewed bundle.'
+                  ? '正在导入…'
+                  : '用预览的导出包内容替换当前活动项目。'
             }
           >
-            {committing ? 'Importing...' : 'Import'}
+            {committing ? '正在导入…' : '导入'}
           </button>
         </div>
       </div>
@@ -1036,7 +1034,7 @@ function PovCharacterDropdown({ charList, value, onChange, disabled }) {
         {selected ? (
           <CharacterRowInline row={selected} />
         ) : (
-          <span className="text-zinc-400">(none: scenes import without a POV character)</span>
+          <span className="text-zinc-400">（无：导入的场景不设置 POV 角色）</span>
         )}
         <span className="ml-auto text-zinc-500 text-[10px]">▾</span>
       </button>
@@ -1047,7 +1045,7 @@ function PovCharacterDropdown({ charList, value, onChange, disabled }) {
             onClick={() => { onChange(''); setOpen(false) }}
             className="w-full text-left px-2 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800/80 border-b border-zinc-800"
           >
-            (none: scenes import without a POV character)
+            （无：导入的场景不设置 POV 角色）
           </button>
           {charList.map((c) => (
             <button
@@ -1163,7 +1161,7 @@ function EntityRow({ row, isPov = false, onSetAsPov = null }) {
           <span className="text-zinc-100 font-medium truncate" style={{ color: colour }}>{row.name}</span>
           {row.aliases.length > 0 && (
             <span className="text-[10px] text-zinc-500">
-              aka {row.aliases.join(', ')}
+              别名：{row.aliases.join('、')}
             </span>
           )}
         </div>
@@ -1178,12 +1176,12 @@ function EntityRow({ row, isPov = false, onSetAsPov = null }) {
           ))}
           {row.fields_count > 0 && (
             <span className="px-1.5 py-0.5 text-[10px] rounded bg-zinc-700/40 text-zinc-400">
-              {row.fields_count} {row.fields_count === 1 ? 'field' : 'fields'}
+              {row.fields_count} 个字段
             </span>
           )}
           {row.nested_count > 0 && (
             <span className="px-1.5 py-0.5 text-[10px] rounded bg-zinc-700/40 text-zinc-400">
-              {row.nested_count} nested
+              {row.nested_count} 个嵌套项
             </span>
           )}
         </div>
@@ -1204,7 +1202,7 @@ function EntityRow({ row, isPov = false, onSetAsPov = null }) {
         }`}>
           {isPov ? (
             <span className="text-[10px] px-2 py-0.5 rounded border border-accent-700/60 bg-accent-900/40 text-accent-200">
-              ✓ Default POV
+              ✓ 默认 POV
             </span>
           ) : (
             <button
@@ -1212,7 +1210,7 @@ function EntityRow({ row, isPov = false, onSetAsPov = null }) {
               onClick={onSetAsPov}
               className="text-[10px] px-2 py-0.5 rounded border border-zinc-700 text-zinc-400 hover:text-accent-300 hover:border-accent-600 transition-colors"
             >
-              Set as default POV
+              设为默认 POV
             </button>
           )}
         </div>
