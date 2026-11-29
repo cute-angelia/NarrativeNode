@@ -185,7 +185,7 @@ export default function HierarchyTreeView({
             ...(isUninstantiated ? { boxShadow: 'inset -1px 0 0 0 #f87171, inset 0 -1px 0 0 #f87171, inset 0 1px 0 0 #f87171', borderRadius: '2px 6px 6px 2px' } : {}),
           }}
           draggable
-          title="Drag to reparent or drop onto canvas"
+          title="拖动以更改父级，或拖放至画布"
           onDragStart={(e) => {
             hierDragIdRef.current = entity.id
             setHierDragId(entity.id)
@@ -267,13 +267,13 @@ export default function HierarchyTreeView({
 
           <span className="truncate flex-1 text-xs text-zinc-200">{entity.name}</span>
 
-          {cycleIds.has(entity.id) && <span className="text-amber-400 flex-shrink-0 text-[10px] leading-none" title="Circular parent reference detected — drag to a valid parent or drop onto 'Move to top level'">⚠</span>}
-          {isUninstantiated && <span className="text-red-400 flex-shrink-0 text-[10px] leading-none" title="No origin node on canvas">∅</span>}
+          {cycleIds.has(entity.id) && <span className="text-amber-400 flex-shrink-0 text-[10px] leading-none" title="检测到循环父级引用 — 请拖至有效的父级，或拖放至「移至顶层」">⚠</span>}
+          {isUninstantiated && <span className="text-red-400 flex-shrink-0 text-[10px] leading-none" title="画布上暂无初始节点">∅</span>}
 
           {isUninstantiated ? (
-            <button className="text-zinc-600 hover:text-green-400 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] leading-none" onClick={(e) => { e.stopPropagation(); onAddOriginNode?.(entity) }} title="Add origin node to canvas">⊕</button>
+            <button className="text-zinc-600 hover:text-green-400 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] leading-none" onClick={(e) => { e.stopPropagation(); onAddOriginNode?.(entity) }} title="将初始节点添加到画布">⊕</button>
           ) : (
-            <button className="w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded" onClick={(e) => { e.stopPropagation(); onLocate?.(entity.id) }} title="Centre canvas on this node">👁</button>
+            <button className="w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded" onClick={(e) => { e.stopPropagation(); onLocate?.(entity.id) }} title="将画布居中定位到此节点">👁</button>
           )}
           {/* Phase 3.4i — read-only tag glance, hover-revealed like
               the surrounding action buttons. */}
@@ -286,7 +286,7 @@ export default function HierarchyTreeView({
               hostHeader={<EntityLabelChip entity={entity} name={entity.name} />}
             />
           </span>
-          <button className="w-5 h-5 flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded" onClick={(e) => { e.stopPropagation(); onDelete?.(entity) }} title="Delete entity">✕</button>
+          <button className="w-5 h-5 flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded" onClick={(e) => { e.stopPropagation(); onDelete?.(entity) }} title="删除实体">✕</button>
         </div>
 
         {!isCollapsed && children.map((childId, i) =>
@@ -298,7 +298,7 @@ export default function HierarchyTreeView({
 
   return (
     <div className="py-1" data-help-region="hierarchy-tree:tree">
-      {entities.length === 0 && <p className="px-3 py-2 text-xs text-zinc-600 italic">None.</p>}
+      {entities.length === 0 && <p className="px-3 py-2 text-xs text-zinc-600 italic">暂无内容。</p>}
 
       {roots.map((entity, i) =>
         renderNode(entity.id, 0, new Set(), i === roots.length - 1, [])
@@ -312,7 +312,7 @@ export default function HierarchyTreeView({
           onDragLeave={() => setHierDragOverTopLevel(false)}
           onDrop={(e) => { e.preventDefault(); e.stopPropagation(); if (hierDragIdRef.current) onReparent?.(hierDragIdRef.current, null); clearDragState() }}
         >
-          Drop here to move to top level
+          拖放至此处以移至顶层
         </div>
       )}
     </div>

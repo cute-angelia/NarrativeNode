@@ -15,6 +15,13 @@ import { getToolUseStatus } from '../../utils/toolUseStatus'
  * the thread's `profile_id` (or the program default when the thread
  * carries none).
  */
+const _TOOL_REASON_ZH = {
+  'No connection selected.': '未选择连接。',
+  'This connection does not support tools.': '此连接不支持工具调用。',
+  'LM Studio has not confirmed the NarrativeNode plugin on this local connection. Run Test Connection in MCP & API Connections settings to enable tools.':
+    'LM Studio 尚未在此本地连接上确认 NarrativeNode 插件。请在「设置 → MCP 与 API 连接」中运行“测试连接”以启用工具调用。',
+}
+
 export default function ToolUseButton({ threadId, dataHelpRegion }) {
   const thread = useConversationsStore((s) => (threadId ? s.byId[threadId] : null))
   const profiles = useSettingsStore((s) => s.preferences.ai_provider_profiles || [])
@@ -26,18 +33,19 @@ export default function ToolUseButton({ threadId, dataHelpRegion }) {
   const disabled = !status.available
   const on = status.enabled
 
+  const reasonZh = status.reason ? (_TOOL_REASON_ZH[status.reason] || status.reason) : ''
   const title = disabled
-    ? `Tool use unavailable. ${status.reason || ''}`.trim()
+    ? `工具调用不可用。${reasonZh}`.trim()
     : on
-      ? 'Tool use is ON for this connection. Tools are sent to the model. Click to turn off (saved to the connection).'
-      : 'Tool use is OFF for this connection. No tools are sent to the model. Click to turn on (saved to the connection).'
+      ? '此连接的工具调用已开启，模型可使用工具。点击关闭（保存到连接配置）。'
+      : '此连接的工具调用已关闭，不会向模型发送工具。点击开启（保存到连接配置）。'
 
   return (
     <button
       type="button"
       disabled={disabled}
       aria-pressed={on}
-      aria-label="Tool use"
+      aria-label="工具调用"
       title={title}
       data-help-region={dataHelpRegion}
       onClick={() => { if (!disabled && profile) setProfileMcpEnabled(profile.id, !profile.mcp_enabled) }}

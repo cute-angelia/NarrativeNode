@@ -207,10 +207,10 @@ export default function DynamicPillChip({
   const cycleBadgeText = (() => {
     if (!isEnumConfig) return null
     switch (marker.detail) {
-      case 'descriptions_and_changes': return 'DESC+'
-      case 'full_content': return 'FULL'
+      case 'descriptions_and_changes': return '描述+'
+      case 'full_content': return '全文'
       case 'descriptions_only':
-      default: return 'DESC'
+      default: return '描述'
     }
   })()
 
@@ -239,7 +239,7 @@ export default function DynamicPillChip({
         type="button"
         onClick={handlePreview}
         disabled={disabled}
-        aria-label={`Preview: ${resolvedLabel}`}
+        aria-label={`预览：${resolvedLabel}`}
         className="flex items-center gap-1 pl-1.5 pr-1 py-0.5 text-[10px] hover:bg-zinc-700/30 transition-colors cursor-pointer"
       >
         <DynamicBoltIcon size={10} />
@@ -254,8 +254,8 @@ export default function DynamicPillChip({
           type="button"
           onClick={handleCycle}
           disabled={disabled}
-          title="Click to cycle detail level."
-          aria-label={`Cycle detail level. Current: ${cycleBadgeText}.`}
+          title="点击切换详情级别。"
+          aria-label={`切换详情级别。当前：${cycleBadgeText}。`}
           className="inline-flex items-center px-1 py-0.5 text-[9px] uppercase tracking-wide font-semibold cursor-pointer hover:brightness-125 transition-[filter] text-zinc-300 bg-zinc-900/40 border-l border-zinc-700/60"
         >
           {cycleBadgeText}
@@ -266,9 +266,9 @@ export default function DynamicPillChip({
         <span
           className="inline-flex items-center px-1 py-0.5 text-[9px] uppercase tracking-wide font-semibold text-zinc-300 bg-zinc-900/40 border-l border-zinc-700/60"
           aria-hidden="true"
-          title="Hover to adjust word count."
+          title="悬停以调整字数。"
         >
-          {(marker.n ?? DEFAULT_N_WORDS)}w
+          {(marker.n ?? DEFAULT_N_WORDS)} 字
         </span>
       )}
 
@@ -276,8 +276,8 @@ export default function DynamicPillChip({
         type="button"
         onClick={handleRemove}
         disabled={disabled}
-        title="Remove this dynamic pill."
-        aria-label="Remove"
+        title="移除此动态条目。"
+        aria-label="移除"
         className="w-4 h-4 mr-0.5 flex items-center justify-center text-[10px] leading-none rounded-full text-zinc-400 hover:text-white hover:bg-zinc-700/60"
       >
         ✕

@@ -94,12 +94,12 @@ export default function ReasoningFlyout({ threadId, options, budgetRange, apiTyp
     <div className="absolute bottom-full right-0 z-30 pb-1">
     <div
       role="dialog"
-      aria-label="Reasoning effort"
+      aria-label="推理强度"
       data-help-region="conversation:composer_reasoning_flyout"
       className="bg-zinc-900 border rounded shadow-xl px-2 py-1.5 w-[170px]"
       style={{ borderColor: `${accent || '#7c3aed'}55` }}
     >
-      <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-1">Reasoning effort</div>
+      <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-1">推理强度</div>
       {/* Slider visual mirrors the button's on/off state: accent
           colour when reasoning is ON, muted zinc when OFF. Touching
           the slider still works (and auto-enables via ensureEnabled),
@@ -122,7 +122,7 @@ export default function ReasoningFlyout({ threadId, options, budgetRange, apiTyp
                 data-help-region="conversation:reasoning_level_slider"
                 className="w-full nn-reasoning-slider"
                 style={{ accentColor: sliderAccent }}
-                aria-label="Reasoning effort level"
+                aria-label="推理强度等级"
               />
               <div className="flex justify-between mt-1 text-[9px] text-zinc-500">
                 {options.map((opt, idx) => (
@@ -131,7 +131,7 @@ export default function ReasoningFlyout({ threadId, options, budgetRange, apiTyp
                     className={idx === enumIndex ? 'font-semibold' : ''}
                     style={idx === enumIndex ? { color: tickActiveColour } : undefined}
                   >
-                    {opt}
+                    {_REASONING_OPTION_LABELS[opt] || opt}
                   </span>
                 ))}
               </div>
@@ -152,7 +152,7 @@ export default function ReasoningFlyout({ threadId, options, budgetRange, apiTyp
                 data-help-region="conversation:reasoning_level_slider"
                 className="w-full"
                 style={{ accentColor: sliderAccent }}
-                aria-label="Reasoning token budget"
+                aria-label="推理 Token 预算"
               />
               <div className="flex justify-between mt-1 text-[9px] text-zinc-500">
                 <span>{budgetRange.min.toLocaleString()}</span>
@@ -168,7 +168,7 @@ export default function ReasoningFlyout({ threadId, options, budgetRange, apiTyp
       })()}
       {showVerbosity && (
         <div className="mt-1.5 pt-1.5 border-t border-zinc-800 flex items-center justify-between gap-2">
-          <span className="text-[10px] uppercase tracking-wider text-zinc-500">Verbosity</span>
+          <span className="text-[10px] uppercase tracking-wider text-zinc-500">详略程度</span>
           <VerbosityCycleButton
             value={verbosity}
             accent={accent}
@@ -186,13 +186,22 @@ export default function ReasoningFlyout({ threadId, options, budgetRange, apiTyp
 }
 
 
+const _REASONING_OPTION_LABELS = {
+  minimal: '极低',
+  low: '低',
+  medium: '中',
+  high: '高',
+  xhigh: '极高',
+  max: '最高',
+}
+
 // Verbosity cycle states. Walks Default → Concise → Hidden → Default.
 // `value` in uiStore is `null` for Default, `'concise'` for Concise,
 // `'none'` for Hidden.
 const _VERBOSITY_CYCLE = [
-  { value: null,      label: 'Default', tooltip: 'Default reasoning verbosity from the provider. No extra summarisation tokens. Click to cycle.' },
-  { value: 'concise', label: 'Concise', tooltip: 'Summarized reasoning trail. May use extra tokens on some providers. Click to cycle.' },
-  { value: 'none',    label: 'Hidden',  tooltip: 'Reasoning content suppressed. Reasoning tokens are still billed. Click to cycle.' },
+  { value: null,      label: '默认', tooltip: '使用服务商默认的推理详略程度，不产生额外的摘要 Token。点击切换。' },
+  { value: 'concise', label: '精简', tooltip: '生成精简版推理过程摘要。部分服务商可能会额外消耗 Token。点击切换。' },
+  { value: 'none',    label: '隐藏', tooltip: '不输出推理文本内容（推理 Token 仍会正常计费）。点击切换。' },
 ]
 
 function VerbosityCycleButton({ value, accent, onCycle }) {

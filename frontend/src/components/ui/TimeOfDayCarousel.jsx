@@ -87,11 +87,24 @@ export const TIME_OF_DAY_LABEL_SYNONYMS = {
 // common synonym alongside the canonical name. The STORED value is always the
 // canonical label (TIME_OF_DAY_LABELS); this only affects DISPLAY text.
 const TIME_OF_DAY_DISPLAY_LABELS = {
-  Midnight: 'Late Night / Midnight',
+  'Pre-Dawn': '拂晓前',
+  'Dawn': '黎明',
+  'Sunrise': '日出',
+  'Early Morning': '清晨',
+  'Morning': '上午',
+  'Late Morning': '临近正午',
+  'Noon': '正午',
+  'Afternoon': '下午',
+  'Late Afternoon': '傍晚前',
+  'Sunset': '日落',
+  'Evening': '傍晚',
+  'Dusk': '黄昏',
+  'Early Night': '初夜',
+  'Night': '夜晚',
+  'Midnight': '深夜 / 午夜',
 }
 
-/** User-facing display text for a canonical time-of-day label. Returns the
- *  compound "Late Night / Midnight" for Midnight, else the label unchanged. */
+/** User-facing display text for a canonical time-of-day label. */
 export function displayTimeOfDayLabel(label) {
   return TIME_OF_DAY_DISPLAY_LABELS[label] || label
 }
@@ -193,8 +206,8 @@ function BroadPicker({ value, onChange }) {
   // Day, the Segoe crescent moon for Night. Tinted in the cell's
   // accent colour at rest, dark bg-colour when active.
   const OPTIONS = [
-    { id: 'day',   label: 'Day',   accent: '#f59e0b', Icon: BaseNoon },
-    { id: 'night', label: 'Night', accent: '#4338ca', Icon: BaseMoonStar },
+    { id: 'day',   label: '白天', accent: '#f59e0b', Icon: BaseNoon },
+    { id: 'night', label: '夜晚', accent: '#4338ca', Icon: BaseMoonStar },
   ]
   return (
     <div className="flex items-center justify-center gap-2">
@@ -220,7 +233,7 @@ function BroadPicker({ value, onChange }) {
               border: `1px solid ${active ? accent : '#3f3f46'}`,
               color: active ? '#fafafa' : undefined,
             }}
-            title={active ? 'Click again to clear' : `Set to ${displayTimeOfDayLabel(label)}`}
+            title={active ? '再次点击清除' : `设为${displayTimeOfDayLabel(label)}`}
           >
             <svg width={32} height={32} viewBox="0 0 32 32">
               <Icon size={32} colour={active ? '#fafafa' : accent} />
@@ -981,11 +994,11 @@ function LabelledPicker({ value, onChange, bgColour = '#18181b', tilted = false 
               }}
               title={
                 label === 'Midnight'
-                  ? 'Midnight: the end of the current day, just before the next day begins.'
-                  : `Set Time of Day to ${label}`
+                  ? '午夜：当天的结束，紧邻次日开始之前。'
+                  : `将时段设为${displayTimeOfDayLabel(label)}`
               }
             >
-              {label}
+              {displayTimeOfDayLabel(label)}
             </button>
           )
         }),
@@ -1045,7 +1058,7 @@ function ExactPicker({ value, onChange, timeFormat }) {
   } else {
     dispH = h24
   }
-  const ampm = h24 < 12 ? 'AM' : 'PM'
+  const ampm = h24 < 12 ? '上午' : '下午'
 
   return (
     <div className="flex items-center gap-2">
@@ -1055,7 +1068,7 @@ function ExactPicker({ value, onChange, timeFormat }) {
           type="button"
           onClick={() => bumpHour(1)}
           className="w-14 h-7 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 rounded text-sm"
-          title="+1 hour"
+          title="+1 小时"
         >
           ▲
         </button>
@@ -1072,7 +1085,7 @@ function ExactPicker({ value, onChange, timeFormat }) {
           type="button"
           onClick={() => bumpHour(-1)}
           className="w-14 h-7 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 rounded text-sm"
-          title="-1 hour"
+          title="-1 小时"
         >
           ▼
         </button>
@@ -1084,7 +1097,7 @@ function ExactPicker({ value, onChange, timeFormat }) {
           type="button"
           onClick={() => bumpMin(5)}
           className="w-14 h-7 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 rounded text-sm"
-          title="+5 min"
+          title="+5 分钟"
         >
           ▲
         </button>
@@ -1101,7 +1114,7 @@ function ExactPicker({ value, onChange, timeFormat }) {
           type="button"
           onClick={() => bumpMin(-5)}
           className="w-14 h-7 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 rounded text-sm"
-          title="-5 min"
+          title="-5 分钟"
         >
           ▼
         </button>
@@ -1112,11 +1125,11 @@ function ExactPicker({ value, onChange, timeFormat }) {
           type="button"
           onClick={toggleAmPm}
           className={`text-[10px] uppercase tracking-wider px-2 py-1 rounded ${
-            ampm === 'AM'
+            ampm === '上午'
               ? 'bg-zinc-700 text-zinc-100'
               : 'bg-accent-600 text-white'
           }`}
-          title="Toggle AM / PM"
+          title="切换上午 / 下午"
         >
           {ampm}
         </button>
@@ -1128,9 +1141,9 @@ function ExactPicker({ value, onChange, timeFormat }) {
 // ── Main carousel component ──────────────────────────────────────────
 
 const TIERS = [
-  { id: 'broad',    label: 'Broad' },
-  { id: 'labelled', label: 'Labelled' },
-  { id: 'exact',    label: 'Exact' },
+  { id: 'broad',    label: '粗略' },
+  { id: 'labelled', label: '时段标签' },
+  { id: 'exact',    label: '精确时间' },
 ]
 
 export default function TimeOfDayCarousel({ state, onChange, timeFormat = '12h', bgColour = '#18181b', tilted = false }) {
@@ -1162,11 +1175,11 @@ export default function TimeOfDayCarousel({ state, onChange, timeFormat = '12h',
 
   // Hint text — show when the target tier was prefilled or when other tiers have stored values.
   const otherDrafts = []
-  if (activeTier !== 'broad'    && drafts.broad != null)    otherDrafts.push('broad')
-  if (activeTier !== 'labelled' && drafts.labelled != null) otherDrafts.push('labelled')
-  if (activeTier !== 'exact'    && drafts.exact != null)    otherDrafts.push('exact')
+  if (activeTier !== 'broad'    && drafts.broad != null)    otherDrafts.push('粗略')
+  if (activeTier !== 'labelled' && drafts.labelled != null) otherDrafts.push('时段标签')
+  if (activeTier !== 'exact'    && drafts.exact != null)    otherDrafts.push('精确时间')
   const hint = otherDrafts.length > 0
-    ? `Retained drafts at: ${otherDrafts.join(', ')} (only the active tier saves)`
+    ? `已保留草稿：${otherDrafts.join('、')}（仅保存当前层级）`
     : null
 
   return (

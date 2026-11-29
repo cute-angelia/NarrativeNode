@@ -184,8 +184,8 @@ function MessageBubble({
   // isn't speaking, Character 2 is. In single-character mode and
   // regular chats, user-side keeps "You" (the writer is themselves).
   const roleLabel = isCharacterMode
-    ? (characterPersona.characterName || 'Untitled')
-    : (isUser ? 'You' : (model || 'Assistant'))
+    ? (characterPersona.characterName || '未命名')
+    : (isUser ? '你' : (model || 'AI 助手'))
 
   // Per-session, per-message UI state. Collapse and edit-mode are
   // intentionally NOT persisted — they're scratch UI affordances
@@ -332,10 +332,10 @@ function MessageBubble({
     onSetStarState(message.id, { pinned: false, context_sticky: false })
   }
   const starTitle = isSticky
-    ? 'Pinned favourite: always kept in the message history sent to the AI, in addition to your message-history limit. Click to clear; right-click also clears.'
+    ? '已置顶收藏：除消息历史数量上限外，此消息将始终包含在发送给 AI 的历史记录中。点击取消，右键点击也可取消。'
     : isPinned
-      ? 'Favourite: bookmarked for quick navigation. Click again to pin it (always sent in addition to the history limit); right-click clears.'
-      : 'Click to favourite: bookmark this message for quick navigation. Click again to pin it (always sent in addition to the history limit). Right-click clears.'
+      ? '已收藏：已加星标便于快速定位。再次点击可将其置顶（始终随请求发送，不受历史上限限制）；右键点击取消。'
+      : '点击收藏：为这条消息加星标以便快速定位。再次点击可将其置顶（始终随请求发送，不受历史上限限制）；右键点击取消。'
 
   return (
     <div className={`group/bubble flex ${alignmentClass}`} data-message-id={message.id}>
@@ -378,9 +378,9 @@ function MessageBubble({
               <span className="flex items-baseline gap-1.5 min-w-0 text-zinc-500">
                 <span
                   className="text-[10px] italic truncate"
-                  title={`Model: ${model || 'Assistant'}`}
+                  title={`模型：${model || 'AI 助手'}`}
                 >
-                  {model || 'Assistant'}
+                  {model || 'AI 助手'}
                 </span>
                 {message.timestamp && (
                   <>
@@ -393,9 +393,9 @@ function MessageBubble({
                     <span className="text-[9px] opacity-70">·</span>
                     <span
                       className="text-[9px] italic truncate"
-                      title={`Last edited: ${message.edited_at}`}
+                      title={`最后编辑于：${message.edited_at}`}
                     >
-                      &lt;Edited {formatTimestamp(message.edited_at)}&gt;
+                      &lt;已编辑 {formatTimestamp(message.edited_at)}&gt;
                     </span>
                   </>
                 )}
@@ -420,9 +420,9 @@ function MessageBubble({
                 // today, expanding to full DTS otherwise.
                 <span
                   className="text-[9px] text-zinc-500 italic"
-                  title={`Last edited: ${message.edited_at}`}
+                  title={`最后编辑于：${message.edited_at}`}
                 >
-                  &lt;Edited {formatTimestamp(message.edited_at)}&gt;
+                  &lt;已编辑 {formatTimestamp(message.edited_at)}&gt;
                 </span>
               )}
             </>
@@ -434,7 +434,7 @@ function MessageBubble({
               onClick={cycleStar}
               onContextMenu={clearStar}
               title={starTitle}
-              aria-label={isSticky ? 'Pinned favourite: click to clear' : (isPinned ? 'Favourite: click to pin, right-click to clear' : 'Click to favourite')}
+              aria-label={isSticky ? '已置顶收藏：点击取消' : (isPinned ? '已收藏：点击置顶，右键取消' : '点击收藏')}
               aria-pressed={isPinned}
               className={`text-[10px] leading-none flex-shrink-0 px-1 rounded transition-colors ${
                 isPinned
@@ -453,15 +453,15 @@ function MessageBubble({
               type="button"
               onClick={togglePerMessageRenderMode}
               title={message.render_mode
-                ? `Pinned to ${message.render_mode === 'rendered' ? 'Markdown' : 'Raw'} for this message (overrides the conversation default). Click to flip.`
-                : `Following the conversation default (${conversationRenderMode === 'rendered' ? 'Markdown' : 'Raw'}). Click to pin the opposite for this message.`}
+                ? `已为本条消息固定为${message.render_mode === 'rendered' ? 'Markdown' : '源码'}模式（覆盖会话默认设置）。点击切换。`
+                : `当前跟随会话默认设置（${conversationRenderMode === 'rendered' ? 'Markdown' : '源码'}）。点击可为本条消息固定为另一种模式。`}
               className={`text-[9px] px-1.5 py-px rounded border transition-colors flex-shrink-0 ${
                 message.render_mode
                   ? 'border-accent-700/60 bg-accent-900/30 text-accent-200 hover:bg-accent-900/50'
                   : 'border-zinc-700 bg-zinc-800/40 text-zinc-500 hover:text-zinc-300'
               }`}
             >
-              {renderAsMarkdown ? 'MD' : 'Raw'}
+              {renderAsMarkdown ? 'MD' : '源码'}
             </button>
           )}
         </div>
@@ -519,9 +519,9 @@ function MessageBubble({
                 onChange={setEditDraft}
                 onSave={saveEdit}
                 onCancel={cancelEdit}
-                saveLabel={isUser ? 'Resubmit' : 'Save'}
+                saveLabel={isUser ? '重新提交' : '保存'}
                 onSecondary={isUser && onEditUserSaveOnly ? saveEditNoResubmit : null}
-                secondaryLabel={isUser && onEditUserSaveOnly ? 'Save' : null}
+                secondaryLabel={isUser && onEditUserSaveOnly ? '保存' : null}
               />
             )
           }
@@ -563,8 +563,8 @@ function MessageBubble({
                   <span
                     className="nn-streaming-coin"
                     style={{ color: accent || '#a78bfa' }}
-                    aria-label="Waiting for AI response"
-                    title="Waiting for the AI response."
+                    aria-label="正在等待 AI 回复"
+                    title="正在等待 AI 回复。"
                   >
                     <svg viewBox="0 0 16 16" fill="none">
                       <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.6" />
@@ -577,7 +577,7 @@ function MessageBubble({
                     onClick={() => setIsCollapsed(false)}
                     className="absolute bottom-0 left-0 right-0 text-[10px] text-accent-300 hover:text-accent-200 bg-gradient-to-t from-zinc-900/90 via-zinc-900/70 to-transparent pt-2 pb-0.5 text-center"
                   >
-                    Show more ↓
+                    展开全部 ↓
                   </button>
                 )}
               </div>
@@ -674,11 +674,11 @@ function ReasoningDisclosure({ reasoningText, tokenCount, durationMs, streaming,
   // Footer metadata bits, joined by middle-dots when both present.
   const footerBits = []
   if (typeof tokenCount === 'number' && tokenCount > 0) {
-    footerBits.push(`${tokenCount} tokens`)
+    footerBits.push(`${tokenCount} 个 token`)
   }
   if (typeof durationMs === 'number' && durationMs > 0) {
-    if (durationMs < 1000) footerBits.push(`${durationMs}ms`)
-    else footerBits.push(`${(durationMs / 1000).toFixed(1)}s`)
+    if (durationMs < 1000) footerBits.push(`${durationMs} 毫秒`)
+    else footerBits.push(`${(durationMs / 1000).toFixed(1)} 秒`)
   }
 
   return (
@@ -694,7 +694,7 @@ function ReasoningDisclosure({ reasoningText, tokenCount, durationMs, streaming,
         onClick={() => setUserOpen(!open)}
         className="w-full flex items-center gap-2 px-2 py-1 text-[10px] uppercase tracking-wider text-zinc-400 hover:text-zinc-200 cursor-pointer"
         aria-expanded={open}
-        title={open ? 'Hide the model\'s thinking trace.' : 'Show the model\'s thinking trace.'}
+        title={open ? '隐藏模型的思考过程。' : '显示模型的思考过程。'}
       >
         <svg
           viewBox="0 0 16 16"
@@ -709,7 +709,7 @@ function ReasoningDisclosure({ reasoningText, tokenCount, durationMs, streaming,
         >
           <path d="M5 3l5 5-5 5" />
         </svg>
-        <span>Thinking</span>
+        <span>思考过程</span>
         {/* Phase 2.5f item 13 — streaming coin on the disclosure
             header. Renders WHILE the model is mid-think: the
             stream has already shipped reasoning chunks but no
@@ -720,8 +720,8 @@ function ReasoningDisclosure({ reasoningText, tokenCount, durationMs, streaming,
           <span
             className="nn-streaming-coin"
             style={{ color: accent || '#a78bfa' }}
-            aria-label="Thinking"
-            title="The model is currently thinking."
+            aria-label="思考中"
+            title="模型正在思考中。"
           >
             <svg viewBox="0 0 16 16" fill="none">
               <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.6" />
@@ -788,8 +788,8 @@ function HoverActionRow({
 }) {
   const cacheText = typeof cachedInputTokens === 'number'
     ? (cachedInputTokens > 0
-        ? `cached: ${cachedInputTokens.toLocaleString()} tokens`
-        : 'no cached tokens this turn')
+        ? `已缓存：${cachedInputTokens.toLocaleString()} 个 token`
+        : '本次无缓存 token')
     : null
   return (
     <div data-help-region="message-bubble:actions" className="flex items-center justify-between gap-2 pt-1 opacity-0 group-hover/bubble:opacity-100 focus-within:opacity-100 transition-opacity">
@@ -805,28 +805,28 @@ function HoverActionRow({
         dataHelpRegion="message-bubble:action_apply"
       />
       <IconButton
-        title={copiedFlash ? 'Copied!' : 'Copy message text to clipboard'}
+        title={copiedFlash ? '已复制！' : '复制消息文本到剪贴板'}
         onClick={onCopy}
         dataHelpRegion="message-bubble:action_copy"
       >{copiedFlash ? <Icons.check /> : <Icons.copy />}</IconButton>
       {showMutatingActions && (
         <IconButton
           title={isUser
-            ? 'Edit and resubmit this message. Resubmitting drops any messages after this one and re-streams the reply.'
-            : 'Edit this message in place (text only; does not regenerate).'}
+            ? '编辑并重新提交此消息。重新提交将删除此消息之后的所有消息并重新生成回复。'
+            : '就地编辑此消息（仅修改文本，不会重新生成）。'}
           onClick={onEdit}
           dataHelpRegion="message-bubble:action_edit"
         ><Icons.edit /></IconButton>
       )}
       <IconButton
-        title={isCollapsed ? 'Expand to full height' : 'Collapse to a short preview'}
+        title={isCollapsed ? '展开至完整高度' : '折叠为简短预览'}
         onClick={onToggleCollapse}
         dataHelpRegion="message-bubble:action_collapse"
       >{isCollapsed ? <Icons.expand /> : <Icons.collapse />}</IconButton>
       {!isUser && (
         <IconButton
           disabled={!showMutatingActions}
-          title="Retry: discard this response and re-stream a fresh reply from the preceding user message."
+          title="重试：丢弃此回复，并基于上一条用户消息重新生成回复。"
           onClick={onRetry}
           dataHelpRegion="message-bubble:action_retry"
         ><Icons.retry /></IconButton>
@@ -834,7 +834,7 @@ function HoverActionRow({
       {isUser && (
         <IconButton
           disabled={!showMutatingActions}
-          title="Resend: re-send this message and stream a fresh reply. If there's already a reply below this message, it will be discarded first."
+          title="重发：重新发送此消息并生成新回复。若下方已有回复，将先被丢弃。"
           onClick={onResend}
           dataHelpRegion="message-bubble:action_resend"
         ><Icons.retry /></IconButton>
@@ -850,28 +850,28 @@ function HoverActionRow({
       ><Icons.star filled={isSticky} /></IconButton>
       <IconButton
         disabled={!showMutatingActions}
-        title="Fork conversation: start a new thread pre-loaded with the history up to and including this message. The current conversation will be cleared from the panel (its saved copy stays in the thread browser)."
+        title="分支会话：基于此消息及之前的历史记录开启一个新会话。当前会话将从面板中清除（已保存的副本仍保留在会话浏览器中）。"
         onClick={onFork}
         dataHelpRegion="message-bubble:action_fork"
       ><Icons.fork /></IconButton>
       {onViewContext && (
         <IconButton
-          title="View attached context: open the exact context that was sent with this message (scene + pinned items in force at that point in the conversation)."
+          title="查看附加上下文：打开随此消息发送的完整上下文（当时生效的场景与固定条目）。"
           onClick={onViewContext}
           dataHelpRegion="message-bubble:action_view_context"
         ><Icons.context /></IconButton>
       )}
       <IconButton
         disabled
-        title="Add as Context Cue: available in Phase 2.5e once the Context Cue Library ships."
+        title="添加为上下文线索"
         dataHelpRegion="message-bubble:action_add_cue"
       ><Icons.puzzle /></IconButton>
       <IconButton
         danger
         disabled={!showMutatingActions}
         title={isUser
-          ? 'Delete this message (and the paired AI reply, if any, after confirmation).'
-          : 'Delete this message.'}
+          ? '删除此消息（若紧随其后有配对的 AI 回复，确认后也会一并删除）。'
+          : '删除此消息。'}
         onClick={onDelete}
         dataHelpRegion="message-bubble:action_delete"
       ><Icons.trash /></IconButton>
@@ -1060,21 +1060,21 @@ function InlineEditor({ value, onChange, onSave, onCancel, saveLabel, onSecondar
           type="button"
           onClick={onCancel}
           className="text-[10px] px-2 py-0.5 rounded border border-zinc-700 bg-zinc-800/60 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-700/60"
-          title="Cancel edit (Escape)"
-        >Cancel</button>
+          title="取消编辑 (Esc)"
+        >取消</button>
         {onSecondary && (
           <button
             type="button"
             onClick={onSecondary}
             className="text-[10px] px-2 py-0.5 rounded border border-zinc-700 bg-zinc-800/60 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-700/60"
-            title="Save the edit without re-sending the message. Downstream messages are kept."
+            title="保存编辑但不重新发送消息，保留后续消息。"
           >{secondaryLabel}</button>
         )}
         <button
           type="button"
           onClick={onSave}
           className="text-[10px] px-2 py-0.5 rounded border border-accent-700/60 bg-accent-900/40 text-accent-100 hover:bg-accent-900/60"
-          title="Save edit (Ctrl+Enter)"
+          title="保存编辑 (Ctrl+Enter)"
         >{saveLabel}</button>
       </div>
     </div>
@@ -1277,21 +1277,21 @@ function CodeBlock({ text, className }) {
     <div className="relative my-1.5 rounded border border-zinc-700 bg-zinc-900/70 overflow-hidden">
       <div className="flex items-center justify-between px-2 py-1 border-b border-zinc-700 bg-zinc-800/40">
         <span className="text-[9px] text-zinc-500 uppercase tracking-wider">
-          {lang || 'code'}
+          {lang || '代码'}
         </span>
         <button
           type="button"
           onClick={() => setShowRaw((v) => !v)}
           title={showRaw
-            ? 'Showing raw fenced source for this code block. Click to render.'
-            : 'Showing rendered code. Click to see the verbatim ``` source for this block.'}
+            ? '当前显示该代码块的原始 Markdown 源码。点击切换为渲染视图。'
+            : '当前显示渲染后的代码。点击查看该代码块完整的 ``` 源码。'}
           className={`text-[9px] px-1.5 py-px rounded border transition-colors ${
             showRaw
               ? 'border-amber-700/60 bg-amber-900/30 text-amber-200 hover:bg-amber-900/50'
               : 'border-zinc-700 bg-zinc-800/40 text-zinc-500 hover:text-zinc-300'
           }`}
         >
-          {showRaw ? 'Raw' : 'Code'}
+          {showRaw ? '源码' : '代码'}
         </button>
       </div>
       <pre className="px-2 py-1.5 overflow-x-auto text-[11px] font-mono text-zinc-100 whitespace-pre">
@@ -1360,21 +1360,21 @@ function MermaidBlock({ source, onToggleRaw }) {
         <button
           type="button"
           onClick={onToggleRaw}
-          title="Currently rendered as a diagram. Click to view the verbatim ``` source for this block."
+          title="当前渲染为图表。点击查看该代码块的原始 ``` 源码。"
           className="text-[9px] px-1.5 py-px rounded border border-zinc-700 bg-zinc-800/40 text-zinc-500 hover:text-zinc-300 transition-colors"
         >
-          Code
+          代码
         </button>
       </div>
       <div className="px-2 py-2 overflow-x-auto">
         {error ? (
           <div className="text-[11px] text-red-300 font-mono whitespace-pre-wrap">
-            Mermaid render failed: {error}
+            Mermaid 渲染失败：{error}
           </div>
         ) : svg ? (
           <div className="[&_svg]:max-w-full [&_svg]:h-auto" dangerouslySetInnerHTML={{ __html: svg }} />
         ) : (
-          <div className="text-[11px] text-zinc-500 italic">Rendering diagram…</div>
+          <div className="text-[11px] text-zinc-500 italic">正在渲染图表…</div>
         )}
       </div>
     </div>
@@ -1440,12 +1440,12 @@ function AttachmentStrip({ attachments, accent, isUser = true, imageHiddenFromMo
                   size: a.size,
                   colour: accent,
                 })}
-                title={`${a.name}${a.size ? ` · ${_formatBytes(a.size)}` : ''} · click to preview`}
+                title={`${a.name}${a.size ? ` · ${_formatBytes(a.size)}` : ''} · 点击预览`}
                 className="block hover:opacity-90 transition-opacity"
               >
                 <img
                   src={a.data_url}
-                  alt={a.name || 'attached image'}
+                  alt={a.name || '附加图片'}
                   className="block max-h-64 max-w-[280px] object-contain"
                   draggable
                   onDragStart={makeProfileImageDragStart(a.data_url)}
@@ -1456,8 +1456,8 @@ function AttachmentStrip({ attachments, accent, isUser = true, imageHiddenFromMo
                 href={a.data_url}
                 download={a.name || 'image'}
                 onClick={(e) => e.stopPropagation()}
-                title={`Download ${a.name || 'image'}`}
-                aria-label={`Download ${a.name || 'image'}`}
+                title={`下载 ${a.name || '图片'}`}
+                aria-label={`下载 ${a.name || '图片'}`}
                 className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded bg-zinc-900/40 text-zinc-100 border border-zinc-700/60 opacity-0 group-hover/imgthumb:opacity-100 transition-colors transition-opacity hover:bg-zinc-900/70 hover:text-[var(--nn-accent)]"
                 style={{ '--nn-accent': accent || '#7c3aed' }}
               >
@@ -1482,7 +1482,7 @@ function AttachmentStrip({ attachments, accent, isUser = true, imageHiddenFromMo
           ? ' hover:bg-emerald-800/40 cursor-pointer transition-colors'
           : ''
         const titleText = canOpenTextInEditor
-          ? `${a.name}${a.size ? ` · ${_formatBytes(a.size)}` : ''} · click to open in editor (read-only)`
+          ? `${a.name}${a.size ? ` · ${_formatBytes(a.size)}` : ''} · 点击在编辑器中打开（只读）`
           : `${a.name}${a.size ? ` · ${_formatBytes(a.size)}` : ''}`
         if (canOpenTextInEditor) {
           return (
@@ -1562,7 +1562,7 @@ function ToolCallChip({ call, allowExpand }) {
   const isRunning = status === 'running'
   const tone = isRunning ? '' : _toneFor(status)
   const glyph = _glyphFor(status)
-  const toolName = call.tool && call.tool !== 'tool' ? call.tool : 'tool call'
+  const toolName = call.tool && call.tool !== 'tool' ? call.tool : '工具调用'
   const argsPreview = _summarizeArguments(call.arguments)
   const titleText = _composeChipTitle(call, status, toolName, allowExpand)
 
@@ -1595,7 +1595,7 @@ function ToolCallChip({ call, allowExpand }) {
       >
         <span className="font-mono flex-shrink-0 leading-tight">{glyph}</span>
         <span className="flex-1 min-w-0 break-words" style={_clampStyle(2)}>
-          {isRunning && <span className="uppercase tracking-wider opacity-80 mr-1">Using</span>}
+          {isRunning && <span className="uppercase tracking-wider opacity-80 mr-1">正在调用</span>}
           <span className="font-medium">{toolName}</span>
           {argsPreview && (
             <span className="opacity-80 font-mono"> · {argsPreview}</span>
@@ -1654,12 +1654,12 @@ function EarlierCallsPill({ calls, allowExpand }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title={`${calls.length} earlier tool call${calls.length === 1 ? '' : 's'}: click to expand`}
+        title={`${calls.length} 次更早的工具调用：点击展开`}
         data-help-region="tool-call-chip:earlier_calls"
         className={`flex items-center gap-1.5 px-1.5 py-0.5 leading-tight rounded border text-[10px] ${summaryTone} hover:brightness-110`}
       >
         <span className="font-mono">{open ? '⏶' : '⏷'}</span>
-        <span className="font-medium">earlier tools</span>
+        <span className="font-medium">更早的工具</span>
         <span className="inline-flex items-center justify-center min-w-[16px] h-[14px] px-1 rounded-full bg-zinc-900/60 text-[9px] font-semibold">
           {calls.length}
         </span>
@@ -1672,7 +1672,7 @@ function EarlierCallsPill({ calls, allowExpand }) {
         // `mb-1` keeps a small gap.
         <div className="absolute left-0 bottom-full mb-1 z-30 bg-zinc-900 border border-zinc-700 rounded shadow-xl w-[440px] max-w-[min(560px,calc(100vw-2rem))] max-h-[320px] overflow-y-auto py-1 text-[10px]">
           <div className="px-2 py-1 text-zinc-500 text-[9px] uppercase tracking-wider border-b border-zinc-800">
-            Earlier tool calls
+            更早的工具调用
           </div>
           {calls.map((call) => (
             <EarlierCallRow key={call.id} call={call} allowExpand={allowExpand} />
@@ -1688,7 +1688,7 @@ function EarlierCallRow({ call, allowExpand }) {
   const status = call.status || 'running'
   const tone = _rowToneFor(status)
   const glyph = _glyphFor(status)
-  const toolName = call.tool && call.tool !== 'tool' ? call.tool : 'tool call'
+  const toolName = call.tool && call.tool !== 'tool' ? call.tool : '工具调用'
   const argsPreview = _summarizeArguments(call.arguments)
   const canExpand = allowExpand && (status === 'success' || status === 'failure')
   return (
@@ -1721,13 +1721,13 @@ function ToolCallDetail({ call }) {
     <div className="border-t border-current/30 px-2 py-1 space-y-1 text-[10px]">
       {call.error_reason && (
         <div>
-          <div className="opacity-70 uppercase tracking-wide text-[9px]">Failure reason</div>
+          <div className="opacity-70 uppercase tracking-wide text-[9px]">失败原因</div>
           <div className="font-mono whitespace-pre-wrap break-words">{call.error_reason}</div>
         </div>
       )}
       {call.arguments && (
         <div>
-          <div className="opacity-70 uppercase tracking-wide text-[9px]">Arguments</div>
+          <div className="opacity-70 uppercase tracking-wide text-[9px]">参数</div>
           <pre className="font-mono whitespace-pre-wrap break-words bg-zinc-900/40 rounded px-1.5 py-1 max-h-[160px] overflow-auto">
             {safeStringify(call.arguments)}
           </pre>
@@ -1735,7 +1735,7 @@ function ToolCallDetail({ call }) {
       )}
       {call.output != null && (
         <div>
-          <div className="opacity-70 uppercase tracking-wide text-[9px]">Output</div>
+          <div className="opacity-70 uppercase tracking-wide text-[9px]">输出</div>
           <pre className="font-mono whitespace-pre-wrap break-words bg-zinc-900/40 rounded px-1.5 py-1 max-h-[240px] overflow-auto">
             {call.output}
           </pre>
@@ -1753,11 +1753,11 @@ function ToolCallDetail({ call }) {
 // the persistent inline panel for longer inspection.
 function _composeChipTitle(call, status, toolName, allowExpand) {
   const verb = status === 'failure'
-    ? 'failed'
+    ? '失败'
     : status === 'success'
-      ? 'succeeded'
-      : 'in progress'
-  const head = `Tool call ${verb}: ${toolName}`
+      ? '成功'
+      : '进行中'
+  const head = `工具调用${verb}：${toolName}`
   if (!allowExpand) {
     if (status === 'failure' && call.error_reason) {
       return `${head} — ${call.error_reason}`
@@ -1768,15 +1768,15 @@ function _composeChipTitle(call, status, toolName, allowExpand) {
   // hover reveals everything without needing to click.
   const lines = [head]
   if (call.error_reason) {
-    lines.push('', `Failure reason: ${call.error_reason}`)
+    lines.push('', `失败原因：${call.error_reason}`)
   }
   if (call.arguments) {
-    lines.push('', 'Arguments:', safeStringify(call.arguments))
+    lines.push('', '参数：', safeStringify(call.arguments))
   }
   if (call.output != null) {
     const out = String(call.output)
     const truncated = out.length > 800 ? `${out.slice(0, 800)}…` : out
-    lines.push('', 'Output:', truncated)
+    lines.push('', '输出：', truncated)
   }
   return lines.join('\n')
 }
@@ -2069,7 +2069,7 @@ function HiddenFromModelStripe() {
   return (
     <div
       className="absolute bottom-0 left-0 right-0 px-1.5 py-[2px] text-[9px] uppercase tracking-wider font-medium text-amber-100 bg-amber-900/85 border-t border-amber-700/70 flex items-center gap-1 pointer-events-none"
-      title="The currently selected model does not have vision support, so this image won't be included in the next request. The image stays in your chat history; switching back to a vision-capable model restores it on the wire."
+      title="当前所选模型不支持视觉输入，因此下次请求不会包含此图片。图片仍保留在对话历史中；切换回支持视觉的模型后将恢复发送。"
     >
       <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
         {/* eye-off icon */}
@@ -2078,7 +2078,7 @@ function HiddenFromModelStripe() {
         <line x1="1" y1="1" x2="23" y2="23" />
         <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
       </svg>
-      <span>Selected model does not have vision support</span>
+      <span>所选模型不支持视觉输入</span>
     </div>
   )
 }
@@ -2115,12 +2115,12 @@ function InlineImage({ attachment: a, accent, sessionKey, hiddenFromModel = fals
             size: a.size,
             colour: accent,
           })}
-          title={`${a.name || 'generated image'}${a.size ? ` · ${_formatBytes(a.size)}` : ''}. Click to preview.${hiddenFromModel ? ' The currently selected model does not have vision support, so this image won\'t be sent in the next request.' : ''}`}
+          title={`${a.name || '生成的图片'}${a.size ? ` · ${_formatBytes(a.size)}` : ''}。点击预览。${hiddenFromModel ? ' 当前所选模型不支持视觉输入，因此下次请求不会发送此图片。' : ''}`}
           className="block hover:opacity-90 transition-opacity"
         >
           <img
             src={a.data_url}
-            alt={a.name || 'generated image'}
+            alt={a.name || '生成的图片'}
             className="block max-h-64 max-w-[280px] object-contain"
             draggable
             onDragStart={makeProfileImageDragStart(a.data_url)}
@@ -2151,8 +2151,8 @@ function InlineImage({ attachment: a, accent, sessionKey, hiddenFromModel = fals
             href={a.data_url}
             download={a.name || 'image'}
             onClick={(e) => e.stopPropagation()}
-            title={`Download ${a.name || 'image'}`}
-            aria-label={`Download ${a.name || 'image'}`}
+            title={`下载 ${a.name || '图片'}`}
+            aria-label={`下载 ${a.name || '图片'}`}
             className="w-6 h-6 flex items-center justify-center rounded bg-zinc-900/40 text-zinc-100 border border-zinc-700/60 transition-colors hover:bg-zinc-900/70 hover:text-[var(--nn-accent)]"
             style={{ '--nn-accent': accent || '#7c3aed' }}
           >

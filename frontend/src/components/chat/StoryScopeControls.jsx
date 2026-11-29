@@ -118,7 +118,7 @@ export default function StoryScopeControls({ threadId }) {
       {/* Story Table of Contents toggle — story-specific static pin. */}
       <fieldset className="space-y-1" disabled={noThread || !storyId} data-help-region="story-scope:table_of_contents">
         <legend className="text-[9px] uppercase tracking-wide text-zinc-500 mb-0.5">
-          Story overview
+          故事概览
         </legend>
         <label
           className={`flex items-start gap-1.5 text-[10.5px] leading-tight rounded px-1 py-0.5 ${
@@ -128,10 +128,10 @@ export default function StoryScopeControls({ threadId }) {
           }`}
           title={
             !storyId
-              ? 'Open a story to attach its table of contents.'
+              ? '请先打开一个故事以附加其目录。'
               : hasToc
-                ? 'Click to remove the story table of contents from this conversation.'
-                : 'Click to attach a nested outline of the story (acts, chapters, scenes) with an indicator on the current scene.'
+                ? '点击从此会话中移除故事目录。'
+                : '点击附加故事的层级大纲（幕、章节、场景），并标注当前所处场景。'
           }
         >
           <input
@@ -142,9 +142,9 @@ export default function StoryScopeControls({ threadId }) {
             className="mt-0.5"
           />
           <span>
-            <div className="font-medium">Story Table of Contents</div>
+            <div className="font-medium">故事目录</div>
             <div className="text-zinc-400 text-[9px]">
-              Nested outline of acts, chapters, and scenes with an indicator on the current scene.
+              包含幕、章节与场景的层级大纲，并标注当前场景位置。
             </div>
           </span>
         </label>
@@ -152,13 +152,13 @@ export default function StoryScopeControls({ threadId }) {
       {/* Whole-story radio */}
       <fieldset className="space-y-1" disabled={noThread} data-help-region="story-scope:whole_story">
         <legend className="text-[9px] uppercase tracking-wide text-zinc-500 mb-0.5">
-          Whole story
+          全书
         </legend>
         <ModeRadio
           name={`storyscope-mode-${threadId || 'none'}`}
           value="off"
-          label="Off"
-          description="No whole-story context added."
+          label="关闭"
+          description="不添加全书级上下文。"
           checked={!mode}
           onChange={onModeChange}
           disabled={false /* Off is always interactive */}
@@ -166,76 +166,76 @@ export default function StoryScopeControls({ threadId }) {
         <ModeRadio
           name={`storyscope-mode-${threadId || 'none'}`}
           value="summary"
-          label="Whole story descriptions"
-          description="Every scene: title, position, and short description."
+          label="全书场景描述"
+          description="包含每个场景的标题、位置和简短描述。"
           checked={mode === 'summary'}
           onChange={onModeChange}
           disabled={!hasAnyScenes}
-          hint={!hasAnyScenes ? 'No scenes in this project yet.' : ''}
+          hint={!hasAnyScenes ? '此项目中暂无场景。' : ''}
         />
         <ModeRadio
           name={`storyscope-mode-${threadId || 'none'}`}
           value="summary_with_changes"
-          label="Whole story descriptions + changes"
-          description="Adds per-scene change list (entity / relationship / knowledge / awareness deltas)."
+          label="全书场景描述 + 变更记录"
+          description="附加每个场景的变更列表（实体 / 关系 / 知识 / 认知变化）。"
           checked={mode === 'summary_with_changes'}
           onChange={onModeChange}
           disabled={!hasAnyScenes}
-          hint={!hasAnyScenes ? 'No scenes in this project yet.' : ''}
+          hint={!hasAnyScenes ? '此项目中暂无场景。' : ''}
         />
         <ModeRadio
           name={`storyscope-mode-${threadId || 'none'}`}
           value="full_content"
-          label="Whole story full content"
-          description="Adds the full main_content body for every scene. Token-heavy."
+          label="全书完整正文"
+          description="附加每个场景的完整正文内容（main_content）。会消耗大量 Token。"
           checked={mode === 'full_content'}
           onChange={onModeChange}
           disabled={!hasAnyScenes}
-          hint={!hasAnyScenes ? 'No scenes in this project yet.' : ''}
+          hint={!hasAnyScenes ? '此项目中暂无场景。' : ''}
         />
       </fieldset>
 
       {/* Prev / Next neighbours */}
       <fieldset className="space-y-1" disabled={noThread} data-help-region="story-scope:scene_neighbours">
         <legend className="text-[9px] uppercase tracking-wide text-zinc-500 mb-0.5">
-          Active scene neighbours
+          当前场景的相邻场景
         </legend>
         <CheckboxRow
           checked={includePrev}
           disabled={!hasActiveScene}
-          hint={!hasActiveScene ? 'No active scene to anchor neighbours to.' : ''}
+          hint={!hasActiveScene ? '当前没有活动场景可锚定相邻场景。' : ''}
           onChange={(v) => threadId && setIncludePrev(threadId, v)}
-          label="Include previous scene"
+          label="包含前一场景"
         />
         <CheckboxRow
           checked={includeNext}
           disabled={!hasActiveScene}
-          hint={!hasActiveScene ? 'No active scene to anchor neighbours to.' : ''}
+          hint={!hasActiveScene ? '当前没有活动场景可锚定相邻场景。' : ''}
           onChange={(v) => threadId && setIncludeNext(threadId, v)}
-          label="Include next scene"
+          label="包含后一场景"
         />
       </fieldset>
 
       {/* Chapter / Act scope */}
       <fieldset className="space-y-1" disabled={noThread} data-help-region="story-scope:scope">
         <legend className="text-[9px] uppercase tracking-wide text-zinc-500 mb-0.5">
-          Scope
+          范围
         </legend>
         <ScopeSelect
-          label="By chapter"
+          label="按章节"
           value={scopeChapter}
-          options={(chapters || []).map((c) => ({ id: c.id, label: c.title || c.name || 'Untitled chapter' }))}
+          options={(chapters || []).map((c) => ({ id: c.id, label: c.title || c.name || '未命名章节' }))}
           onChange={(v) => threadId && setChapter(threadId, v || null)}
           disabled={!hasChapters}
-          hint={!hasChapters ? 'No chapters in this project yet.' : ''}
+          hint={!hasChapters ? '此项目中暂无章节。' : ''}
         />
         <ScopeSelect
-          label="By act"
+          label="按幕"
           value={scopeAct}
-          options={(acts || []).map((a) => ({ id: a.id, label: a.title || a.name || 'Untitled act' }))}
+          options={(acts || []).map((a) => ({ id: a.id, label: a.title || a.name || '未命名幕' }))}
           onChange={(v) => threadId && setAct(threadId, v || null)}
           disabled={!hasActs}
-          hint={!hasActs ? 'No acts in this project yet.' : ''}
+          hint={!hasActs ? '此项目中暂无幕。' : ''}
         />
         <SceneScopeList
           sceneEntries={scopeScenes}
@@ -328,7 +328,7 @@ function ScopeSelect({ label, value, options, onChange, disabled, hint }) {
         onChange={(e) => onChange(e.target.value)}
         className={`flex-1 bg-zinc-800 border border-zinc-700 rounded px-1 py-0.5 text-[10px] ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
       >
-        <option value="">(none)</option>
+        <option value="">（无）</option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>{o.label}</option>
         ))}
@@ -361,7 +361,7 @@ function SceneScopeList({ sceneEntries, projectNodes, onAdd, onClear, disabled }
     const id = typeof e === 'string' ? e : e?.id
     const mode = typeof e === 'string' ? 'summary' : (e?.mode || 'summary')
     const node = sceneNodeById.get(id)
-    return { id, mode, label: node?.data?.title || '(scene)' }
+    return { id, mode, label: node?.data?.title || '（场景）' }
   })
 
   // List of every scene node for the picker — derived from projectNodes
@@ -379,7 +379,7 @@ function SceneScopeList({ sceneEntries, projectNodes, onAdd, onClear, disabled }
   return (
     <div className="px-1 py-0.5 space-y-0.5" aria-disabled={disabled}>
       <div className="flex items-center gap-2 text-[9px] uppercase tracking-wide text-zinc-500">
-        <span>Specific scenes</span>
+        <span>指定场景</span>
         <div className="ml-auto flex items-center gap-1.5">
           {items.length > 0 && !disabled && (
             <button
@@ -387,7 +387,7 @@ function SceneScopeList({ sceneEntries, projectNodes, onAdd, onClear, disabled }
               onClick={onClear}
               className="text-zinc-500 hover:text-zinc-300 text-[9px] uppercase tracking-wide"
             >
-              Clear
+              清除
             </button>
           )}
           {!disabled && (
@@ -396,9 +396,9 @@ function SceneScopeList({ sceneEntries, projectNodes, onAdd, onClear, disabled }
               onClick={() => setPickerOpen((v) => !v)}
               className={`text-[9px] uppercase tracking-wide ${pickerOpen ? 'text-zinc-200' : 'text-zinc-400 hover:text-zinc-200'}`}
               aria-expanded={pickerOpen}
-              title={pickerOpen ? 'Hide scene picker' : 'Open scene picker to add scenes'}
+              title={pickerOpen ? '收起场景选择器' : '打开场景选择器以添加场景'}
             >
-              {pickerOpen ? 'Done' : '+ Add scene'}
+              {pickerOpen ? '完成' : '+ 添加场景'}
             </button>
           )}
         </div>
@@ -414,13 +414,13 @@ function SceneScopeList({ sceneEntries, projectNodes, onAdd, onClear, disabled }
       {items.length === 0 && (
         <div className={`text-[9.5px] ${disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
           {disabled
-            ? 'No scenes in this project yet.'
-            : 'Click + Add scene to pick scenes. Picks appear as chips in the composer\'s context strip below.'}
+            ? '此项目中暂无场景。'
+            : '点击「+ 添加场景」以选择场景。所选场景会以标签形式显示在下方输入栏的上下文条中。'}
         </div>
       )}
       {items.length > 0 && (
         <div className={`text-[9.5px] ${disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
-          {items.length} scene{items.length === 1 ? '' : 's'} picked. View / edit on the chips in the context strip below.
+          已选择 {items.length} 个场景。可在下方输入栏的上下文条中查看或调整。
         </div>
       )}
       {pickerOpen && !disabled && (
@@ -451,11 +451,11 @@ function _nextMode(current) {
 }
 function _modeLabel(mode) {
   switch (mode) {
-    case 'summary_with_changes': return 'Desc+Chng'
-    case 'full_content': return 'Full'
+    case 'summary_with_changes': return '描述+变更'
+    case 'full_content': return '全文'
     case 'summary':
     default:
-      return 'Description'
+      return '仅描述'
   }
 }
 
@@ -472,12 +472,12 @@ function _modeLabel(mode) {
 // were — changing them would migrate the per-thread uiStore state.
 function _modeTooltip(current) {
   const lines = []
-  lines.push(`Current: ${_modeLabel(current)}`)
+  lines.push(`当前：${_modeLabel(current)}`)
   lines.push('')
-  lines.push('Description — scene title, position in the story, and the scene\'s short description.')
-  lines.push('Desc+Chng — Description, plus the chain events recorded at this scene (entity, relationship, knowledge, and awareness changes).')
-  lines.push('Full — Desc+Chng, plus the scene\'s full main_content body. Token-heavy.')
+  lines.push('仅描述 — 场景标题、在故事中的位置以及场景简短描述。')
+  lines.push('描述+变更 — 在“仅描述”的基础上，附带此场景记录的链变更事件（实体、关系、知识与认知变化）。')
+  lines.push('全文 — 在“描述+变更”的基础上，附带该场景的完整正文内容。会消耗大量 Token。')
   lines.push('')
-  lines.push(`Click to cycle to: ${_modeLabel(_nextMode(current))}.`)
+  lines.push(`点击切换至：${_modeLabel(_nextMode(current))}。`)
   return lines.join('\n')
 }

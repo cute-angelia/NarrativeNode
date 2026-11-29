@@ -69,7 +69,7 @@ export default function DescResizeGrip({
       onDoubleClick={onDoubleClick}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      title="Drag to resize. Double-click to fit text or reset."
+      title="拖动以调整大小。双击自适应文本高度或重置。"
       style={{
         position: 'absolute',
         // Centre the strip's midline on the wrapper's bottom border. The

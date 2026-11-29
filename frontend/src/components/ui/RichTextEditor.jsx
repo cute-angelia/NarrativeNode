@@ -27,39 +27,39 @@ import { useSectionPromptBlocksStore } from '../../store/sectionPromptBlocksStor
 import { useEditorSurface } from './EditorSurfaceContext'
 
 const FONT_SIZES = [
-  { label: 'Small', value: '12px' },
-  { label: 'Normal', value: null },
-  { label: 'Large', value: '18px' },
-  { label: 'Huge', value: '24px' },
+  { label: '小号', value: '12px' },
+  { label: '常规', value: null },
+  { label: '大号', value: '18px' },
+  { label: '超大', value: '24px' },
 ]
 
 const FONT_FAMILIES = [
-  { label: 'Default', value: null },
-  { label: 'Serif', value: 'Georgia, "Times New Roman", serif' },
-  { label: 'Sans-serif', value: 'system-ui, "Segoe UI", Roboto, sans-serif' },
-  { label: 'Monospace', value: 'Consolas, "Courier New", monospace' },
+  { label: '默认', value: null },
+  { label: '衬线体', value: 'Georgia, "Times New Roman", serif' },
+  { label: '无衬线体', value: 'system-ui, "Segoe UI", Roboto, sans-serif' },
+  { label: '等宽字体', value: 'Consolas, "Courier New", monospace' },
 ]
 
 const TEXT_COLOURS = [
-  { label: 'Default', value: null },
-  { label: 'Red', value: '#ef4444' },
-  { label: 'Orange', value: '#f97316' },
-  { label: 'Yellow', value: '#eab308' },
-  { label: 'Green', value: '#22c55e' },
-  { label: 'Blue', value: '#3b82f6' },
-  { label: 'Purple', value: '#a855f7' },
-  { label: 'Pink', value: '#ec4899' },
-  { label: 'Grey', value: '#9ca3af' },
+  { label: '默认', value: null },
+  { label: '红色', value: '#ef4444' },
+  { label: '橙色', value: '#f97316' },
+  { label: '黄色', value: '#eab308' },
+  { label: '绿色', value: '#22c55e' },
+  { label: '蓝色', value: '#3b82f6' },
+  { label: '紫色', value: '#a855f7' },
+  { label: '粉色', value: '#ec4899' },
+  { label: '灰色', value: '#9ca3af' },
 ]
 
 const HIGHLIGHT_COLOURS = [
-  { label: 'None', value: null },
-  { label: 'Yellow', value: '#854d0e' },
-  { label: 'Green', value: '#166534' },
-  { label: 'Blue', value: '#1e3a5f' },
-  { label: 'Purple', value: '#581c87' },
-  { label: 'Red', value: '#7f1d1d' },
-  { label: 'Orange', value: '#7c2d12' },
+  { label: '无', value: null },
+  { label: '黄色', value: '#854d0e' },
+  { label: '绿色', value: '#166534' },
+  { label: '蓝色', value: '#1e3a5f' },
+  { label: '紫色', value: '#581c87' },
+  { label: '红色', value: '#7f1d1d' },
+  { label: '橙色', value: '#7c2d12' },
 ]
 
 // ── Toolbar primitives ──────────────────────────────────────────────────────
@@ -103,11 +103,11 @@ function G({ children }) {
 // ── Entity type filter context menu (right-click on Names button) ───────────
 
 const ENTITY_TYPE_OPTIONS = [
-  { key: 'character', icon: TYPE_ICONS.character, label: 'Characters' },
-  { key: 'location',  icon: TYPE_ICONS.location,  label: 'Locations' },
-  { key: 'item',      icon: TYPE_ICONS.item,      label: 'Items' },
-  { key: 'faction',   icon: TYPE_ICONS.faction,    label: 'Factions' },
-  { key: 'custom',    icon: TYPE_ICONS.custom,     label: 'Custom' },
+  { key: 'character', icon: TYPE_ICONS.character, label: '角色' },
+  { key: 'location',  icon: TYPE_ICONS.location,  label: '地点' },
+  { key: 'item',      icon: TYPE_ICONS.item,      label: '物品' },
+  { key: 'faction',   icon: TYPE_ICONS.faction,   label: '阵营' },
+  { key: 'custom',    icon: TYPE_ICONS.custom,    label: '自定义' },
 ]
 
 function EntityTypeFilterMenu({ position, enabledTypes, onToggleType, onClose, excludeRef }) {
@@ -127,7 +127,7 @@ function EntityTypeFilterMenu({ position, enabledTypes, onToggleType, onClose, e
       className="fixed bg-zinc-800 border border-zinc-600 rounded shadow-lg z-50 py-1 min-w-[150px]"
       style={{ left: position.x, top: position.y }}
     >
-      <div className="px-3 py-1 text-[10px] text-zinc-500 uppercase tracking-wider">Highlight Types</div>
+      <div className="px-3 py-1 text-[10px] text-zinc-500 uppercase tracking-wider">高亮类型</div>
       {ENTITY_TYPE_OPTIONS.map((opt) => (
         <button
           key={opt.key}
@@ -211,9 +211,9 @@ function FontFamilySelect({ editor }) {
         }
       }}
       onMouseDown={(e) => e.stopPropagation()}
-      title="Font"
+      title="字体"
       name="editor-font-family"
-      aria-label="Font family"
+      aria-label="字体"
       data-help-region="editor-panel:font_family"
       className="bg-zinc-800 text-zinc-300 text-xs border border-zinc-700 rounded px-1 py-0.5 cursor-pointer hover:border-zinc-500 focus:outline-none focus:border-accent-500 max-w-[90px]"
     >
@@ -241,9 +241,9 @@ function FontSizeSelect({ editor }) {
         }
       }}
       onMouseDown={(e) => e.stopPropagation()}
-      title="Font Size"
+      title="字号"
       name="editor-font-size"
-      aria-label="Font size"
+      aria-label="字号"
       data-help-region="editor-panel:font_size"
       className="bg-zinc-800 text-zinc-300 text-xs border border-zinc-700 rounded px-1 py-0.5 cursor-pointer hover:border-zinc-500 focus:outline-none focus:border-accent-500"
     >
@@ -299,9 +299,9 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
       <div className="flex items-start gap-0.5">
         <div className="flex items-center gap-0.5 flex-wrap flex-1 min-w-0">
           <G>
-            <ToolbarButton active={editor.isActive('heading', { level: 1 })} onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} title="Heading 1" data-help-region="editor-panel:heading_1">H1</ToolbarButton>
-            <ToolbarButton active={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2" data-help-region="editor-panel:heading_2">H2</ToolbarButton>
-            <ToolbarButton active={editor.isActive('heading', { level: 3 })} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} title="Heading 3" data-help-region="editor-panel:heading_3">H3</ToolbarButton>
+            <ToolbarButton active={editor.isActive('heading', { level: 1 })} onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} title="一级标题" data-help-region="editor-panel:heading_1">H1</ToolbarButton>
+            <ToolbarButton active={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} title="二级标题" data-help-region="editor-panel:heading_2">H2</ToolbarButton>
+            <ToolbarButton active={editor.isActive('heading', { level: 3 })} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} title="三级标题" data-help-region="editor-panel:heading_3">H3</ToolbarButton>
           </G>
 
           <Divider />
@@ -314,32 +314,32 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
           <Divider />
 
           <G>
-            <ToolbarButton active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Bold (Ctrl+B)" data-help-region="editor-panel:bold"><strong>B</strong></ToolbarButton>
-            <ToolbarButton active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} title="Italic (Ctrl+I)" data-help-region="editor-panel:italic"><em>I</em></ToolbarButton>
-            <ToolbarButton active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} title="Underline (Ctrl+U)" data-help-region="editor-panel:underline"><span className="underline">U</span></ToolbarButton>
-            <ToolbarButton active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()} title="Strikethrough" data-help-region="editor-panel:strikethrough"><s>S</s></ToolbarButton>
+            <ToolbarButton active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="加粗 (Ctrl+B)" data-help-region="editor-panel:bold"><strong>B</strong></ToolbarButton>
+            <ToolbarButton active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} title="斜体 (Ctrl+I)" data-help-region="editor-panel:italic"><em>I</em></ToolbarButton>
+            <ToolbarButton active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} title="下划线 (Ctrl+U)" data-help-region="editor-panel:underline"><span className="underline">U</span></ToolbarButton>
+            <ToolbarButton active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()} title="删除线" data-help-region="editor-panel:strikethrough"><s>S</s></ToolbarButton>
           </G>
 
           <Divider />
 
           <G>
-            <ColourPicker colours={TEXT_COLOURS} activeValue={textColour} onSelect={(val) => { if (val) { editor.chain().focus().setColor(val).run() } else { editor.chain().focus().unsetColor().run() } }} title="Text Colour" icon="A" dataHelpRegion="editor-panel:text_colour" />
-            <ColourPicker colours={HIGHLIGHT_COLOURS} activeValue={highlightColour} onSelect={(val) => { if (val) { editor.chain().focus().toggleHighlight({ color: val }).run() } else { editor.chain().focus().unsetHighlight().run() } }} title="Highlight" icon="H" dataHelpRegion="editor-panel:highlight_colour" />
+            <ColourPicker colours={TEXT_COLOURS} activeValue={textColour} onSelect={(val) => { if (val) { editor.chain().focus().setColor(val).run() } else { editor.chain().focus().unsetColor().run() } }} title="文字颜色" icon="A" dataHelpRegion="editor-panel:text_colour" />
+            <ColourPicker colours={HIGHLIGHT_COLOURS} activeValue={highlightColour} onSelect={(val) => { if (val) { editor.chain().focus().toggleHighlight({ color: val }).run() } else { editor.chain().focus().unsetHighlight().run() } }} title="高亮背景" icon="H" dataHelpRegion="editor-panel:highlight_colour" />
           </G>
 
           <Divider />
 
           <G>
-            <ToolbarButton active={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()} title="Align Left" data-help-region="editor-panel:align_left">
+            <ToolbarButton active={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()} title="左对齐" data-help-region="editor-panel:align_left">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="7" x2="9" y2="7"/><line x1="1" y1="11" x2="13" y2="11"/></svg>
             </ToolbarButton>
-            <ToolbarButton active={editor.isActive({ textAlign: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()} title="Align Centre" data-help-region="editor-panel:align_centre">
+            <ToolbarButton active={editor.isActive({ textAlign: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()} title="居中对齐" data-help-region="editor-panel:align_centre">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="7" x2="11" y2="7"/><line x1="1" y1="11" x2="13" y2="11"/></svg>
             </ToolbarButton>
-            <ToolbarButton active={editor.isActive({ textAlign: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()} title="Align Right" data-help-region="editor-panel:align_right">
+            <ToolbarButton active={editor.isActive({ textAlign: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()} title="右对齐" data-help-region="editor-panel:align_right">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="7" x2="13" y2="7"/><line x1="1" y1="11" x2="13" y2="11"/></svg>
             </ToolbarButton>
-            <ToolbarButton active={editor.isActive({ textAlign: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()} title="Justify" data-help-region="editor-panel:align_justify">
+            <ToolbarButton active={editor.isActive({ textAlign: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()} title="两端对齐" data-help-region="editor-panel:align_justify">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="7" x2="13" y2="7"/><line x1="1" y1="11" x2="13" y2="11"/></svg>
             </ToolbarButton>
           </G>
@@ -351,7 +351,7 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
             onMouseDown={(e) => e.preventDefault()}
             onClick={onToggleLightMode}
             data-help-region="editor-panel:light_mode"
-            title={lightMode ? 'Switch to dark mode' : 'Switch to light mode'}
+            title={lightMode ? '切换为深色模式' : '切换为浅色模式'}
             className={`w-7 py-1 text-xs text-center rounded transition-colors ${
               lightMode
                 ? 'hover:brightness-90'
@@ -381,9 +381,9 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
                 onToggle={onToggleEntityHighlight}
                 selectedTypes={enabledEntityTypes}
                 onToggleType={onToggleEntityType}
-                toggleTooltipOn="Highlight detected names: ON. Click to disable; click ▾ to pick kinds."
-                toggleTooltipOff="Highlight detected names: OFF. Click to enable; click ▾ to pick kinds."
-                flyoutHeading="Highlight names of"
+                toggleTooltipOn="高亮检测到的名称：已开启。点击关闭；点击 ▾ 选择类型。"
+                toggleTooltipOff="高亮检测到的名称：已关闭。点击开启；点击 ▾ 选择类型。"
+                flyoutHeading="高亮以下类型的名称"
               />
             </span>
           )}
@@ -415,7 +415,7 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
                 useProjectStore.getState().undo()
               }
             }}
-            title="Undo (Ctrl+Z) — editor history, falls through to canvas undo for cross-scene Find/Replace"
+            title="撤销 (Ctrl+Z) — 编辑器历史，跨场景查找替换时将回退到画布撤销"
             data-help-region="editor-panel:undo"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -432,7 +432,7 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
                 useProjectStore.getState().redo()
               }
             }}
-            title="Redo (Ctrl+Y) — editor history, falls through to canvas redo for cross-scene Find/Replace"
+            title="重做 (Ctrl+Y) — 编辑器历史，跨场景查找替换时将回退到画布重做"
             data-help-region="editor-panel:redo"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -445,16 +445,16 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
         <Divider />
 
         <G>
-          <ToolbarButton active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} title="Bullet List" data-help-region="editor-panel:bullet_list">&#8226; List</ToolbarButton>
-          <ToolbarButton active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()} title="Numbered List" data-help-region="editor-panel:numbered_list">1. List</ToolbarButton>
+          <ToolbarButton active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} title="无序列表" data-help-region="editor-panel:bullet_list">&#8226; 列表</ToolbarButton>
+          <ToolbarButton active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()} title="有序列表" data-help-region="editor-panel:numbered_list">1. 列表</ToolbarButton>
         </G>
 
         <Divider />
 
         <G>
-          <ToolbarButton active={editor.isActive('blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()} title="Blockquote" data-help-region="editor-panel:blockquote">&ldquo; Quote</ToolbarButton>
-          <ToolbarButton active={editor.isActive('codeBlock')} onClick={() => editor.chain().focus().toggleCodeBlock().run()} title="Code Block" data-help-region="editor-panel:code_block">{'</>'}</ToolbarButton>
-          <ToolbarButton active={false} onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal Rule" data-help-region="editor-panel:horizontal_rule">―</ToolbarButton>
+          <ToolbarButton active={editor.isActive('blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()} title="引用块" data-help-region="editor-panel:blockquote">&ldquo; 引用</ToolbarButton>
+          <ToolbarButton active={editor.isActive('codeBlock')} onClick={() => editor.chain().focus().toggleCodeBlock().run()} title="代码块" data-help-region="editor-panel:code_block">{'</>'}</ToolbarButton>
+          <ToolbarButton active={false} onClick={() => editor.chain().focus().setHorizontalRule().run()} title="分割线" data-help-region="editor-panel:horizontal_rule">―</ToolbarButton>
         </G>
 
         <Divider />
@@ -472,7 +472,7 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => createSection(editor)}
-            title="Insert Section"
+            title="插入分节"
             data-help-region="editor-panel:insert_section"
             className="px-1.5 py-1 text-xs rounded transition-colors text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200"
           >
@@ -494,13 +494,13 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
             data-help-region="editor-panel:inline_prompt_block"
             title={
               ipbIsStreaming
-                ? 'Stop the Inline Prompt Block\'s streaming response'
+                ? '停止行内提示块的流式响应'
                 : ipbActive
-                  ? 'Dismiss the Inline Prompt Block'
-                  : 'Insert an Inline Prompt Block at the cursor'
+                  ? '关闭行内提示块'
+                  : '在光标处插入行内提示块'
             }
             aria-label={
-              ipbIsStreaming ? 'Stop' : ipbActive ? 'Dismiss' : 'Insert Inline Prompt Block'
+              ipbIsStreaming ? '停止' : ipbActive ? '关闭' : '插入行内提示块'
             }
             className={`px-1.5 py-1 text-xs rounded transition-colors ${
               ipbIsStreaming
@@ -545,7 +545,7 @@ function EditorToolbar({ editor, entityHighlight, entityHighlightEnabled, onTogg
           <ToolbarButton
             active={!!findReplaceOpen}
             onClick={onToggleFindReplace}
-            title="Find and replace (Ctrl+Shift+H)"
+            title="查找与替换 (Ctrl+Shift+H)"
             data-help-region="editor-panel:find_replace"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -579,8 +579,8 @@ function EditorFooter({ editor, zoom, defaultZoom, onZoomChange }) {
       data-help-region="editor-panel:footer"
       className="flex items-center gap-3 px-3 py-1 border-t border-zinc-700 bg-zinc-900/60 flex-shrink-0 text-[10px] text-zinc-500"
     >
-      <span data-help-region="editor-panel:word_count">{words.toLocaleString()} {words === 1 ? 'word' : 'words'}</span>
-      <span data-help-region="editor-panel:character_count">{chars.toLocaleString()} {chars === 1 ? 'character' : 'characters'}</span>
+      <span data-help-region="editor-panel:word_count">{words.toLocaleString()} 词</span>
+      <span data-help-region="editor-panel:character_count">{chars.toLocaleString()} 字符</span>
       <div className="ml-auto flex items-center gap-2">
         <input
           type="range"
@@ -592,8 +592,8 @@ function EditorFooter({ editor, zoom, defaultZoom, onZoomChange }) {
           className="nn-editor-zoom-slider"
           name="editor-zoom"
           data-help-region="editor-panel:zoom_slider"
-          aria-label="Editor zoom"
-          title={`Editor zoom — ${zoom}% (drag to adjust between ${ZOOM_MIN}-${ZOOM_MAX}% in ${ZOOM_STEP}% steps)`}
+          aria-label="编辑器缩放"
+          title={`编辑器缩放 — ${zoom}%（拖动可在 ${ZOOM_MIN}-${ZOOM_MAX}% 之间以 ${ZOOM_STEP}% 为步长调整）`}
         />
         <span className="tabular-nums" style={{ minWidth: 32, textAlign: 'right' }}>{zoom}%</span>
         <button
@@ -602,14 +602,14 @@ function EditorFooter({ editor, zoom, defaultZoom, onZoomChange }) {
           disabled={!showReset}
           data-help-region="editor-panel:zoom_reset"
           title={showReset
-            ? `Reset to default (${defaultZoom}%)`
-            : `Already at the default (${defaultZoom}%)`}
+            ? `重置为默认 (${defaultZoom}%)`
+            : `已处于默认值 (${defaultZoom}%)`}
           className={`leading-none rounded transition-colors text-[10px] px-1 py-0.5 ${
             showReset
               ? 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700'
               : 'text-zinc-700 cursor-not-allowed'
           }`}
-          aria-label="Reset editor zoom"
+          aria-label="重置编辑器缩放"
         >
           ↺
         </button>
@@ -628,7 +628,7 @@ function EditorFooter({ editor, zoom, defaultZoom, onZoomChange }) {
 export default function RichTextEditor({
   content,
   onUpdate,
-  placeholder = 'Start writing…',
+  placeholder = '开始写作…',
   entityHighlight = false,
   entityHighlightEnabled = false,
   onToggleEntityHighlight,

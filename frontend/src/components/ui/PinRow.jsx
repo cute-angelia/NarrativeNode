@@ -101,9 +101,9 @@ export default function PinRow({
         if (item.pin_kind === 'dynamic' && item.marker) {
           const desc = describeMarker(item.marker, dynamicCtx)
           const sourceLabel = item.source === 'prompt'
-            ? 'attached by the active system prompt'
-            : 'manually added'
-          const tooltip = `Dynamic context, ${sourceLabel}. Auto-updates when the active scene, story state, or referenced object changes.`
+            ? '由当前系统提示词附加'
+            : '手动添加'
+          const tooltip = `动态上下文（${sourceLabel}）。当当前场景、故事状态或所引用对象变化时自动更新。`
           // Construct the inline identity badge for markers that
           // expose `identityBadgeData`. Currently only `pov_character`
           // does — it surfaces the POV entity's colour swatch + name
@@ -132,7 +132,7 @@ export default function PinRow({
                   className="truncate max-w-[140px] font-medium"
                   style={badgeData.entityColour ? { color: badgeData.entityColour } : undefined}
                 >
-                  {badgeData.entityName || '(POV character)'}
+                  {badgeData.entityName || '（POV 角色）'}
                 </span>
               </span>
             )

@@ -288,7 +288,7 @@ export default function PromptBlockForm({
   const activeSceneTitle = useProjectStore((s) => {
     if (!hostSceneId) return ''
     const node = (s.nodes || []).find((n) => n.id === hostSceneId)
-    return node?.data?.title || 'Untitled scene'
+    return node?.data?.title || '未命名场景'
   })
   const projectNodes = useProjectStore((s) => s.nodes)
 
@@ -335,10 +335,10 @@ export default function PromptBlockForm({
     || (mode === 'ipb' && anchorKind === 'range')
     || (mode === 'scene-description')
   const sectionPillLabel = mode === 'pbh'
-    ? 'Section'
+    ? '分节'
     : mode === 'scene-description'
-      ? 'Description'
-      : 'Selection'
+      ? '描述'
+      : '选区'
   // Per-block pinned-context list (Phase 2.9c item 7). Bound to the
   // per-block store entry — distinct lists for each PBH and the IPB,
   // session-only, never persisted to `.nnz`.
@@ -379,9 +379,9 @@ export default function PromptBlockForm({
   }, [expanded, pinOpen])
 
   const systemPromptName = useMemo(() => {
-    if (systemPromptId == null) return 'No system prompt'
+    if (systemPromptId == null) return '无系统提示词'
     const found = systemPrompts.find((p) => p.id === systemPromptId)
-    return found?.name || '(unknown prompt)'
+    return found?.name || '（未知提示词）'
   }, [systemPromptId, systemPrompts])
 
   const handleToggleExpand = useCallback(() => {
@@ -729,9 +729,10 @@ export default function PromptBlockForm({
     // While streaming the label shows the last-fired title (or a
     // generic "AI is writing…" placeholder) since the current draft
     // may already be wiped or stale.
+    const dragKindZh = { entity: '实体', knowledge: '知识', relationship: '关系', cue: '上下文线索' }[libraryDragKind] || '项目'
     const previewText = isStreaming
-      ? (lastFiredTitle || 'AI is writing…')
-      : (message.trim() || lastFiredTitle || 'AI prompt')
+      ? (lastFiredTitle || 'AI 正在撰写…')
+      : (message.trim() || lastFiredTitle || 'AI 提示词')
     const canSend = !!message.trim() && !!model && !!profileId && !isMcpEditLocked
     return (
       <div
@@ -755,8 +756,8 @@ export default function PromptBlockForm({
           >
             <span className="nn-pbf-drop-label">
               {isDragOverForm
-                ? `Drop to attach this ${libraryDragKind || 'item'}`
-                : `Drop here to attach this ${libraryDragKind || 'item'}`}
+                ? `松开以附加此${dragKindZh}`
+                : `拖放到此处以附加此${dragKindZh}`}
             </span>
           </div>
         )}
@@ -765,8 +766,8 @@ export default function PromptBlockForm({
           className="nn-pbf-collapsed-bar"
           onClick={handleToggleExpand}
           title={isStreaming
-            ? 'AI prompt is streaming a response into this Section. Click to expand.'
-            : 'AI prompt — click to expand and compose a prompt for this Section.'}
+            ? 'AI 提示词正在向此分节流式输出响应。点击展开。'
+            : 'AI 提示词 — 点击展开并为此分节撰写提示词。'}
         >
           <span className="nn-pbf-caret">{isStreaming ? '●' : '▸'}</span>
           <span className="nn-pbf-collapsed-label">{previewText}</span>
@@ -774,7 +775,7 @@ export default function PromptBlockForm({
             <span className="nn-pbf-streaming-indicator" aria-hidden="true" />
           )}
           {streamError && !isStreaming && (
-            <span className="nn-pbf-error-indicator" title={`Last send errored: ${streamError}`}>!</span>
+            <span className="nn-pbf-error-indicator" title={`上次发送出错：${streamError}`}>!</span>
           )}
         </button>
         {/* Inline Write / Stop button on the right edge of the
@@ -796,8 +797,8 @@ export default function PromptBlockForm({
             type="button"
             className="nn-pbf-collapsed-send nn-pbf-collapsed-stop"
             onClick={onCancel}
-            title="Stop the streaming response (Esc also cancels)"
-            aria-label="Stop"
+            title="停止流式响应（按 Esc 也可取消）"
+            aria-label="停止"
           >
             <svg viewBox="0 0 12 12" width="9" height="9" fill="currentColor" aria-hidden="true">
               <rect x="2" y="2" width="8" height="8" rx="0.8" />
@@ -810,13 +811,13 @@ export default function PromptBlockForm({
             onClick={handleSummarizeScene}
             disabled={isMcpEditLocked || !model || !profileId}
             title={isMcpEditLocked
-              ? 'Summarize Scene unavailable while an MCP session is active. End or pause the session to re-enable.'
+              ? 'MCP 会话激活期间无法使用“总结场景”。结束或暂停会话后可重新启用。'
               : !model || !profileId
-                ? 'Set a default model for Scene Description in Settings → MCP & API Connections to enable Summarize Scene'
-                : 'Summarize Scene — fires the per-surface default prompt + model with scene context, no typed message needed.'}
-            aria-label="Summarize Scene"
+                ? '请在“设置 → MCP 与 API 连接”中为场景描述设置默认模型以启用“总结场景”'
+                : '总结场景 — 使用该位置的默认提示词、模型及场景上下文直接生成，无需输入内容。'}
+            aria-label="总结场景"
           >
-            Summarize Scene
+            总结场景
           </button>
         ) : (
           <button
@@ -825,15 +826,15 @@ export default function PromptBlockForm({
             onClick={handleSend}
             disabled={!canSend}
             title={isMcpEditLocked
-              ? 'Write unavailable while an MCP session is active. End or pause the session to re-enable.'
+              ? 'MCP 会话激活期间无法使用“撰写”。结束或暂停会话后可重新启用。'
               : !model || !profileId
-                ? 'Set a default model in Settings → MCP & API Connections to enable Write'
+                ? '请在“设置 → MCP 与 API 连接”中设置默认模型以启用“撰写”'
                 : !message.trim()
-                  ? 'Type a prompt in the expanded form to enable Write'
-                  : 'Write — fires the previewed prompt without expanding the form.'}
-            aria-label="Write"
+                  ? '在展开的表单中输入提示词以启用“撰写”'
+                  : '撰写 — 无需展开表单，直接发送预览的提示词。'}
+            aria-label="撰写"
           >
-            Write
+            撰写
           </button>
         )}
       </div>
@@ -841,6 +842,7 @@ export default function PromptBlockForm({
   }
 
   // ── Expanded form — chat-composer-style layout ────────────────
+  const dragKindZh = { entity: '实体', knowledge: '知识', relationship: '关系', cue: '上下文线索' }[libraryDragKind] || '项目'
   return (
     <div
       className={`nn-pbf nn-pbf-expanded nn-pbf-mode-${mode}${isDragOverForm ? ' is-drag-over' : ''}`}
@@ -865,8 +867,8 @@ export default function PromptBlockForm({
         >
           <span className="nn-pbf-drop-label">
             {isDragOverForm
-              ? `Drop to attach this ${libraryDragKind || 'item'}`
-              : `Drop here to attach this ${libraryDragKind || 'item'}`}
+              ? `松开以附加此${dragKindZh}`
+              : `拖放到此处以附加此${dragKindZh}`}
           </span>
         </div>
       )}
@@ -880,13 +882,13 @@ export default function PromptBlockForm({
           type="button"
           className="nn-pbf-collapse-btn-tb"
           onClick={handleToggleExpand}
-          title="Collapse the AI prompt"
-          aria-label="Collapse"
+          title="收起 AI 提示词"
+          aria-label="收起"
           disabled={isStreaming}
         >
           ▾
         </button>
-        <div className="nn-pbf-context-strip" aria-label="Attached context pills">
+        <div className="nn-pbf-context-strip" aria-label="已附加的上下文标签">
           {/* Active Scene chip (Phase 2.9d v0.2.9.42). Surfaces at
               the top of the strip, separated from the manual /
               section pills below, whenever Scene Context is ON AND
@@ -952,8 +954,8 @@ export default function PromptBlockForm({
                   on={includeHostSectionContent}
                   disabled={isStreaming}
                   title={includeHostSectionContent
-                    ? `${sectionPillLabel} content is included as context. Click to exclude it (the AI will write without seeing what's there).`
-                    : `${sectionPillLabel} content is NOT included. Click to include it as context.`}
+                    ? `已将${sectionPillLabel}内容作为上下文包含。点击可排除（AI 写作时将看不到现有内容）。`
+                    : `未包含${sectionPillLabel}内容。点击可将其作为上下文包含。`}
                   onToggle={() => patch(sectionId, { includeHostSectionContent: !includeHostSectionContent })}
                 />
               )}
@@ -965,19 +967,19 @@ export default function PromptBlockForm({
                   `current_scene_body` dynamic pill. */}
               {mode === 'scene-description' && (
                 <SimpleTogglePill
-                  label="Scene prose"
+                  label="场景正文"
                   on={includeSceneMainProse}
                   disabled={isStreaming}
                   title={includeSceneMainProse
-                    ? 'The scene\'s narrative prose is included as context. Click to exclude it.'
-                    : 'The scene\'s narrative prose is NOT included. Click to include it as context.'}
+                    ? '已将场景叙事正文作为上下文包含。点击可排除。'
+                    : '未包含场景叙事正文。点击可将其作为上下文包含。'}
                   onToggle={() => patch(sectionId, { includeSceneMainProse: !includeSceneMainProse })}
                 />
               )}
               {showContextToggles && (
                 <>
                   <ContextPill
-                    label="Before"
+                    label="前文"
                     on={includePreceding}
                     count={precedingWords}
                     disabled={isStreaming}
@@ -986,7 +988,7 @@ export default function PromptBlockForm({
                     onCountChange={(n) => patch(sectionId, { precedingWords: n })}
                   />
                   <ContextPill
-                    label="After"
+                    label="后文"
                     on={includeFollowing}
                     count={followingWords}
                     disabled={isStreaming}
@@ -1015,7 +1017,7 @@ export default function PromptBlockForm({
             onChange={(text) => patch(sectionId, { message: text })}
             onSend={handleSend}
             sendOnEnter={false}
-            placeholder="What should the AI do with this Section's content?"
+            placeholder="希望 AI 对此分节的内容做什么？"
             disabled={isStreaming}
             nameTargets={messageNameTargets}
             highlightEnabled={editorHighlightEnabled}
@@ -1029,8 +1031,8 @@ export default function PromptBlockForm({
               type="button"
               className="nn-pbf-send-btn nn-pbf-stop-btn"
               onClick={onCancel}
-              title="Stop the streaming response (Esc also cancels)"
-              aria-label="Stop"
+              title="停止流式响应（按 Esc 也可取消）"
+              aria-label="停止"
             >
               {/* Filled square — same media-stop glyph the chat
                   composer uses for its in-flight Stop button. Icon
@@ -1047,14 +1049,14 @@ export default function PromptBlockForm({
               disabled={!message.trim() || !model || !profileId || isMcpEditLocked}
               data-help-region="prompt-block-form:send"
               title={isMcpEditLocked
-                ? 'Write unavailable while an MCP session is active. End or pause the session to re-enable.'
+                ? 'MCP 会话激活期间无法使用“撰写”。结束或暂停会话后可重新启用。'
                 : !model || !profileId
-                  ? 'Set a default model in Settings → MCP & API Connections to enable Write'
+                  ? '请在“设置 → MCP 与 API 连接”中设置默认模型以启用“撰写”'
                   : !message.trim()
-                    ? 'Type a prompt to enable Write'
-                    : 'Write — fires the prompt; the response will overwrite this Section\'s content. (Ctrl+Enter also fires.)'}
+                    ? '输入提示词以启用“撰写”'
+                    : '撰写 — 发送提示词；响应将覆盖此分节的内容。（也可按 Ctrl+Enter 发送）'}
             >
-              Write
+              撰写
             </button>
           )}
         </div>
@@ -1062,7 +1064,7 @@ export default function PromptBlockForm({
       <div className="nn-pbf-toolbar-row">
         <SettingsGearButton
           systemPromptName={systemPromptName}
-          modelName={model || '(no model)'}
+          modelName={model || '（无模型）'}
           sectionId={sectionId}
           systemPromptId={systemPromptId}
           profileId={profileId}
@@ -1128,15 +1130,15 @@ export default function PromptBlockForm({
           onToggle={(next) => patch(sectionId, { autoAttachEnabled: !!next })}
           selectedTypes={pbhAutoAttachTypes}
           onToggleType={setPbhAutoAttachType}
-          toggleTooltipOn="Auto-attach detected names: ON. Names you type in this Prompt Block auto-pin as context. Click to disable; click ▾ to pick kinds."
-          toggleTooltipOff="Auto-attach detected names: OFF. Click to enable; click ▾ to pick kinds."
-          flyoutHeading="Detect names of"
+          toggleTooltipOn="自动附加检测到的名称：已开启。在此提示块中输入的名称将自动固定为上下文。点击关闭；点击 ▾ 选择类型。"
+          toggleTooltipOff="自动附加检测到的名称：已关闭。点击开启；点击 ▾ 选择类型。"
+          flyoutHeading="检测以下类型的名称"
           renderIcon={AutoAttachReticleIcon}
           iconSize={16}
         />
         {streamError && !isStreaming && (
           <span className="nn-pbf-error-message" title={streamError}>
-            Last send errored: {streamError}
+            上次发送出错：{streamError}
           </span>
         )}
         {/* Reasoning lives on the far right (matches chat composer's
@@ -1194,8 +1196,8 @@ function SettingsGearButton({ systemPromptName, modelName, sectionId, systemProm
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        title={`Prompt Block settings — current: ${systemPromptName} · ${modelName}. Click to change.`}
-        aria-label="Prompt Block settings"
+        title={`提示块设置 — 当前：${systemPromptName} · ${modelName}。点击更改。`}
+        aria-label="提示块设置"
         className={`nn-pbf-icon-btn ${open ? 'nn-pbf-icon-btn-active' : ''}`}
         data-help-region="prompt-block-form:settings"
       >
@@ -1353,10 +1355,10 @@ function PromptBlockSettingsPopover({ sectionId, systemPromptId, profileId, mode
   // Display labels for the section rows so the writer sees the
   // active state without having to open each flyout.
   const activeProfileName = tree.find((t) => t.profile.id === profileId)?.profile?.name || null
-  const modelLabel = model || '(use project default)'
+  const modelLabel = model || '（使用项目默认）'
   const promptLabel = systemPromptId == null
-    ? 'No system prompt'
-    : (systemPrompts.find((p) => p.id === systemPromptId)?.name || '(unknown prompt)')
+    ? '无系统提示词'
+    : (systemPrompts.find((p) => p.id === systemPromptId)?.name || '（未知提示词）')
 
   function pickModel(pId, m) {
     patch(sectionId, { profile_id: pId, model: m })
@@ -1397,7 +1399,7 @@ function PromptBlockSettingsPopover({ sectionId, systemPromptId, profileId, mode
       data-help-region="prompt-block-form:settings_popover"
     >
       <PopoverSectionRow
-        label="Connection / Model"
+        label="连接 / 模型"
         value={modelLabel}
         secondary={activeProfileName}
         isOpen={hoverFlyout === 'model'}
@@ -1420,7 +1422,7 @@ function PromptBlockSettingsPopover({ sectionId, systemPromptId, profileId, mode
       </PopoverSectionRow>
 
       <PopoverSectionRow
-        label="System Prompt"
+        label="系统提示词"
         value={promptLabel}
         isOpen={hoverFlyout === 'prompt'}
         onEnter={() => openFlyout('prompt')}
@@ -1452,8 +1454,8 @@ function PromptBlockSettingsPopover({ sectionId, systemPromptId, profileId, mode
             onClick={() => { onClose(); onRequestPreview() }}
             className="w-full text-left px-2.5 py-1 text-zinc-200 hover:bg-zinc-800/60 transition-colors flex items-center gap-2"
           >
-            <span className="text-[11px]">Preview Message</span>
-            <span className="ml-auto text-[10px] text-zinc-500">what's about to be sent</span>
+            <span className="text-[11px]">预览消息</span>
+            <span className="ml-auto text-[10px] text-zinc-500">即将发送的内容</span>
           </button>
         </div>
       )}
@@ -1463,9 +1465,9 @@ function PromptBlockSettingsPopover({ sectionId, systemPromptId, profileId, mode
           type="button"
           onClick={resetToDefaults}
           className="text-[10px] text-zinc-400 hover:text-zinc-200"
-          title="Use the project's default model + system prompt instead of overriding per-block."
+          title="使用项目默认的模型与系统提示词，而非单独覆盖此提示块。"
         >
-          Reset to project defaults
+          重置为项目默认
         </button>
       </div>
     </div>,
@@ -1482,8 +1484,8 @@ function ReasoningStubButton() {
     <button
       type="button"
       disabled
-      title="Reasoning controls. Wires up in a later Phase 2.9c item."
-      aria-label="Reasoning"
+      title="推理控制（将在后续版本接入）"
+      aria-label="推理"
       className="nn-pbf-icon-btn nn-pbf-icon-btn-disabled"
     >
       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1566,15 +1568,15 @@ export function SimpleTogglePill({ label, on, disabled, title, onToggle }) {
 function ActiveSceneDynamicRow({ hostSceneId, activeSceneTitle, projectNodes, onPreview, onRemove }) {
   return (
     <div className="nn-pbf-active-scene-row">
-      <span className="nn-pbf-active-scene-label">Active Scene:</span>
+      <span className="nn-pbf-active-scene-label">当前场景：</span>
       <span
         className="nn-pbf-active-scene-chip"
-        title={`Scene context for "${activeSceneTitle}" will be sent with each prompt until you toggle it off. Click the pill to preview the exact text.`}
+        title={`每次发送提示词时都将附带“${activeSceneTitle}”的场景上下文，直到你将其关闭。点击标签可预览具体文本。`}
       >
         <button
           type="button"
           onClick={onPreview}
-          aria-label={`Preview scene context for ${activeSceneTitle}`}
+          aria-label={`预览 ${activeSceneTitle} 的场景上下文`}
           className="nn-pbf-active-scene-chip-btn"
         >
           <NodeBadge nodeId={hostSceneId} nodes={projectNodes} />
@@ -1582,8 +1584,8 @@ function ActiveSceneDynamicRow({ hostSceneId, activeSceneTitle, projectNodes, on
         <button
           type="button"
           onClick={onRemove}
-          title="Stop sending scene context with prompts"
-          aria-label="Remove scene context"
+          title="停止随提示词发送场景上下文"
+          aria-label="移除场景上下文"
           className="nn-pbf-active-scene-chip-x"
         >
           ✕
@@ -1696,20 +1698,11 @@ export function ContextPill({ label, on, count, disabled, directionLabel, onTogg
         onBlur={scheduleClose}
         disabled={disabled}
         title={on
-          ? `Including the ${count} word${count === 1 ? '' : 's'} ${directionLabel} the IPB cursor as context for the AI. Click to omit. Hover for slider.`
-          : `Click to include the ${count} word${count === 1 ? '' : 's'} ${directionLabel} the IPB cursor as context for the AI. Hover for slider.`}
+          ? `已将行内提示块光标${directionLabel === 'BEFORE' ? '之前' : '之后'}的 ${count} 个词作为上下文包含。点击可省略；悬停可调整滑块。`
+          : `点击将行内提示块光标${directionLabel === 'BEFORE' ? '之前' : '之后'}的 ${count} 个词作为上下文包含。悬停可调整滑块。`}
         aria-pressed={on}
       >
-        {/* Direction-specific chunky arrow: up for "Before" (the
-            context that comes BEFORE the cursor / appears above in
-            the doc), down for "After" (below). On/off state is
-            communicated by the pill's filled-vs-outline background;
-            the arrow itself stays constant so the writer can tell
-            the two pills apart at a glance. Unicode BLACK ARROW
-            glyphs (U+2B06 / U+2B07) have a solid stem + arrowhead
-            shape (vs. the prior bare triangles) and inherit colour
-            so they track the story accent in the ON state. */}
-        <span aria-hidden="true">{directionLabel === 'BEFORE' ? '⬆' : '⬇'}</span> {label} · {count}w
+        <span aria-hidden="true">{directionLabel === 'BEFORE' ? '⬆' : '⬇'}</span> {label} · {count} 词
       </button>
       {popoverOpen && pillRef.current && (
         <ContextPillSliderPopover
@@ -1794,7 +1787,7 @@ export function ContextPillSliderPopover({ anchorEl, count, onCountChange, onMou
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       role="dialog"
-      aria-label={`${directionLabel === 'BEFORE' ? 'Preceding' : 'Following'} word count`}
+      aria-label={`${directionLabel === 'BEFORE' ? '前文' : '后文'}词数`}
     >
       {/* Count display / click-to-edit input sits ABOVE the slider
           so the text "N words" doubles as the popover's header — no
@@ -1819,7 +1812,7 @@ export function ContextPillSliderPopover({ anchorEl, count, onCountChange, onMou
             }}
             disabled={disabled}
             className="nn-pbf-context-popover-input"
-            aria-label="Custom word count"
+            aria-label="自定义词数"
           />
         ) : (
           <button
@@ -1827,9 +1820,9 @@ export function ContextPillSliderPopover({ anchorEl, count, onCountChange, onMou
             className="nn-pbf-context-popover-count-btn"
             onClick={() => setEditingCustom(true)}
             disabled={disabled}
-            title="Click to type a custom word count (can exceed the slider's 500-word range)"
+            title="点击输入自定义词数（可超过滑块的 500 词上限）"
           >
-            {count} word{count === 1 ? '' : 's'}
+            {count} 词
           </button>
         )}
       </div>

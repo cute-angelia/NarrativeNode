@@ -33,7 +33,7 @@ export default function RelationshipSubChip({ relationship, changeType, ownerEnt
   const otherEntity = allEntities.find((e) => e.id === otherId)
 
   let otherColour = otherEntity?.colour || '#888888'
-  let otherName   = otherEntity?.name   || 'Unknown'
+  let otherName   = otherEntity?.name   || '未知'
   let otherImage  = otherEntity?.profile_image_ref || null
 
   if (!otherEntity) {
@@ -84,7 +84,7 @@ export default function RelationshipSubChip({ relationship, changeType, ownerEnt
           <span
             className="absolute flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-600"
             style={{ width: 8, height: 8, bottom: -2, right: -2, fontSize: 5, lineHeight: 1 }}
-            title="Relationship"
+            title="关系"
           >↔</span>
         </span>
       ) : (
@@ -96,7 +96,7 @@ export default function RelationshipSubChip({ relationship, changeType, ownerEnt
           <span
             className="absolute flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-600"
             style={{ width: 8, height: 8, bottom: -2, right: -2, fontSize: 5, lineHeight: 1 }}
-            title="Relationship"
+            title="关系"
           >↔</span>
         </span>
       )}
@@ -117,25 +117,25 @@ export default function RelationshipSubChip({ relationship, changeType, ownerEnt
       <div className="space-y-0.5">
         {isLongName && (
           <div>
-            <span className="text-zinc-500">Other:</span>{' '}
+            <span className="text-zinc-500">对方：</span>{' '}
             <span style={{ color: otherColour }}>{otherName}</span>
           </div>
         )}
         {mode === 'modify' && oldD && (
           <div>
-            <span className="text-zinc-500">Description (was):</span>{' '}
+            <span className="text-zinc-500">描述（原）：</span>{' '}
             <span className="text-zinc-400 line-through">{oldD}</span>
           </div>
         )}
         {mode === 'modify' && newD && (
           <div>
-            <span className="text-zinc-500">Description:</span>{' '}
+            <span className="text-zinc-500">描述：</span>{' '}
             <span className="text-zinc-200">{newD}</span>
           </div>
         )}
         {mode !== 'modify' && (oldD || newD) && (
           <div>
-            <span className="text-zinc-500">Description:</span>{' '}
+            <span className="text-zinc-500">描述：</span>{' '}
             <span className={mode === 'remove' ? 'text-zinc-400 line-through' : 'text-zinc-200'}>
               {newD || oldD}
             </span>

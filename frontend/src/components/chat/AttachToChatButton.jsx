@@ -30,7 +30,17 @@ import { useConversationsStore } from '../../store/conversationsStore'
 import { useIsChatOpenOnConversation } from '../../hooks/useIsChatOpenOnConversation'
 import { useAiDisabled } from '../../hooks/useAiDisabled'
 import { confirmAndApplyAnchoredCommit } from '../../utils/pinnedContextMerge'
+import { ENTITY_TYPE_PLURAL_LABELS } from '../../utils/zhLabels'
 import AttachToChatGlyph from './AttachToChatGlyph'
+
+const _KIND_LABELS = {
+  ...ENTITY_TYPE_PLURAL_LABELS,
+  entity: '实体',
+  cue: '上下文线索',
+  reference: '参考资料',
+  concept: '概念',
+  section: '分节',
+}
 
 export default function AttachToChatButton({
   kind,
@@ -74,8 +84,9 @@ export default function AttachToChatButton({
   if (!visible) return null
   if (!kind || !id) return null
   const isPinned = !!existingSessionId
-  const titleAdd = title || `Add ${kind} as context to the open conversation`
-  const titleRemove = `Remove this ${kind} from the open conversation's context`
+  const kindLabel = _KIND_LABELS[kind] || '项目'
+  const titleAdd = title || `将此${kindLabel}作为上下文添加到当前会话`
+  const titleRemove = `从当前会话的上下文中移除此${kindLabel}`
   const resolvedTitle = isPinned ? titleRemove : titleAdd
   const padPx = size <= 11 ? 1 : 2
   return (

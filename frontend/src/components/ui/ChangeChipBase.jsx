@@ -24,7 +24,7 @@ export function NullBadge() {
       className="inline-flex items-center px-1 py-0 rounded text-[9px] font-bold tracking-wider"
       style={{ color: '#ef4444', backgroundColor: '#ef444418', border: '1px solid #ef4444' }}
     >
-      NULL
+      空值
     </span>
   )
 }
@@ -46,7 +46,7 @@ export function OrphanInheritedBadge() {
     <span
       className="inline-flex items-center gap-1 px-1 py-0 rounded text-[9px] font-bold tracking-wider"
       style={{ backgroundColor: '#52525b22', border: '1px solid #52525b' }}
-      title="Orphaned — no inherited value (chip is not connected to upstream)"
+      title="孤立节点 — 无继承值（此卡片未连接到上游）"
     >
       <span style={{ color: '#ef4444' }}>?</span>
       <span style={{ color: '#fbbf24' }}>⚮</span>
@@ -123,7 +123,7 @@ export function BaseChangeChip({ action, color, showSymbol = true, onDismiss, on
       {reviewFlagged && (
         <span
           className="text-sky-400 flex-shrink-0 ml-auto"
-          title="Upstream change: this field was modified earlier in the chain. Open Alerts panel to review."
+          title="上游变更：该字段在链条更早处已被修改。请打开“提醒”面板复核。"
         >⚑</span>
       )}
       {showExpand && (
@@ -132,7 +132,7 @@ export function BaseChangeChip({ action, color, showSymbol = true, onDismiss, on
           onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v) }}
           className="nodrag flex-shrink-0 text-zinc-500 hover:text-zinc-300 leading-none ml-auto"
           style={{ fontSize: 10 }}
-          title={expanded ? 'Hide details' : 'Show details'}
+          title={expanded ? '收起详情' : '展开详情'}
         >
           {expanded ? '▾' : '▸'}
         </button>
@@ -142,7 +142,7 @@ export function BaseChangeChip({ action, color, showSymbol = true, onDismiss, on
           className={`nodrag absolute right-[18px] w-3.5 h-3.5 rounded border border-zinc-600 leading-none transition-all hover:!border-green-400 ${hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           style={{ backgroundColor: 'transparent' }}
           onClick={(e) => { e.stopPropagation(); onAddKnowledge(e) }}
-          title="Add knowledge of this change"
+          title="添加此变更的知识"
         >
           <span className="absolute inset-[1px] flex items-center justify-center leading-none" style={{ fontSize: 9 }}>📜</span>
           <span
@@ -156,7 +156,7 @@ export function BaseChangeChip({ action, color, showSymbol = true, onDismiss, on
           className={`nodrag absolute right-0.5 w-3.5 h-3.5 flex items-center justify-center rounded border border-zinc-600 text-red-400 leading-none transition-all hover:!border-red-400 ${hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           style={{ backgroundColor: 'transparent', fontSize: 10, lineHeight: 1 }}
           onClick={(e) => { e.stopPropagation(); onDismiss() }}
-          title="Remove this change"
+          title="移除此变更"
         >⚊</button>
       )}
     </div>

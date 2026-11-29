@@ -62,11 +62,11 @@ export default function ApplyToSectionMenu({ messageContent, dataHelpRegion, ...
 
   const title = disabled
     ? (isMcpEditLocked
-        ? 'Apply to Editor Section unavailable while an MCP session is active. End or pause the session to re-enable.'
+        ? 'MCP 会话激活期间无法应用到编辑器分节。请结束或暂停会话以重新启用。'
         : !editorSurface
-          ? 'Apply to Editor Section unavailable: open the editor panel on a scene / cue / reference / entity notes / knowledge notes to enable this.'
-          : 'Nothing to apply (empty message).')
-    : 'Apply this message to a Section in the open editor surface (Overwrite / Append / Prepend).'
+          ? '“应用到编辑器分节”不可用：请先在编辑器面板中打开场景、上下文线索、参考资料、实体笔记或知识笔记。'
+          : '无可应用内容（消息为空）。')
+    : '将此消息应用到当前编辑器中的某个分节（覆盖 / 追加 / 前置）。'
 
   const buttonClass = disabled
     ? 'flex items-center justify-center w-5 h-5 rounded border border-zinc-800 bg-zinc-900/30 text-zinc-600 cursor-not-allowed opacity-50 transition-colors'

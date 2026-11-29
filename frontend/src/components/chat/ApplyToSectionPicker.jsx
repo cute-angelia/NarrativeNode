@@ -31,18 +31,18 @@ import {
 const MODES = [
   {
     key: 'prepend',
-    label: 'Prepend',
-    description: "Add this content before the Section's current content.",
+    label: '前置插入',
+    description: '将此内容添加到该分节当前内容之前。',
   },
   {
     key: 'overwrite',
-    label: 'Overwrite',
-    description: "Replace the Section's content with this content.",
+    label: '覆盖替换',
+    description: '用此内容替换该分节的当前内容。',
   },
   {
     key: 'append',
-    label: 'Append',
-    description: "Add this content after the Section's current content.",
+    label: '追加到末尾',
+    description: '将此内容添加到该分节当前内容之后。',
   },
 ]
 
@@ -111,7 +111,7 @@ export default function ApplyToSectionPicker({
       && sceneDescriptionExpanded === true
     ) {
       return [
-        { id: SCENE_DESCRIPTION_SECTION_ID, name: 'Scene Description', isDescription: true },
+        { id: SCENE_DESCRIPTION_SECTION_ID, name: '场景描述', isDescription: true },
         ...base,
       ]
     }
@@ -171,7 +171,7 @@ export default function ApplyToSectionPicker({
       className="fixed z-[60] min-w-[240px] max-w-[280px] rounded-md border border-zinc-700 bg-zinc-900/95 shadow-xl backdrop-blur-sm py-1 text-[11px]"
       style={{ left, top }}
       role="menu"
-      aria-label="Apply to Editor Section"
+      aria-label="应用到编辑器分节"
       data-help-region="apply-to-section:popover"
     >
       {pickedSectionId
@@ -204,8 +204,8 @@ function InitialActionsPanel({ onCopy, onApply }) {
           onClick={onCopy}
           className="w-full text-left px-3 py-1.5 hover:bg-zinc-800/70 text-zinc-200 flex items-center gap-2"
         >
-          <span className="text-zinc-200">Copy</span>
-          <span className="ml-auto text-[10px] text-zinc-500 normal-case">selection to clipboard</span>
+          <span className="text-zinc-200">复制</span>
+          <span className="ml-auto text-[10px] text-zinc-500 normal-case">所选内容到剪贴板</span>
         </button>
       </li>
       <li>
@@ -214,7 +214,7 @@ function InitialActionsPanel({ onCopy, onApply }) {
           onClick={onApply}
           className="w-full text-left px-3 py-1.5 hover:bg-zinc-800/70 text-zinc-200 flex items-center gap-2"
         >
-          <span className="text-zinc-200">Apply to Section…</span>
+          <span className="text-zinc-200">应用到分节…</span>
           <span className="ml-auto text-zinc-500">›</span>
         </button>
       </li>
@@ -232,16 +232,16 @@ function SectionPickerPanel({ sections, onPick, onBack }) {
               type="button"
               onClick={onBack}
               className="text-zinc-400 hover:text-zinc-200 normal-case tracking-normal"
-              title="Back"
+              title="返回"
             >
-              ← Back
+              ← 返回
             </button>
           </div>
         )}
         <div className="px-3 py-2 text-zinc-400 italic">
-          No Sections in the open editor surface.
+          当前打开的编辑器中没有分节。
           <div className="mt-1 text-[10px] text-zinc-500 normal-case">
-            Insert a Section in the editor first (Section button in the editor toolbar, or right-click in the editor area).
+            请先在编辑器中插入分节（点击编辑器工具栏中的“分节”按钮，或在编辑区域右键插入）。
           </div>
         </div>
       </>
@@ -256,12 +256,12 @@ function SectionPickerPanel({ sections, onPick, onBack }) {
               type="button"
               onClick={onBack}
               className="text-zinc-400 hover:text-zinc-200 normal-case tracking-normal"
-              title="Back"
+              title="返回"
             >
-              ← Back
+              ← 返回
             </button>
           ) : <span />}
-        <span>Pick a Section to apply to</span>
+        <span>选择要应用的目标分节</span>
       </div>
       <ul className="py-0.5 max-h-[280px] overflow-y-auto" data-help-region="apply-to-section:section_list">
         {sections.map((s) => (
@@ -272,9 +272,9 @@ function SectionPickerPanel({ sections, onPick, onBack }) {
               className="w-full text-left px-3 py-1.5 hover:bg-zinc-800/70 text-zinc-200 flex items-center gap-2"
             >
               {s.isDescription
-                ? <span className="text-amber-400/80 text-[10px] uppercase tracking-wide">Description</span>
-                : <span className="text-cyan-400/80 text-[10px] uppercase tracking-wide">Section</span>}
-              <span className="truncate">{s.name || '(unnamed)'}</span>
+                ? <span className="text-amber-400/80 text-[10px] uppercase tracking-wide">描述</span>
+                : <span className="text-cyan-400/80 text-[10px] uppercase tracking-wide">分节</span>}
+              <span className="truncate">{s.name || '（未命名）'}</span>
             </button>
           </li>
         ))}
@@ -291,12 +291,12 @@ function ModePickerPanel({ sectionName, onPick, onBack }) {
           type="button"
           onClick={onBack}
           className="text-zinc-400 hover:text-zinc-200 normal-case tracking-normal"
-          title="Back to section picker"
+          title="返回分节列表"
         >
-          ← Back
+          ← 返回
         </button>
         <span className="truncate text-cyan-400/80 max-w-[150px]" title={sectionName}>
-          {sectionName || '(unnamed)'}
+          {sectionName || '（未命名）'}
         </span>
       </div>
       <ul className="py-0.5" data-help-region="apply-to-section:mode_chooser">

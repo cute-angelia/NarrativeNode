@@ -46,7 +46,7 @@ function RelChip({ rel, getEntity, resolveName = null }) {
       .map((c) => c.entity_id)
   ))
   return (
-    <RelationshipLabelChip name={rel?.name || 'Relationship'}>
+    <RelationshipLabelChip name={rel?.name || '关系'}>
       {rel?.name || (
         joinIds.length > 0
           ? <ParticipantsFallbackLabel
@@ -56,7 +56,7 @@ function RelChip({ rel, getEntity, resolveName = null }) {
               rel={rel}
               resolveName={resolveName}
             />
-          : '(no participants)'
+          : '（无参与者）'
       )}
     </RelationshipLabelChip>
   )
@@ -69,14 +69,14 @@ function RelChip({ rel, getEntity, resolveName = null }) {
  * Args: { knowledge }
  */
 export function buildDeleteKnowledgeMessage({ knowledge }) {
-  const name = knowledge?.name || 'this knowledge'
+  const name = knowledge?.name || '此知识'
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span className="text-zinc-300">Delete</span>
-      <BadgeWithTrailing trailing="?">
+      <span className="text-zinc-300">确定删除</span>
+      <BadgeWithTrailing trailing="？">
         <KnowledgeLabelChip name={name} />
       </BadgeWithTrailing>
-      <span className="text-zinc-300">This cannot be undone.</span>
+      <span className="text-zinc-300">此操作不可撤销。</span>
     </div>
   )
 }
@@ -89,11 +89,11 @@ export function buildDeleteKnowledgeMessage({ knowledge }) {
 export function buildDeleteRelationshipMessage({ rel, getEntity, resolveName = null }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span className="text-zinc-300">Delete</span>
-      <BadgeWithTrailing trailing="?">
+      <span className="text-zinc-300">确定删除</span>
+      <BadgeWithTrailing trailing="？">
         <RelChip rel={rel} getEntity={getEntity} resolveName={resolveName} />
       </BadgeWithTrailing>
-      <span className="text-zinc-300">This removes it from the entire story.</span>
+      <span className="text-zinc-300">这将从整个故事中移除该关系。</span>
     </div>
   )
 }
@@ -108,13 +108,13 @@ export function buildDeleteRelationshipMessage({ rel, getEntity, resolveName = n
 export function buildEndRelationshipMessage({ rel, getEntity, endNodeId, nodes, entityMap, resolveName = null }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span className="text-zinc-300">End</span>
-      <RelChip rel={rel} getEntity={getEntity} resolveName={resolveName} />
-      <span className="text-zinc-300">at</span>
-      <BadgeWithTrailing trailing="?">
-        <NodeBadge nodeId={endNodeId} nodes={nodes} entityMap={entityMap} />
+      <span className="text-zinc-300">确定在</span>
+      <NodeBadge nodeId={endNodeId} nodes={nodes} entityMap={entityMap} />
+      <span className="text-zinc-300">结束关系</span>
+      <BadgeWithTrailing trailing="？">
+        <RelChip rel={rel} getEntity={getEntity} resolveName={resolveName} />
       </BadgeWithTrailing>
-      <span className="text-zinc-300">The relationship remains in earlier scenes but ends from that point forward.</span>
+      <span className="text-zinc-300">该关系在之前的场景中仍会保留，但从该节点起将正式结束。</span>
     </div>
   )
 }
@@ -128,17 +128,17 @@ export function buildEndRelationshipMessage({ rel, getEntity, endNodeId, nodes, 
 export function buildLeaveRelationshipMessage({ entity, aliasOverride, rel, getEntity, leavingAtNodeId, nodes, entityMap }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span className="text-zinc-300">Remove</span>
+      <span className="text-zinc-300">确定在</span>
+      <NodeBadge nodeId={leavingAtNodeId} nodes={nodes} entityMap={entityMap} />
+      <span className="text-zinc-300">将</span>
       {entity
         ? <EntityAvatarName entity={entity} aliasOverride={aliasOverride || null} />
-        : <span className="text-zinc-300">this entity</span>}
-      <span className="text-zinc-300">from</span>
-      <RelChip rel={rel} getEntity={getEntity} />
-      <span className="text-zinc-300">at</span>
-      <BadgeWithTrailing trailing="?">
-        <NodeBadge nodeId={leavingAtNodeId} nodes={nodes} entityMap={entityMap} />
+        : <span className="text-zinc-300">此实体</span>}
+      <span className="text-zinc-300">移出关系</span>
+      <BadgeWithTrailing trailing="？">
+        <RelChip rel={rel} getEntity={getEntity} />
       </BadgeWithTrailing>
-      <span className="text-zinc-300">They will no longer be a participant from here forward.</span>
+      <span className="text-zinc-300">从此处起，该实体将不再作为此关系的参与者。</span>
     </div>
   )
 }
@@ -152,12 +152,10 @@ export function buildRemoveLastParticipantMessage({ entity, rel, getEntity }) {
     <div className="flex flex-wrap items-center gap-1">
       {entity
         ? <EntityAvatarName entity={entity} />
-        : <span className="text-zinc-300">This participant</span>}
-      <span className="text-zinc-300">is the last participant in</span>
-      <BadgeWithTrailing trailing=".">
-        <RelChip rel={rel} getEntity={getEntity} />
-      </BadgeWithTrailing>
-      <span className="text-zinc-300">Removing them will delete the entire relationship from the story.</span>
+        : <span className="text-zinc-300">此参与者</span>}
+      <span className="text-zinc-300">是</span>
+      <RelChip rel={rel} getEntity={getEntity} />
+      <span className="text-zinc-300">中的最后一位参与者。将其移除会从整个故事中删除该关系。</span>
     </div>
   )
 }
@@ -172,20 +170,20 @@ export function buildUpstreamConnectMessage({ entity, sourceNodeId, targetNodeId
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1">
-        <span className="text-zinc-300">Found upstream source for</span>
+        <span className="text-zinc-300">已为</span>
         {entity
           ? <EntityAvatarName entity={entity} />
-          : <span className="text-zinc-300">this entity</span>}
-        <span className="text-zinc-300">:</span>
+          : <span className="text-zinc-300">此实体</span>}
+        <span className="text-zinc-300">找到上游源节点：</span>
         <NodeBadge nodeId={sourceNodeId} nodes={nodes} entityMap={entityMap} />
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <span className="text-zinc-300">Connect it to</span>
-        <BadgeWithTrailing trailing="?">
+        <span className="text-zinc-300">是否将其连接到</span>
+        <BadgeWithTrailing trailing="？">
           <NodeBadge nodeId={targetNodeId} nodes={nodes} entityMap={entityMap} />
         </BadgeWithTrailing>
       </div>
-      <div className="text-[11px] text-zinc-500">Confirming will create a wire carrying this entity forward.</div>
+      <div className="text-[11px] text-zinc-500">确认后将创建一条携带此实体向后传递的连线。</div>
     </div>
   )
 }
@@ -203,14 +201,14 @@ export function buildContradictStoryOrderMessage({ sourceNodeId, targetNodeId, n
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1">
-        <span className="text-zinc-300">Cannot create this wire:</span>
+        <span className="text-zinc-300">无法创建此连线：在故事顺序中，</span>
         <NodeBadge nodeId={sourceNodeId} nodes={nodes} entityMap={entityMap} />
-        <span className="text-zinc-300">sits after</span>
+        <span className="text-zinc-300">位于</span>
         <NodeBadge nodeId={targetNodeId} nodes={nodes} entityMap={entityMap} />
-        <span className="text-zinc-300">in the story order.</span>
+        <span className="text-zinc-300">之后。</span>
       </div>
       <div className="text-[11px] text-zinc-500">
-        This ordering is established by the POV chain or a connected entity chain. Wiring against it would contradict a declaration you already made. Adjust the POV chain or the entity chain first, then try again.
+        此顺序由 POV 链或已连接的实体链确定。反向连线会与你已做出的设定相矛盾。请先调整 POV 链或实体链，然后再试。
       </div>
     </div>
   )
@@ -250,7 +248,7 @@ export function buildDuplicateRelMessage({ participants, match, hasAliases }) {
     ]
     if (i < participants.length - 1) {
       nodes.push(
-        <span key={p.entity.id + ':and'} className="text-zinc-300">and</span>
+        <span key={p.entity.id + ':and'} className="text-zinc-300">与</span>
       )
     }
     return nodes
@@ -294,16 +292,15 @@ export function buildDuplicateRelMessage({ participants, match, hasAliases }) {
   const leadLine = match.kind === 'exact' ? (
     <>
       {entityList}
-      <span className="text-zinc-300">already have a relationship</span>
+      <span className="text-zinc-300">之间已存在共同关系</span>
       {relBadge}
-      <span className="text-zinc-300">together</span>
     </>
   ) : (
     <>
       {entityList}
-      <span className="text-zinc-300">are already participants in</span>
+      <span className="text-zinc-300">已共同参与关系</span>
       {relBadge}
-      <span className="text-zinc-300">together (along with others)</span>
+      <span className="text-zinc-300">（同时包含其他参与者）</span>
     </>
   )
 
@@ -313,20 +310,20 @@ export function buildDuplicateRelMessage({ participants, match, hasAliases }) {
         {leadLine}
         {birthBadge && (
           <>
-            <span className="text-zinc-300">that started at</span>
+            <span className="text-zinc-300">，始于</span>
             {birthBadge}
           </>
         )}
-        <span className="text-zinc-300">.</span>
+        <span className="text-zinc-300">。</span>
       </div>
       <div className="text-zinc-300">
         {match.kind === 'exact'
-          ? 'Create a separate relationship between them anyway?'
-          : 'Create a separate, narrower relationship between just them?'}
+          ? '是否仍要为他们另外创建一个独立的关系？'
+          : '是否仍要仅在他们之间创建一个范围更窄的独立关系？'}
       </div>
       {hasAliases && (
         <div className="text-[10px] text-zinc-500 italic">
-          Tip: you can change which alias an entity appears as in the new relationship from the Detail Panel after creation.
+          提示：创建后，你可以在详情面板中修改实体在新关系中使用的别名。
         </div>
       )}
     </div>
@@ -349,5 +346,5 @@ export function buildDuplicateRelMessage({ participants, match, hasAliases }) {
  * call sites.
  */
 export function buildUnsavedChangesMessage() {
-  return 'You have unsaved changes in this Detail Panel. Discard and continue?'
+  return '当前详情面板中有未保存的更改。是否放弃并继续？'
 }

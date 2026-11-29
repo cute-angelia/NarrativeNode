@@ -37,7 +37,7 @@ export default function OriginNodeDescription({
             padding: '1px 6px',
           }}
         >
-          <span className="text-zinc-500 uppercase tracking-wider">Description</span>
+          <span className="text-zinc-500 uppercase tracking-wider">描述</span>
         </div>
         <div
           className="overflow-y-auto text-[9px] text-zinc-400 break-words nowheel px-1.5 py-1"

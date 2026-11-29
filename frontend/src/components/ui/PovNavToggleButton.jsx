@@ -27,10 +27,10 @@ export default function PovNavToggleButton({
       disabled={!hasAnyPov}
       title={
         !hasAnyPov
-          ? 'No POV defined yet — assign POV to a character on a scene to enable POV-only navigation.'
+          ? '尚未设置 POV — 请先在场景中为角色指定 POV 以启用仅限 POV 导航。'
           : povNavOnly
-            ? 'POV-only navigation: ON. Click to step through every chain stop.'
-            : 'POV-only navigation: OFF. Click to step through only origin + POV-linked scenes.'
+            ? '仅限 POV 导航：开启。点击切换为遍历实体链上的所有节点。'
+            : '仅限 POV 导航：关闭。点击仅遍历初始节点与 POV 关联场景。'
       }
       aria-pressed={povNavOnly}
       data-help-region="detail-panel:pov_nav_toggle"

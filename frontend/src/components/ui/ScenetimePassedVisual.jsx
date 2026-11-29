@@ -160,7 +160,7 @@ export default function ScenetimePassedVisual({
               />
             ) : (
               <span className="flex-1 text-[10px] italic text-zinc-500 text-center">
-                No time data pinned
+                未固定时间数据
               </span>
             )}
           </div>
@@ -188,7 +188,7 @@ export default function ScenetimePassedVisual({
               />
             ) : (
               <span className="flex-1 text-[10px] italic text-zinc-500 text-center">
-                No time data pinned
+                未固定时间数据
               </span>
             )}
           </div>

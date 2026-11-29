@@ -33,13 +33,13 @@ export default function PaperclipButton({ capabilities, onAttach, onReject, disa
   // adds images and PDFs.
   const acceptLabel = (() => {
     if (!capabilities?.resolved && !hasNonText) {
-      return 'Attach a file. The active model\'s capabilities haven\'t been verified — text files are guaranteed to work; images / PDFs may be rejected by the upstream.'
+      return '附加文件。当前模型的能力尚未验证 — 文本文件可确保正常发送；图片或 PDF 可能会被上游接口拒绝。'
     }
     const inputMods = capabilities?.input_modalities || []
-    const bits = ['text files']
-    if (inputMods.includes('image')) bits.push('images')
-    if (inputMods.includes('file'))  bits.push('PDFs')
-    return `Attach a file. This model accepts: ${bits.join(', ')}.`
+    const bits = ['文本文件']
+    if (inputMods.includes('image')) bits.push('图片')
+    if (inputMods.includes('file'))  bits.push('PDF')
+    return `附加文件。该模型支持：${bits.join('、')}。`
   })()
 
   function handleClick() {
@@ -69,7 +69,7 @@ export default function PaperclipButton({ capabilities, onAttach, onReject, disa
         disabled={disabled}
         data-help-region={dataHelpRegion}
         title={acceptLabel}
-        aria-label="Attach a file"
+        aria-label="附加文件"
         className={`flex items-center justify-center w-5 h-5 rounded border transition-colors flex-shrink-0 ${
           disabled
             ? 'border-zinc-800 bg-zinc-900/30 text-zinc-700 cursor-not-allowed'

@@ -651,7 +651,7 @@ function scanRange(doc, from, to, targets, accentColor) {
           Decoration.inline(matchStart, matchEnd, {
             class: 'nn-entity-highlight nn-entity-highlight-ambiguous',
             style: `color: ${accentColor || '#a78bfa'}; text-decoration: underline dotted; text-underline-offset: 2px; cursor: help;`,
-            title: `Ambiguous match — could be any of: ${names}`,
+            title: `名称存在歧义 — 可能指：${names}`,
             'data-ambiguous': 'true',
             'data-ambiguous-ids': ids,
             'data-ambiguous-types': kinds,

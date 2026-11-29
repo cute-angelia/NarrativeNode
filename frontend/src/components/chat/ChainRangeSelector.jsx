@@ -638,7 +638,7 @@ const ChainRangeSelector = forwardRef(function ChainRangeSelector({
     if (!sessionId) return
     setOtherPinConfirm({
       sessionId,
-      label: marker?.label || 'this context entry',
+      label: marker?.label || '此上下文条目',
       x: cursorPos?.x ?? 0,
       y: cursorPos?.y ?? 0,
     })
@@ -678,13 +678,13 @@ const ChainRangeSelector = forwardRef(function ChainRangeSelector({
   // moves) — those changes are warranted and not addressed here.
   const gridEntities = useMemo(() => (focusedRow ? [focusedRow] : []), [focusedRow])
   const dotTooltipCb = useCallback((ent, col) => col._kind === 'origin'
-    ? `${ent.name} at origin — click to anchor here. Shift-click on a downstream point to select a range from origin to that point.`
+    ? `${ent.name}（初始状态）— 点击锚定此处。按住 Shift 点击下游节点可选择从初始状态到该节点的范围。`
     : col._kind === 'final'
-      ? `${ent.name} at final state — click to anchor here. Shift-click to select a range from origin to here.`
-      : `${ent.name} at "${col.title}" — click to anchor here. Shift-click to select a range from origin to here.`,
+      ? `${ent.name}（最终状态）— 点击锚定此处。按住 Shift 点击可选择从初始状态到此处的范围。`
+      : `${ent.name}（位于“${col.title}”）— 点击锚定此处。按住 Shift 点击可选择从初始状态到此处的范围。`,
   [])
   const modifierDotTooltipCb = useCallback(
-    (ent, mod) => `${ent.name} — modifier #${mod.chain_index} — click to anchor here. Shift-click to select a range from origin to here.`,
+    (ent, mod) => `${ent.name} — 变更节点 #${mod.chain_index} — 点击锚定此处。按住 Shift 点击可选择从初始状态到此处的范围。`,
     [],
   )
 
@@ -722,9 +722,9 @@ const ChainRangeSelector = forwardRef(function ChainRangeSelector({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 text-[11px] text-zinc-300 leading-snug">
-              Already attached as context: <span className="font-semibold text-zinc-100">{otherPinConfirm.label}</span>.
+              已附加为上下文：<span className="font-semibold text-zinc-100">{otherPinConfirm.label}</span>。
               <br />
-              Remove that?
+              要移除该条目吗？
             </div>
             <div className="flex items-center justify-end gap-2">
               <button
@@ -732,14 +732,14 @@ const ChainRangeSelector = forwardRef(function ChainRangeSelector({
                 onClick={cancelRemoveOtherPin}
                 className="text-[10px] px-2 py-0.5 rounded border border-zinc-700 bg-zinc-800/40 text-zinc-300 hover:bg-zinc-700/60"
               >
-                Cancel
+                取消
               </button>
               <button
                 type="button"
                 onClick={confirmRemoveOtherPin}
                 className="text-[10px] px-2 py-0.5 rounded border border-red-700 bg-red-900/40 text-red-100 hover:bg-red-800/60 font-semibold"
               >
-                Remove
+                移除
               </button>
             </div>
           </div>
@@ -775,7 +775,7 @@ const ChainRangeSelector = forwardRef(function ChainRangeSelector({
           />
         ) : (
           <div className="px-4 py-4 text-[11px] text-zinc-500 italic">
-            This item has no narrative chain to anchor to.
+            此条目没有可锚定的叙事链。
           </div>
         )}
       </div>
@@ -805,14 +805,14 @@ const ChainRangeSelector = forwardRef(function ChainRangeSelector({
                 e.preventDefault()
                 setOtherPinConfirm({
                   sessionId: dynamicPinSessionId,
-                  label: 'Dynamically match current scene',
+                  label: '动态匹配当前场景',
                   x: e.clientX,
                   y: e.clientY,
                 })
               }}
               title={hasDynamicPin
-                ? 'This item already has a dynamic context entry attached. Right-click to remove that entry.'
-                : 'Click to set this entry to dynamic. Ctrl-click to add a dynamic context entry alongside your current selection.'}
+                ? '此条目已附加动态上下文条目。右键点击可移除该条目。'
+                : '点击设为动态模式；按住 Ctrl 点击可在当前选择之外额外添加一个动态上下文条目。'}
               className={`text-[11px] rounded px-2 py-1 border transition-colors flex-shrink-0 ${
                 selection.mode === 'dynamic'
                   ? 'border-amber-500 bg-amber-900/40 text-amber-100'
@@ -821,24 +821,24 @@ const ChainRangeSelector = forwardRef(function ChainRangeSelector({
                     : 'border-zinc-700 bg-zinc-800/40 text-zinc-300 hover:bg-zinc-700/60'
               }`}
             >
-              Dynamically match the conversation's current scene
+              动态匹配会话当前场景
             </button>
             <div className="text-[10px] text-zinc-500">
-              When dynamic, this context follows whatever scene the conversation is currently reading from (or starts from the {item.kind === 'entity' ? 'entity\'s initial state' : 'object\'s initial state'} when no scene is active).
+              启用动态模式时，此上下文会随会话当前读取的场景自动更新（若无激活场景，则从{item.kind === 'entity' ? '实体的初始状态' : '对象的初始状态'}开始）。
               {hasDynamicPin && (
-                <> A dynamic entry for this item is already attached.</>
+                <> 已附加此条目的动态条目。</>
               )}
               {!hasDynamicPin && onAddDynamicPin && (
-                <> Hold <kbd className="px-1 py-px bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Ctrl</kbd> + click to add a dynamic entry alongside your current selection.</>
+                <> 按住 <kbd className="px-1 py-px bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Ctrl</kbd> + 点击可在当前选择之外额外添加动态条目。</>
               )}
             </div>
           </div>
         )}
         <div className="text-[10px] text-zinc-500">
           {singleSelect ? (
-            'Click a scene to anchor the snapshot there. Click another to move it.'
+            '点击场景以将快照锚定到该处，点击其他场景可移动锚点。'
           ) : (
-            <>Click a chain point to anchor here. Click and drag to select a range. Hold <kbd className="px-1 py-px bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Shift</kbd> while clicking to select a range from origin up to and including the clicked point. Hold <kbd className="px-1 py-px bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Ctrl</kbd> while clicking to pick multiple non-adjacent points (each becomes its own context entry on confirm). Right-click a dashed-ringed point to remove the other context entry that covers it (with a confirmation prompt).</>
+            <>点击链上节点以锚定此处；按住并拖拽可选择范围。按住 <kbd className="px-1 py-px bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Shift</kbd> 点击可选择从初始状态到所点节点的范围；按住 <kbd className="px-1 py-px bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Ctrl</kbd> 点击可多选不相邻节点（确认后各自生成独立的上下文条目）。右键点击带虚线环的节点可移除覆盖该点的其他上下文条目（会弹出确认提示）。</>
           )}
         </div>
       </div>
@@ -939,27 +939,27 @@ function _runToPin(base, chainIds, startIdx, endIdx) {
 
 // Writer-facing summary of the current selection state.
 function _describeSelection(selection, chainIds, nodes, originNodeId, finalNodeId) {
-  if (selection.mode === 'dynamic') return 'Will be dynamic (follows the conversation\'s current scene).'
-  if (selection.pickIds.length === 0) return 'Click a point on the timeline to anchor here.'
+  if (selection.mode === 'dynamic') return '将设为动态模式（随会话当前场景自动更新）。'
+  if (selection.pickIds.length === 0) return '点击时间线上的节点以锚定此处。'
   function _labelFor(id) {
-    if (id === originNodeId) return 'Origin'
-    if (id === finalNodeId && chainIds.length > 1) return 'Final'
+    if (id === originNodeId) return '初始状态'
+    if (id === finalNodeId && chainIds.length > 1) return '最终状态'
     const node = (nodes || []).find((n) => n.id === id)
-    if (!node) return '(missing)'
-    if (node.type === 'sceneNode') return node.data?.title || 'Untitled scene'
-    if (node.type === 'entityNode' && node.data?.is_modifier) return 'Modifier'
-    return '(chain point)'
+    if (!node) return '（已缺失）'
+    if (node.type === 'sceneNode') return node.data?.title || '未命名场景'
+    if (node.type === 'entityNode' && node.data?.is_modifier) return '变更节点'
+    return '（链节点）'
   }
   if (selection.mode === 'single') {
-    return `Anchored at "${_labelFor(selection.pickIds[0])}".`
+    return `已锚定至“${_labelFor(selection.pickIds[0])}”。`
   }
   if (selection.mode === 'range') {
     const sorted = selection.pickIds
       .map((id) => ({ id, idx: chainIds.indexOf(id) }))
       .filter((x) => x.idx >= 0)
       .sort((a, b) => a.idx - b.idx)
-    if (sorted.length === 0) return 'Click a point on the timeline to anchor here.'
-    return `Range across ${sorted.length} points: "${_labelFor(sorted[0].id)}" → "${_labelFor(sorted[sorted.length - 1].id)}".`
+    if (sorted.length === 0) return '点击时间线上的节点以锚定此处。'
+    return `范围覆盖 ${sorted.length} 个节点：“${_labelFor(sorted[0].id)}” → “${_labelFor(sorted[sorted.length - 1].id)}”。`
   }
   if (selection.mode === 'multi') {
     const idxes = selection.pickIds
@@ -972,7 +972,7 @@ function _describeSelection(selection, chainIds, nodes, originNodeId, finalNodeI
       if (i !== prev + 1) runs += 1
       prev = i
     }
-    return `${idxes.length} points selected; will commit as ${runs} separate context entries on confirm.`
+    return `已选择 ${idxes.length} 个节点；确认后将提交为 ${runs} 个独立的上下文条目。`
   }
-  return 'Click a point on the timeline to anchor here.'
+  return '点击时间线上的节点以锚定此处。'
 }

@@ -101,8 +101,8 @@ export default function SectionCreationChooser({
   }
 
   const sectionLabel = hasSelection
-    ? 'Create Section from selection'
-    : 'Insert empty Section'
+    ? '将选中内容创建为分节'
+    : '插入空分节'
 
   // Clipboard actions. Cut + Copy read the editor's current selection
   // as plain text (block boundaries become `\n`) and write to the
@@ -156,25 +156,25 @@ export default function SectionCreationChooser({
       {showClipboardActions && (
         <>
           <ClipboardRow
-            label="Cut"
+            label="剪切"
             disabled={!hasSelection || readOnly}
             onClick={handleCut}
-            disabledTitle={readOnly ? 'Editor is read-only' : 'Select text to cut'}
-            enabledTitle="Cut the selected text to the clipboard"
+            disabledTitle={readOnly ? '编辑器为只读状态' : '请先选中要剪切的文本'}
+            enabledTitle="将选中文本剪切至剪贴板"
           />
           <ClipboardRow
-            label="Copy"
+            label="复制"
             disabled={!hasSelection}
             onClick={handleCopy}
-            disabledTitle="Select text to copy"
-            enabledTitle="Copy the selected text to the clipboard"
+            disabledTitle="请先选中要复制的文本"
+            enabledTitle="将选中文本复制至剪贴板"
           />
           <ClipboardRow
-            label="Paste"
+            label="粘贴"
             disabled={readOnly}
             onClick={handlePaste}
-            disabledTitle="Editor is read-only"
-            enabledTitle="Paste from the clipboard"
+            disabledTitle="编辑器为只读状态"
+            enabledTitle="从剪贴板粘贴"
           />
           <div className="my-1 border-t border-zinc-700/60" />
         </>
@@ -192,19 +192,19 @@ export default function SectionCreationChooser({
         type="button"
         className="w-full text-left px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-700"
         onClick={handleCreateIpb}
-        title="Insert an Inline Prompt Block at this point"
+        title="在此处插入行内提示块"
         data-help-region="editor-block-menu:create_inline_prompt"
       >
-        Insert Inline Prompt Block
+        插入行内提示块
       </button>
       {showClipboardActions && (
         <>
           <div className="my-1 border-t border-zinc-700/60" />
           <div
             className="px-3 py-1 text-[10px] text-zinc-500 leading-snug"
-            title="No browser exposes spell-check suggestions to web apps, so we can't include them in this menu. Hold Shift while right-clicking to bypass this menu and use the browser's native one."
+            title="浏览器未向网页应用开放拼写检查建议，因此无法在此菜单中提供。按住 Shift 并右键点击可绕过此菜单，使用浏览器原生右键菜单。"
           >
-            Tip: Shift+Right-click for the browser's spell-check menu.
+            提示：按住 Shift + 右键点击可打开浏览器拼写检查菜单。
           </div>
         </>
       )}

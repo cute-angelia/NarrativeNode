@@ -117,19 +117,19 @@ import ProjectCard from '../library/ProjectCard'
  * UI surface, not here.
  */
 const PAGES = [
-  { id: 'badges', label: 'Badges', Component: BadgeCatalogue },
-  { id: 'awareness', label: 'Awareness', Component: AwarenessCataloguePage },
-  { id: 'subChips', label: 'Sub-chips', Component: SubChipsPage },
-  { id: 'popups', label: 'Popups', Component: PopupCatalogue },
-  { id: 'storyOrder', label: 'Story Order', Component: StoryOrderPage },
-  { id: 'portSemantics', label: 'Port Semantics', Component: PortSemanticsPreview },
-  { id: 'phase1_22', label: 'C&M Mockups', Component: Phase1_22MockupsPage },
-  { id: 'phase1_23', label: 'Time', Component: Phase1_23TimePage },
-  { id: 'chatPayloads', label: 'Chat Payloads', Component: ChatPayloadsPage },
-  { id: 'uiIdeation', label: 'UI Ideation', Component: UiDesignIdeationPage },
-  { id: 'library', label: 'Library', Component: LibraryCardPage },
+  { id: 'badges', label: '徽章', Component: BadgeCatalogue },
+  { id: 'awareness', label: '认知', Component: AwarenessCataloguePage },
+  { id: 'subChips', label: '子标签', Component: SubChipsPage },
+  { id: 'popups', label: '弹窗', Component: PopupCatalogue },
+  { id: 'storyOrder', label: '故事顺序', Component: StoryOrderPage },
+  { id: 'portSemantics', label: '端口语义', Component: PortSemanticsPreview },
+  { id: 'phase1_22', label: '处境与动机原型', Component: Phase1_22MockupsPage },
+  { id: 'phase1_23', label: '时间', Component: Phase1_23TimePage },
+  { id: 'chatPayloads', label: '对话载荷', Component: ChatPayloadsPage },
+  { id: 'uiIdeation', label: 'UI 构想', Component: UiDesignIdeationPage },
+  { id: 'library', label: '项目库', Component: LibraryCardPage },
   // Keep "Nest" LAST — it must always remain the right-most tab.
-  { id: 'nest', label: 'Nest', Component: NestPage },
+  { id: 'nest', label: '彩蛋嵌套', Component: NestPage },
 ]
 
 // Phase 1.22j — Dev Settings tab id. Rendered separately from PAGES
@@ -161,7 +161,7 @@ export default function DevPreviewPanel() {
       >
         <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-700 flex-shrink-0">
           <div className="flex items-center gap-3">
-            <span className="text-sm text-zinc-400 uppercase tracking-wider">Dev Panel</span>
+            <span className="text-sm text-zinc-400 uppercase tracking-wider">开发面板</span>
             <div className="flex items-center gap-1">
               {/* Phase 1.22j — Dev Settings tab. Special-cased so it
                   carries its own visual treatment (narrow, gear icon,
@@ -171,7 +171,7 @@ export default function DevPreviewPanel() {
               <button
                 key={DEV_SETTINGS_PAGE_ID}
                 onClick={() => setActivePageId(DEV_SETTINGS_PAGE_ID)}
-                title="Dev Settings"
+                title="开发设置"
                 className={`w-7 h-6 flex items-center justify-center rounded transition-colors ${
                   activePageId === DEV_SETTINGS_PAGE_ID
                     ? 'bg-accent-600 text-white'
@@ -201,7 +201,7 @@ export default function DevPreviewPanel() {
           <button
             onClick={close}
             className="text-zinc-500 hover:text-zinc-200 text-lg leading-none w-6 h-6 flex items-center justify-center rounded hover:bg-zinc-800"
-            title="Close (Ctrl + `)"
+            title="关闭 (Ctrl + `)"
           >
             ×
           </button>

@@ -100,17 +100,17 @@ export default function IntensitySlider({ level, onChange, discBg = 'bg-zinc-900
     <div className="space-y-1" data-help-region="entity-attributes:content">
       {/* Row 1 — header + animated current-state badge + text + clear */}
       <div className="flex items-center gap-2">
-        <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Intensity</span>
+        <span className="text-[10px] text-zinc-500 uppercase tracking-wider">强度</span>
         <IntensityBadge level={displayLevel} size={headerBadgeSize} />
         <span className="text-[10px] text-zinc-300">
-          {displayLevel == null ? 'Unset' : INTENSITY_LABELS[displayLevel]}
+          {displayLevel == null ? '未设置' : INTENSITY_LABELS[displayLevel]}
         </span>
         {level != null && (
           <button
             type="button"
             onClick={() => onChange(null)}
             className="ml-auto text-[10px] text-zinc-500 hover:text-zinc-200 leading-none px-1"
-            title="Clear (back to unset)"
+            title="清除（恢复为未设置）"
           >
             ×
           </button>

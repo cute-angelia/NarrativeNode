@@ -110,7 +110,7 @@ function highlightText(text, regex, lookup, accentColor, keyPrefix) {
             textUnderlineOffset: 2,
             cursor: 'help',
           }}
-          title={`Ambiguous match — could be any of: ${names}`}
+          title={`名称歧义匹配 — 可能是以下对象之一：${names}`}
           data-ambiguous="true"
           data-ambiguous-ids={ids}
           data-ambiguous-types={kinds}

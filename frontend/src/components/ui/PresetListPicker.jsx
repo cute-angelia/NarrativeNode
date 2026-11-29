@@ -112,7 +112,7 @@ export default function PresetListPicker({ value, onChange, anchorEl, isOpen, on
     <div
       ref={popoverRef}
       role="dialog"
-      aria-label="Select preset list"
+      aria-label="选择预设列表"
       data-nested-modal="true"
       data-help-region="preset-list-picker:popover"
       onMouseDown={(e) => e.stopPropagation()}
@@ -131,7 +131,7 @@ export default function PresetListPicker({ value, onChange, anchorEl, isOpen, on
           ref={searchRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search lists…"
+          placeholder="搜索列表…"
           className="w-full px-2 py-1 text-xs bg-zinc-800 border border-zinc-600 rounded focus:outline-none focus:border-accent-500 text-zinc-200 placeholder-zinc-600"
           data-help-region="preset-list-picker:search"
         />
@@ -144,12 +144,12 @@ export default function PresetListPicker({ value, onChange, anchorEl, isOpen, on
             className="w-full flex items-center gap-2 px-2 py-1 rounded text-left hover:bg-zinc-800 transition-colors"
             onClick={() => select(null)}
           >
-            <span className="text-[11px] text-zinc-500 italic flex-1">None</span>
+            <span className="text-[11px] text-zinc-500 italic flex-1">无</span>
           </button>
         )}
         {filtered.length === 0 && (
           <p className="px-2 py-1.5 text-[11px] text-zinc-600 italic">
-            {query ? 'No matching lists' : 'No preset lists yet'}
+            {query ? '无匹配列表' : '暂无预设列表'}
           </p>
         )}
         {filtered.map((pl) => {
@@ -185,7 +185,7 @@ export default function PresetListPicker({ value, onChange, anchorEl, isOpen, on
                 if (e.key === 'Enter') { e.preventDefault(); newValueRef.current?.focus() }
                 if (e.key === 'Escape') { e.stopPropagation(); setCreating(false) }
               }}
-              placeholder="List name…"
+              placeholder="列表名称…"
               className="w-full px-2 py-0.5 text-[11px] bg-zinc-800 border border-zinc-600 rounded focus:outline-none focus:border-accent-500 text-zinc-200"
             />
             {/* Value chips */}
@@ -213,7 +213,7 @@ export default function PresetListPicker({ value, onChange, anchorEl, isOpen, on
                   if (e.key === 'Enter') { e.preventDefault(); commitNewValue() }
                   if (e.key === 'Escape') { e.stopPropagation(); setCreating(false) }
                 }}
-                placeholder="Add value, press Enter…"
+                placeholder="添加预设值，按 Enter 确认…"
                 className="flex-1 px-2 py-0.5 text-[11px] bg-zinc-800 border border-zinc-600 rounded focus:outline-none focus:border-accent-500 text-zinc-200"
               />
               <button
@@ -229,7 +229,7 @@ export default function PresetListPicker({ value, onChange, anchorEl, isOpen, on
                 disabled={!newName.trim()}
                 className="flex-1 px-2 py-0.5 text-[11px] bg-accent-700 hover:bg-accent-600 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded"
               >
-                Create
+                创建
               </button>
               <button
                 onClick={() => setCreating(false)}
@@ -243,7 +243,7 @@ export default function PresetListPicker({ value, onChange, anchorEl, isOpen, on
             className="w-full text-left text-[11px] text-accent-400 hover:text-accent-300 transition-colors py-0.5"
             data-help-region="preset-list-picker:create_new"
           >
-            ✚ Create new list…
+            ✚ 创建新列表…
           </button>
         )}
       </div>

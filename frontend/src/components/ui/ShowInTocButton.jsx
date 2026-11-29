@@ -35,10 +35,10 @@ export default function ShowInTocButton({ type, id, accentColour = '#71717a', ty
     setTocFilter(type, id)
   }
 
-  const labelText = typeLabel || 'entry'
+  const labelText = typeLabel || '条目'
   const tooltip = isActive
-    ? 'Hide the Table of Contents.'
-    : `Show this ${labelText}'s scenes in the Table of Contents.`
+    ? '隐藏目录。'
+    : `在目录中显示此${labelText}的场景。`
 
   const dims = size === 'sm'
     ? { box: 20, icon: 12 }

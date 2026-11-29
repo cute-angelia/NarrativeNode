@@ -44,7 +44,7 @@ export default function RelationshipHistoryChangeChip({
 }) {
   const { relationship, change } = entry
   const hasName = !!(relationship?.name && String(relationship.name).trim().length > 0)
-  const relName = hasName ? relationship.name.trim() : 'Relationship'
+  const relName = hasName ? relationship.name.trim() : '关系'
   // Build the participants-fallback label for un-named relationships
   // so the chip reads as e.g. "Alice & Bob" rather than the generic
   // word "Relationship". Mirrors the internal `RelChip` pattern in
@@ -56,7 +56,7 @@ export default function RelationshipHistoryChangeChip({
         .filter((c) => c.action === 'join')
         .map((c) => c.entity_id)
     ))
-    if (joinIds.length === 0) return '(no participants)'
+    if (joinIds.length === 0) return '(无参与者)'
     return (
       <ParticipantsFallbackLabel
         participants={joinIds.map((id) => ({ entity_id: id }))}
@@ -91,24 +91,24 @@ export default function RelationshipHistoryChangeChip({
     return <FallbackSubChip kind={`relhistory:${change.type ?? 'unknown'}`} payload={{ relationship: relationship?.name ?? null, change }} />
   }
   const fieldLabel = (
-    change.type === 'perception' ? 'Perception'
-    : change.type === 'alias'    ? 'Alias'
-    : change.type === 'role'     ? 'Role'
-    : change.type === 'hierarchy' ? 'Hierarchy'
-    : change.type === 'name'     ? 'Name'
-    : change.type === 'description' ? 'Description'
+    change.type === 'perception' ? '观感'
+    : change.type === 'alias'    ? '别名'
+    : change.type === 'role'     ? '职责'
+    : change.type === 'hierarchy' ? '层级'
+    : change.type === 'name'     ? '名称'
+    : change.type === 'description' ? '描述'
     : ''
   )
   const leading = (() => {
     if (isParticipant) {
       return change.action === 'join'
-        ? <ActionEventBadge action="add"    label="JOINED" />
-        : <ActionEventBadge action="remove" label="LEFT" />
+        ? <ActionEventBadge action="add"    label="加入" />
+        : <ActionEventBadge action="remove" label="离开" />
     }
     if (isExistence) {
       return change.action === 'activate'
-        ? <ActionEventBadge action="add"    label="STARTED" />
-        : <ActionEventBadge action="remove" label="ENDED" />
+        ? <ActionEventBadge action="add"    label="开始" />
+        : <ActionEventBadge action="remove" label="结束" />
     }
     return <ActionGlyphBadge action="modify" />
   })()
@@ -203,7 +203,7 @@ export default function RelationshipHistoryChangeChip({
     <div className="space-y-0.5">
       {oldStr != null && (
         <div>
-          <span className="text-zinc-500">{fieldLabel} (was):</span>{' '}
+          <span className="text-zinc-500">{fieldLabel}（原）：</span>{' '}
           <span className={italic ? 'text-zinc-400 italic line-through' : 'text-zinc-400 line-through'}>
             {italic ? `"${oldStr}"` : oldStr}
           </span>
@@ -211,7 +211,7 @@ export default function RelationshipHistoryChangeChip({
       )}
       {newStr != null && (
         <div>
-          <span className="text-zinc-500">{fieldLabel}:</span>{' '}
+          <span className="text-zinc-500">{fieldLabel}：</span>{' '}
           <span className={italic ? 'text-zinc-200 italic' : 'text-zinc-200'}>
             {italic ? `"${newStr}"` : newStr}
           </span>
@@ -244,7 +244,7 @@ export default function RelationshipHistoryChangeChip({
           type: 'entity_profile',
           entityId: change.entity_id,
           ...(refStr.startsWith('data:') ? { url: refStr } : { fileRef: refStr }),
-          entityName: (resolveNameAtAnchor && resolveNameAtAnchor(change.entity_id)) || ent.name || '(unnamed)',
+          entityName: (resolveNameAtAnchor && resolveNameAtAnchor(change.entity_id)) || ent.name || '(未命名)',
           entityColour: colour,
         } : undefined}
       >
@@ -263,7 +263,7 @@ export default function RelationshipHistoryChangeChip({
         {TYPE_ICONS[ent.type] || '★'}
       </span>
     )
-    const name = (resolveNameAtAnchor && resolveNameAtAnchor(change.entity_id)) || ent.name || '(unnamed)'
+    const name = (resolveNameAtAnchor && resolveNameAtAnchor(change.entity_id)) || ent.name || '(未命名)'
     return (
       <span className="inline-flex items-center gap-1 min-w-0">
         {avatar}

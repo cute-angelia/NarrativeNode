@@ -26,25 +26,25 @@ const ROLE_STYLES = {
   system: {
     border: 'border-amber-700/40',
     bg: 'bg-amber-900/10',
-    label: 'System',
+    label: '系统',
     labelColour: 'text-amber-300',
   },
   system_context: {
     border: 'border-amber-700/40',
     bg: 'bg-amber-900/10',
-    label: 'System (context)',
+    label: '系统（上下文）',
     labelColour: 'text-amber-300',
   },
   user: {
     border: 'border-accent-700/40',
     bg: 'bg-accent-900/10',
-    label: 'User',
+    label: '用户',
     labelColour: 'text-accent-300',
   },
   assistant: {
     border: 'border-zinc-600',
     bg: 'bg-zinc-800/60',
-    label: 'Assistant',
+    label: '助手',
     labelColour: 'text-zinc-300',
   },
 }
@@ -60,9 +60,9 @@ function _stringifyContent(content) {
       .map((part) => {
         if (typeof part === 'string') return part
         if (part && typeof part.text === 'string') return part.text
-        if (part && part.type === 'image_url') return '[image]'
-        if (part && part.type === 'image') return '[image]'
-        if (part && part.type === 'file') return part.filename ? `[file: ${part.filename}]` : '[file]'
+        if (part && part.type === 'image_url') return '[图片]'
+        if (part && part.type === 'image') return '[图片]'
+        if (part && part.type === 'file') return part.filename ? `[文件：${part.filename}]` : '[文件]'
         return ''
       })
       .filter(Boolean)
@@ -122,7 +122,7 @@ export default function WirePayloadPreview({
       <div className="flex-shrink-0 flex items-center gap-3 border-b border-zinc-700 px-3 py-1.5">
         {modeToggleAvailable && onModeChange && (
           <div className="flex items-center gap-1 text-[11px]" data-help-region="wire-payload-preview:scope_toggle">
-            <span className="text-zinc-500">Show:</span>
+            <span className="text-zinc-500">显示：</span>
             <button
               type="button"
               onClick={() => onModeChange('single')}
@@ -132,7 +132,7 @@ export default function WirePayloadPreview({
                   : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
               }`}
             >
-              Just this message
+              仅当前消息
             </button>
             <button
               type="button"
@@ -143,12 +143,12 @@ export default function WirePayloadPreview({
                   : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
               }`}
             >
-              Message + history
+              消息 + 历史记录
             </button>
           </div>
         )}
         <div className="ml-auto flex items-center gap-1 text-[11px]" data-help-region="wire-payload-preview:view_mode">
-          <span className="text-zinc-500">View:</span>
+          <span className="text-zinc-500">视图：</span>
           <button
             type="button"
             onClick={() => onViewModeChange('markdown')}
@@ -169,7 +169,7 @@ export default function WirePayloadPreview({
                 : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
             }`}
           >
-            Raw
+            原文
           </button>
         </div>
       </div>
@@ -177,11 +177,11 @@ export default function WirePayloadPreview({
       {/* Scrolling bubble list */}
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2" data-help-region="wire-payload-preview:messages">
         {!payload && (
-          <div className="text-xs text-zinc-500 italic">Computing preview…</div>
+          <div className="text-xs text-zinc-500 italic">正在计算预览…</div>
         )}
         {payload && bubbles.length === 0 && (
           <div className="text-xs text-zinc-500 italic">
-            No wire content. The send would fire with an empty payload.
+            无传输载荷内容。本次发送将以空载荷发出。
           </div>
         )}
         {bubbles.map((b) => (
@@ -193,10 +193,10 @@ export default function WirePayloadPreview({
       {payload && (payload.reasoningLevel || payload.reasoningSummary) && (
         <div className="flex-shrink-0 border-t border-zinc-700 px-3 py-1.5 text-[11px] text-zinc-400 flex items-center gap-3">
           {payload.reasoningLevel && (
-            <span>Reasoning: <span className="text-zinc-200">{payload.reasoningLevel}</span></span>
+            <span>推理强度：<span className="text-zinc-200">{payload.reasoningLevel}</span></span>
           )}
           {payload.reasoningSummary && (
-            <span>Verbosity: <span className="text-zinc-200">{payload.reasoningSummary}</span></span>
+            <span>详略程度：<span className="text-zinc-200">{payload.reasoningSummary}</span></span>
           )}
         </div>
       )}

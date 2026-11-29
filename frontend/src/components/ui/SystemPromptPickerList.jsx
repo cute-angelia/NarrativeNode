@@ -76,9 +76,9 @@ export default function SystemPromptPickerList({
   defaultPromptId,
   onPick,
   showNoPromptOption = true,
-  noPromptLabel = 'No system prompt',
+  noPromptLabel = '无系统提示词',
   filterThreshold = 0,
-  emptyMessage = 'No prompts available.',
+  emptyMessage = '暂无可用提示词。',
   controlledOpenKey,
   onOpenKeyChange,
   onSetDefault,
@@ -193,7 +193,7 @@ export default function SystemPromptPickerList({
             type="search"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter…"
+            placeholder="筛选…"
             className="w-full text-[11px] px-1.5 py-0.5 rounded border border-zinc-700 bg-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
             onClick={(e) => e.stopPropagation()}
             data-help-region="system-prompt-picker:filter"
@@ -214,7 +214,7 @@ export default function SystemPromptPickerList({
         </div>
       )}
       {filteredGroups.length === 0 ? (
-        <div className="px-2.5 py-2 text-zinc-500 italic">No matches.</div>
+        <div className="px-2.5 py-2 text-zinc-500 italic">无匹配项。</div>
       ) : (
         filteredGroups.map((g) => {
           const expanded = f ? true : openKey === g.key
@@ -225,7 +225,7 @@ export default function SystemPromptPickerList({
                 type="button"
                 onClick={() => toggleGroup(g.key)}
                 className="w-full flex items-center gap-1.5 px-2.5 py-0.5 text-left hover:bg-zinc-800/60 transition-colors"
-                title={expanded ? 'Collapse' : 'Expand'}
+                title={expanded ? '收起' : '展开'}
               >
                 <span className="text-zinc-400 text-[9px] w-3 flex-shrink-0">{expanded ? '▾' : '▸'}</span>
                 <span
@@ -233,10 +233,10 @@ export default function SystemPromptPickerList({
                   style={{ backgroundColor: colour }}
                 />
                 <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider flex-1 min-w-0 truncate">
-                  {g.name === null ? 'Uncategorized' : g.name}
+                  {g.name === null ? '未分类' : g.name}
                   {g.orphan && (
                     <span className="ml-1.5 text-[8px] text-amber-300 normal-case tracking-normal italic">
-                      (orphan)
+                      （孤立分组）
                     </span>
                   )}
                 </span>
@@ -254,7 +254,7 @@ export default function SystemPromptPickerList({
                         : 'text-zinc-200 hover:bg-zinc-800'
                     }`}
                     onClick={() => onPick(p.id)}
-                    title={p.prompt ? p.prompt.slice(0, 200) : '(empty prompt body)'}
+                    title={p.prompt ? p.prompt.slice(0, 200) : '（提示词内容为空）'}
                     data-help-region="system-prompt-picker:prompt_row"
                   >
                     <span className="text-[10px] flex-shrink-0 w-3 text-center">{isActive ? '●' : ''}</span>
@@ -264,9 +264,9 @@ export default function SystemPromptPickerList({
                         type="button"
                         onClick={(e) => { e.stopPropagation(); onSetDefault(isDefault ? null : p.id, e) }}
                         title={isDefault
-                          ? 'Default system prompt for this surface. Click to clear.'
-                          : 'Set as the default system prompt for this surface.'}
-                        aria-label={isDefault ? 'Clear default system prompt' : 'Set as default system prompt'}
+                          ? '当前界面的默认系统提示词。点击取消默认。'
+                          : '设为当前界面的默认系统提示词。'}
+                        aria-label={isDefault ? '取消默认系统提示词' : '设为默认系统提示词'}
                         className={`flex-shrink-0 text-[12px] leading-none w-4 h-4 flex items-center justify-center rounded hover:bg-zinc-700 ${
                           isDefault ? 'text-amber-300' : 'text-zinc-600 hover:text-amber-300'
                         }`}
@@ -276,8 +276,8 @@ export default function SystemPromptPickerList({
                     ) : isDefault && (
                       <span
                         className="text-[10px] text-amber-300 flex-shrink-0"
-                        title="Default for this surface"
-                        aria-label="Default"
+                        title="当前界面的默认"
+                        aria-label="默认"
                       >★</span>
                     )}
                   </div>

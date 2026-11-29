@@ -33,6 +33,21 @@ import { timeUnitName } from '../../utils/calendarConventions'
 
 const UNIT_OPTIONS = ['minutes', 'hours', 'days', 'weeks']
 
+const DEFAULT_UNIT_ZH = {
+  Minutes: '分钟',
+  Minute: '分钟',
+  Hours: '小时',
+  Hour: '小时',
+  Days: '天',
+  Day: '天',
+  Weeks: '周',
+  Week: '周',
+  minutes: '分钟',
+  hours: '小时',
+  days: '天',
+  weeks: '周',
+}
+
 export default function TimeSinceLastSceneField({
   value,
   onChange,
@@ -59,7 +74,7 @@ export default function TimeSinceLastSceneField({
   if (disabled || isFirstScene) {
     return (
       <div className="text-[11px] text-zinc-500 italic" data-help-region={dataHelpRegion}>
-        This is the first POV scene of the story — no prior scene to be 'since'.
+        这是故事中的第一个 POV 场景 — 没有可参照的“上一场景”。
       </div>
     )
   }
@@ -107,13 +122,13 @@ export default function TimeSinceLastSceneField({
           onChange={onValueInput}
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
           placeholder="0"
-          aria-label="Extra time to add since last scene — value"
+          aria-label="距上一场景的额外间隔时间 — 数值"
           className="w-20 h-7 text-sm text-center rounded-md bg-transparent border border-zinc-700 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-sky-600"
         />
         <select
           value={currentUnit}
           onChange={onUnitChange}
-          aria-label="Extra time to add since last scene — unit"
+          aria-label="距上一场景的额外间隔时间 — 单位"
           className="h-7 text-sm rounded-md bg-zinc-900 border border-zinc-700 text-zinc-100 focus:outline-none focus:border-sky-600 pl-2 pr-7 appearance-none bg-no-repeat"
           style={{
             backgroundImage:
@@ -121,22 +136,23 @@ export default function TimeSinceLastSceneField({
             backgroundPosition: 'right 6px center',
           }}
         >
-          {UNIT_OPTIONS.map((u) => (
+          {UNIT_OPTIONS.map((u) => {
             // Backend `TimeDelta.unit` is plural ('minutes'/'hours'/
             // 'days'/'weeks'), but the calendar provider keys
             // `timeUnits` by singular ('minute'/'hour'/'day'/'week').
             // Strip the trailing 's' to bridge them.
-            <option key={u} value={u}>{timeUnitName(u.replace(/s$/, '')) || u}</option>
-          ))}
+            const rawUnit = timeUnitName(u.replace(/s$/, '')) || u
+            return <option key={u} value={u}>{DEFAULT_UNIT_ZH[rawUnit] || rawUnit}</option>
+          })}
         </select>
         {hasOverride && (
           <button
             type="button"
             onClick={() => onChange(null)}
             className="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors select-none"
-            title="Remove the extra time — back to the inferred floor"
+            title="移除额外间隔时间 — 恢复为自动推算的时间下限"
           >
-            clear
+            清除
           </button>
         )}
       </div>
@@ -156,7 +172,7 @@ export default function TimeSinceLastSceneField({
           )}
           {!hasOverride && (
             <div className="italic text-[10px] text-zinc-600">
-              Pin a value above to extend the gap further; leave blank to use the floor as-is.
+              在上方固定一个数值可进一步延长间隔；留空则按时间下限计算。
             </div>
           )}
         </div>
@@ -167,17 +183,17 @@ export default function TimeSinceLastSceneField({
         <div className="text-[11px] text-zinc-500 leading-snug space-y-0.5">
           {floorDisplay != null && (
             <div>
-              Floor: <span className="text-zinc-300">{floorDisplay}</span>
+              时间下限：<span className="text-zinc-300">{floorDisplay}</span>
             </div>
           )}
           {hasOverride && effectiveDisplay != null && (
             <div>
-              Effective: <span className="text-zinc-300">{effectiveDisplay}</span>
+              实际生效：<span className="text-zinc-300">{effectiveDisplay}</span>
             </div>
           )}
           {!hasOverride && (
             <div className="italic">
-              Blank = no override. The walker uses the floor as-is.
+              留空表示不覆写，时间推算将直接采用下限值。
             </div>
           )}
         </div>

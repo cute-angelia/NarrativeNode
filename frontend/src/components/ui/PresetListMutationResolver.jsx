@@ -78,7 +78,7 @@ export default function PresetListMutationResolver({
           type:         'relationship_role',
           relId:        rel.id,
           entityId,
-          relName:      rel.name || 'Relationship',
+          relName:      rel.name || '关系',
           entityName:   findEntity(entitiesState, entityId)?.name || entityId,
           currentValue: role.value,
         })
@@ -92,7 +92,7 @@ export default function PresetListMutationResolver({
           relId:        rel.id,
           entityId:     ch.entity_id,
           nodeId:       ch.node_id,
-          relName:      rel.name || 'Relationship',
+          relName:      rel.name || '关系',
           entityName:   findEntity(entitiesState, ch.entity_id)?.name || ch.entity_id,
           currentValue: ch.new_role.value,
         })
@@ -257,25 +257,25 @@ export default function PresetListMutationResolver({
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-zinc-700">
           <div>
             <h2 className="text-sm font-semibold text-zinc-100">
-              {isDelete ? 'Preset list deleted' : 'Preset list value removed'}
+              {isDelete ? '预设列表已删除' : '预设列表值已移除'}
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
               {isDelete
-                ? <>"{listName}" is being deleted. </>
-                : <>{removedValues.map((v) => `"${v}"`).join(', ')} removed from "{listName}". </>
+                ? <>即将删除“{listName}”。</>
+                : <>正在从“{listName}”中移除 {removedValues.map((v) => `“${v}”`).join('、')}。</>
               }
               {affectedItems.length === 0
-                ? 'No items are affected.'
-                : <>{affectedItems.length} {affectedItems.length === 1 ? 'item uses' : 'items use'} {isDelete ? 'this list' : 'this value'}.</>
+                ? '没有受影响的项目。'
+                : <>共有 {affectedItems.length} 个项目正在使用{isDelete ? '此列表' : '此值'}。</>
               }
             </p>
           </div>
-          <button onClick={onClose} className="text-zinc-500 hover:text-zinc-200 text-sm leading-none -mt-0.5">✕</button>
+          <button onClick={onClose} title="关闭" className="text-zinc-500 hover:text-zinc-200 text-sm leading-none -mt-0.5">✕</button>
         </div>
 
         {affectedItems.length === 0 ? (
           <div className="px-5 py-4">
-            <p className="text-xs text-zinc-400">No items are affected. The {isDelete ? 'list' : 'value'} can be {isDelete ? 'deleted' : 'removed'} safely.</p>
+            <p className="text-xs text-zinc-400">没有受影响的项目，可安全{isDelete ? '删除此列表' : '移除此值'}。</p>
           </div>
         ) : (
           <>
@@ -285,8 +285,8 @@ export default function PresetListMutationResolver({
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input type="radio" name="mode" value="pin" checked={mode === 'pin'} onChange={() => setMode('pin')} className="mt-0.5 accent-accent-500" />
                 <div>
-                  <span className="text-xs text-zinc-200 font-medium">Keep current values as free-form text</span>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">Each item keeps its current value but is converted from preset to plain text type. The preset list link is removed.</p>
+                  <span className="text-xs text-zinc-200 font-medium">保留当前值并转为自由文本</span>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">每个项目将保留其当前值，但属性类型会从预设转换为纯文本，并解除与预设列表的关联。</p>
                 </div>
               </label>
 
@@ -295,14 +295,14 @@ export default function PresetListMutationResolver({
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input type="radio" name="mode" value="replace" checked={mode === 'replace'} onChange={() => setMode('replace')} className="mt-0.5 accent-accent-500" />
                   <div className="flex-1 min-w-0">
-                    <span className="text-xs text-zinc-200 font-medium">Replace all with an existing value</span>
+                    <span className="text-xs text-zinc-200 font-medium">全部替换为现有值</span>
                     {mode === 'replace' && (
                       <select
                         value={replaceWith}
                         onChange={(e) => setReplaceWith(e.target.value)}
                         className="mt-1.5 block w-full bg-zinc-700 border border-zinc-600 rounded px-2 py-1 text-xs text-zinc-200 focus:outline-none focus:border-accent-500"
                       >
-                        <option value="">— choose value —</option>
+                        <option value="">— 选择值 —</option>
                         {remainingValues.map((v) => <option key={v} value={v}>{v}</option>)}
                       </select>
                     )}
@@ -315,7 +315,7 @@ export default function PresetListMutationResolver({
                 <input type="radio" name="mode" value="new" checked={mode === 'new'} onChange={() => setMode('new')} className="mt-0.5 accent-accent-500" />
                 <div className="flex-1 min-w-0">
                   <span className="text-xs text-zinc-200 font-medium">
-                    {isDelete ? 'Set all to a custom free-form value' : 'Replace all with a new value'}
+                    {isDelete ? '全部设为自定义自由文本值' : '全部替换为新值'}
                   </span>
                   {mode === 'new' && (
                     <div className="mt-1.5 space-y-1.5">
@@ -324,7 +324,7 @@ export default function PresetListMutationResolver({
                         value={newValue}
                         onChange={(e) => setNewValue(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter' && canApply && !applying) { e.preventDefault(); handleApply() } }}
-                        placeholder="New value…"
+                        placeholder="输入新值…"
                         className="block w-full bg-zinc-700 border border-zinc-600 rounded px-2 py-1 text-xs text-zinc-200 focus:outline-none focus:border-accent-500"
                       />
                       {!isDelete && (
@@ -335,7 +335,7 @@ export default function PresetListMutationResolver({
                             onChange={(e) => setAddToList(e.target.checked)}
                             className="accent-accent-500"
                           />
-                          Add "{newValue || '…'}" to the "{listName}" list
+                          将“{newValue || '…'}”添加到“{listName}”列表中
                         </label>
                       )}
                     </div>
@@ -351,8 +351,8 @@ export default function PresetListMutationResolver({
                   className="mt-0.5 accent-accent-500"
                 />
                 <div>
-                  <span className="text-xs text-zinc-200 font-medium">Resolve individually</span>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">Choose a resolution for each affected item separately.</p>
+                  <span className="text-xs text-zinc-200 font-medium">逐项处理</span>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">分别为每个受影响的项目选择处理方式。</p>
                 </div>
               </label>
             </div>
@@ -386,17 +386,17 @@ export default function PresetListMutationResolver({
                           }}
                           className="bg-zinc-700 border border-zinc-600 rounded px-1.5 py-0.5 text-[11px] text-zinc-200 focus:outline-none"
                         >
-                          <option value="pin">Keep as free-form</option>
+                          <option value="pin">保留为自由文本</option>
                           {!isDelete && remainingValues.map((v) => (
-                            <option key={v} value={v}>Replace: "{v}"</option>
+                            <option key={v} value={v}>替换为：“{v}”</option>
                           ))}
-                          <option value="__new__">Custom value…</option>
+                          <option value="__new__">自定义值…</option>
                         </select>
                         {r.mode === 'new' && (
                           <input
                             value={r.value}
                             onChange={(e) => setPerItem((p) => ({ ...p, [item.id]: { ...p[item.id], value: e.target.value } }))}
-                            placeholder="value…"
+                            placeholder="输入值…"
                             className="w-24 bg-zinc-700 border border-zinc-600 rounded px-1.5 py-0.5 text-[11px] text-zinc-200 focus:outline-none focus:border-accent-500"
                           />
                         )}
@@ -416,14 +416,14 @@ export default function PresetListMutationResolver({
             disabled={applying}
             className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 rounded border border-zinc-600 hover:border-zinc-500 disabled:opacity-40"
           >
-            Cancel
+            取消
           </button>
           <button
             onClick={handleApply}
             disabled={applying || (affectedItems.length > 0 && !canApply)}
             className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded border border-accent-600 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {applying ? 'Applying…' : affectedItems.length === 0 ? 'Proceed' : 'Apply and proceed'}
+            {applying ? '正在应用…' : affectedItems.length === 0 ? '继续' : '应用并继续'}
           </button>
         </div>
       </div>

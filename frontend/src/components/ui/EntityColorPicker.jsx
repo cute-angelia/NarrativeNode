@@ -179,7 +179,7 @@ export default function EntityColorPicker({
     <div
       ref={popoverRef}
       role="dialog"
-      aria-label="Colour picker"
+      aria-label="颜色选择器"
       data-nested-modal="true"
       data-help-region="colour-picker:popover"
       // Stop mousedown from bubbling up to document-level listeners
@@ -251,7 +251,7 @@ export default function EntityColorPicker({
           style={actionButtonStyle(accentColour, '#ffffff')}
           data-help-region="colour-picker:ok"
         >
-          OK
+          确定
         </button>
         <button
           type="button"
@@ -259,7 +259,7 @@ export default function EntityColorPicker({
           style={actionButtonStyle('#27272a', '#e4e4e7')}
           data-help-region="colour-picker:cancel"
         >
-          Cancel
+          取消
         </button>
       </div>
     </div>,

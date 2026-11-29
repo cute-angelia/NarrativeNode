@@ -52,8 +52,8 @@ export default function CropModal({
   onConfirm,
   onCancel,
   busy = false,
-  title = 'Crop Image',
-  confirmLabel = 'Crop & Upload',
+  title = '裁剪图片',
+  confirmLabel = '裁剪并上传',
   aspect = 1,
   output,
 }) {
@@ -99,7 +99,7 @@ export default function CropModal({
 
         {/* Zoom slider */}
         <div className="px-4 py-3 flex items-center gap-3 border-t border-zinc-800">
-          <span className="text-xs text-zinc-500 w-8">Zoom</span>
+          <span className="text-xs text-zinc-500 w-8 whitespace-nowrap">缩放</span>
           <input
             type="range"
             min={1}
@@ -114,7 +114,7 @@ export default function CropModal({
 
         <div className="flex justify-end gap-2 px-4 py-3 border-t border-zinc-700">
           <button onClick={onCancel} className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100" data-help-region="crop-modal:cancel">
-            Cancel
+            取消
           </button>
           <button
             onClick={handleConfirm}
@@ -122,7 +122,7 @@ export default function CropModal({
             className="px-4 py-1.5 text-sm bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-50"
             data-help-region="crop-modal:confirm"
           >
-            {busy ? 'Working…' : confirmLabel}
+            {busy ? '处理中…' : confirmLabel}
           </button>
         </div>
       </div>

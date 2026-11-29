@@ -466,7 +466,7 @@ function PickerButton({
         outline: showPriorRing ? `1.5px dashed ${priorAccent}` : 'none',
         outlineOffset: showPriorRing ? '2px' : 0,
       }}
-      title={showPriorRing ? (priorTooltip || 'The previous scene is pinned here.') : undefined}
+      title={showPriorRing ? (priorTooltip || '上一场景固定在此处。') : undefined}
     >
       {label}
     </button>
@@ -510,7 +510,7 @@ function WeekdayRow({ value, onChange, weekStart = 'sunday', priorValue = null, 
             fill
             isPrior={isPrior}
             priorAccent={priorAccent}
-            priorTooltip={isPrior ? `The previous scene was on ${cal.weekdays.long[idx]}.` : null}
+            priorTooltip={isPrior ? `上一场景为${cal.weekdays.long[idx]}。` : null}
           />
         )
       })}
@@ -618,7 +618,7 @@ function MonthGrid({ value, onChange, priorValue = null, priorAccent = null }) {
             accent={DATE_ACCENT}
             isPrior={isPrior}
             priorAccent={priorAccent}
-            priorTooltip={isPrior ? `The previous scene was in ${cal.months.long[idx]}.` : null}
+            priorTooltip={isPrior ? `上一场景在${cal.months.long[idx]}。` : null}
           />
         )
       })}
@@ -650,13 +650,7 @@ function MonthGrid({ value, onChange, priorValue = null, priorAccent = null }) {
 // 22nd ... 31st. Used in the prior-spot tooltip ("the 6th") so the
 // hover reads as natural English.
 function _ordinal(n) {
-  const mod100 = n % 100
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`
-  const mod10 = n % 10
-  if (mod10 === 1) return `${n}st`
-  if (mod10 === 2) return `${n}nd`
-  if (mod10 === 3) return `${n}rd`
-  return `${n}th`
+  return `${n} 日`
 }
 
 function DayGrid({ monthIdx, value, onChange, priorValue = null, priorAccent = null }) {
@@ -692,8 +686,8 @@ function DayGrid({ monthIdx, value, onChange, priorValue = null, priorAccent = n
         }}
         title={
           [
-            showPriorRing ? `The previous scene was on the ${_ordinal(d)}.` : null,
-            isLeapDay ? 'Leap day: pick to assert Feb 29 for this scene.' : null,
+            showPriorRing ? `上一场景在 ${_ordinal(d)}。` : null,
+            isLeapDay ? '闰日：点击可将该场景固定为 2 月 29 日。' : null,
           ].filter(Boolean).join('\n') || undefined
         }
       >
@@ -758,7 +752,7 @@ function DateLatchToggle({ enabled, onToggle, label }) {
       <ToggleInput
         value={enabled}
         onCommit={onToggle}
-        title={`${enabled ? 'Disable' : 'Enable'} ${label.toLowerCase()}`}
+        title={`${enabled ? '禁用' : '启用'}${label}`}
       />
       <span className="text-xs text-zinc-300 select-none">{label}</span>
     </div>
@@ -801,9 +795,9 @@ export function DateCarousel({ state, onChange, weekStart = 'sunday', priorValue
   return (
     <div className="flex flex-col gap-3" style={{ minHeight: 240 }} data-help-region="scene-time:date">
       <div className="flex justify-center flex-wrap gap-x-6 gap-y-2">
-        <DateLatchToggle enabled={enabled.weekday} onToggle={(v) => setEnabled('weekday', v)} label="Weekday" />
-        <DateLatchToggle enabled={enabled.month}   onToggle={(v) => setEnabled('month',   v)} label="Month" />
-        <DateLatchToggle enabled={enabled.day}     onToggle={(v) => setEnabled('day',     v)} label="Specific Day" />
+        <DateLatchToggle enabled={enabled.weekday} onToggle={(v) => setEnabled('weekday', v)} label="星期" />
+        <DateLatchToggle enabled={enabled.month}   onToggle={(v) => setEnabled('month',   v)} label="月份" />
+        <DateLatchToggle enabled={enabled.day}     onToggle={(v) => setEnabled('day',     v)} label="具体日期" />
       </div>
 
       {enabled.weekday && (

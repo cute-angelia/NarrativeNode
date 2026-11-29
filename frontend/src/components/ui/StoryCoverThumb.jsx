@@ -39,12 +39,12 @@ export default function StoryCoverThumb({ onClick, className = '' }) {
       data-help-region="detail-panel:story_cover"
       onClick={onClick}
       role={interactive ? 'button' : undefined}
-      title={interactive ? 'Open Story Settings to set the cover' : undefined}
+      title={interactive ? '打开故事设置以设定封面' : undefined}
     >
       {hasCover ? (
         <img
           src={`/api/project/cover?v=${coverVersion}-${storyId || ''}`}
-          alt="Story cover"
+          alt="故事封面"
           className="w-full h-full object-cover"
           onError={() => setHasCover(false)}
         />
@@ -54,7 +54,7 @@ export default function StoryCoverThumb({ onClick, className = '' }) {
 
       {interactive && (
         <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-          <span className="text-[11px] text-white font-medium pb-2">Edit in Story Settings</span>
+          <span className="text-[11px] text-white font-medium pb-2">在故事设置中编辑</span>
         </div>
       )}
     </div>

@@ -47,8 +47,8 @@ export default function ImageCropHost() {
       onConfirm={handleConfirm}
       onCancel={handleCancel}
       busy={busy}
-      title={req.title || 'Crop Image'}
-      confirmLabel={req.confirmLabel || 'Apply'}
+      title={req.title || '裁剪图片'}
+      confirmLabel={req.confirmLabel || '应用'}
       aspect={req.aspect ?? 1}
       output={req.output}
     />

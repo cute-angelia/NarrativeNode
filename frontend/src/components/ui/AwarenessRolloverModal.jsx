@@ -25,6 +25,13 @@ import AwarenessPicker from '../entities/AwarenessPicker'
 import ToggleInput from './ToggleInput'
 import { EntityAvatar } from './IdentityBadges'
 
+const ROLLOVER_FIELD_LABELS = {
+  Name: '名称',
+  Description: '描述',
+  Colour: '颜色',
+  Attribute: '属性',
+}
+
 export default function AwarenessRolloverModal() {
   const modal = useUiStore((s) => s.awarenessRolloverModal)
   const setDraft = useUiStore((s) => s.setAwarenessRolloverDraft)
@@ -115,23 +122,23 @@ export default function AwarenessRolloverModal() {
         <div className="px-4 py-3 border-b border-zinc-700 flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <h2 className="text-sm font-semibold text-zinc-100">
-              {page.fieldLabel} has awareness tracking
+              {ROLLOVER_FIELD_LABELS[page.fieldLabel] || page.fieldLabel} 已启用认知追踪
             </h2>
             <p className="text-[11px] text-zinc-500 mt-1 leading-snug">
-              If needed adjust the awareness for your change.
+              如有需要，请针对本次变更调整各观察者的认知等级。
             </p>
           </div>
           <div
             className="flex flex-col items-end gap-1 flex-shrink-0"
-            title="When ON, this prompt opens whenever you commit a chain-anchor change to a value whose awareness layer has tracking enabled (with at least one observer). Turn OFF to commit silently. Your tracking data is preserved either way. You can turn it back on under Story Settings, Awareness checks."
+            title="开启时，每当你在链条锚点提交已启用认知追踪（且至少有一个观察者）的字段变更，都会弹出此提示。关闭后将静默提交。无论开启与否，认知追踪数据都会完整保留。你可以随时在“故事设置 → 认知检查”中重新开启。"
             data-help-region="awareness-rollover:show_checks_toggle"
           >
-            <span className="text-[9px] text-zinc-500 uppercase tracking-wider">Show Awareness checks</span>
+            <span className="text-[9px] text-zinc-500 uppercase tracking-wider">显示认知检查</span>
             <ToggleInput
               value={trackingEnabled}
               defaultValue={true}
-              onLabel="On"
-              offLabel="Off"
+              onLabel="开"
+              offLabel="关"
               onCommit={handleToggleStorySetting}
             />
           </div>
@@ -160,22 +167,22 @@ export default function AwarenessRolloverModal() {
                   <span className="inline-flex items-center gap-1.5">
                     <EntityAvatar entity={ent} size={22} />
                     <span className="text-sm font-medium" style={{ color: ent.colour || '#888888' }}>{ent.name}</span>
-                    <span className="text-sm text-zinc-500">'s</span>
+                    <span className="text-sm text-zinc-500">的</span>
                   </span>
                 )
               })()}
-              <span className="text-zinc-100 text-sm font-medium">{page.fieldLabel}</span>
+              <span className="text-zinc-100 text-sm font-medium">{ROLLOVER_FIELD_LABELS[page.fieldLabel] || page.fieldLabel}</span>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-zinc-500">Was:</span>
+              <span className="text-zinc-500">原值：</span>
               {page.oldValue == null || page.oldValue === ''
-                ? <span className="text-zinc-600 italic">(none)</span>
+                ? <span className="text-zinc-600 italic">（无）</span>
                 : <span className="text-zinc-200 break-all">{String(page.oldValue)}</span>
               }
               <span className="text-zinc-500">→</span>
-              <span className="text-zinc-500">Now:</span>
+              <span className="text-zinc-500">新值：</span>
               {page.newValue == null || page.newValue === ''
-                ? <span className="text-zinc-600 italic">(none)</span>
+                ? <span className="text-zinc-600 italic">（无）</span>
                 : <span className="text-zinc-200 break-all">{String(page.newValue)}</span>
               }
             </div>
@@ -204,7 +211,7 @@ export default function AwarenessRolloverModal() {
                 onClick={handlePrev}
                 className="px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 border border-zinc-600 rounded hover:bg-zinc-700"
               >
-                ← Prev
+                ← 上一项
               </button>
             )}
             {!isLast ? (
@@ -212,14 +219,14 @@ export default function AwarenessRolloverModal() {
                 onClick={handleNext}
                 className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded"
               >
-                Next →
+                下一项 →
               </button>
             ) : (
               <button
                 onClick={handleOK}
                 className="px-4 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded"
               >
-                OK
+                确定
               </button>
             )}
           </div>

@@ -14,6 +14,7 @@ import ImageHoverPreview from './ImageHoverPreview'
 import { TYPE_ICONS, buildParticipantNameItems, participantsFallbackLabel } from '../../utils/entityHelpers'
 import { DEFAULT_POV_COLOR } from '../../utils/povConstants'
 import { useProjectStore } from '../../store/projectStore'
+import { labelEntityType } from '../../utils/zhLabels'
 
 const REL_COLOUR = '#a78bfa'
 const SCENE_COLOUR = '#a855f7' // purple-500 — matches scene badge tint in AlertsPanel
@@ -281,7 +282,7 @@ export const ParticipantsFallbackLabel = memo(function ParticipantsFallbackLabel
       {it.name}
       {it.alias && (
         <span className="text-zinc-500 italic" style={{ fontSize: '0.85em' }}>
-          {' '}as {it.alias}
+          {' '}以「{it.alias}」身份
         </span>
       )}
     </span>
@@ -292,25 +293,25 @@ export const ParticipantsFallbackLabel = memo(function ParticipantsFallbackLabel
         {nodes.map((n, i) => (
           <span key={i}>
             {n}
-            {i < nodes.length - 1 && ', '}
+            {i < nodes.length - 1 && '、'}
           </span>
         ))}
-        {` + ${truncated} more`}
+        {` 等 +${truncated} 项`}
       </>
     )
   }
   if (nodes.length === 1) return nodes[0]
-  if (nodes.length === 2) return <>{nodes[0]} & {nodes[1]}</>
+  if (nodes.length === 2) return <>{nodes[0]} 与 {nodes[1]}</>
   const last = nodes[nodes.length - 1]
   return (
     <>
       {nodes.slice(0, -1).map((n, i) => (
         <span key={i}>
           {n}
-          {', '}
+          {i < nodes.length - 2 && '、'}
         </span>
       ))}
-      & {last}
+      {' '}与 {last}
     </>
   )
 })
@@ -535,7 +536,7 @@ export function EntityAvatarName({ entity, aliasOverride, onClick }) {
       <span className="text-zinc-100 font-medium">{entity.name}</span>
       {aliasOverride && (
         <span className="text-zinc-500 italic" style={{ fontSize: '0.85em' }}>
-          as {aliasOverride}
+          以「{aliasOverride}」身份
         </span>
       )}
     </span>
@@ -550,7 +551,7 @@ export function EntityAvatarName({ entity, aliasOverride, onClick }) {
 export function RelationshipBirthBadge({ kind, label, labelNode, onClick }) {
   const clickable = !!onClick
   const tint = kind === 'origin' ? REL_COLOUR : SCENE_COLOUR
-  const typeLabel = kind === 'origin' ? 'NEW : RELATIONSHIP' : 'SCENE'
+  const typeLabel = kind === 'origin' ? '新建 : 关系' : '场景'
   return (
     <span
       className={
@@ -607,19 +608,19 @@ export function PovStartGlyph() {
 // carries the background tint. Additional label text (e.g. `: CHARACTER`) is
 // concatenated onto `label` per-node-type by the consumer.
 const NODE_BADGE_STYLES = {
-  scene:          { label: 'SCENE',             labelCls: 'text-purple-400',  bgCls: 'bg-purple-900/30 hover:bg-purple-900/50' },
-  flashback:      { label: 'SCENE : FLASHBACK', labelCls: 'text-purple-400',  bgCls: 'bg-purple-900/30 hover:bg-purple-900/50' },
-  originEntity:   { label: 'NEW',               labelCls: 'text-green-400',   bgCls: 'bg-green-900/30 hover:bg-green-900/50'   },
-  modifierEntity: { label: 'MODIFIER',          labelCls: 'text-amber-400',   bgCls: 'bg-amber-900/30 hover:bg-amber-900/50'   },
-  originRel:      { label: 'NEW : RELATIONSHIP',labelCls: 'text-violet-400',  bgCls: 'bg-violet-900/30 hover:bg-violet-900/50' },
-  reference:      { label: 'REFERENCE',         labelCls: 'text-sky-400',     bgCls: 'bg-sky-900/30 hover:bg-sky-900/50'       },
-  group:          { label: 'GROUP',             labelCls: 'text-zinc-400',    bgCls: 'bg-zinc-800/50 hover:bg-zinc-700/60'     },
+  scene:          { label: '场景',        labelCls: 'text-purple-400',  bgCls: 'bg-purple-900/30 hover:bg-purple-900/50' },
+  flashback:      { label: '场景 : 闪回', labelCls: 'text-purple-400',  bgCls: 'bg-purple-900/30 hover:bg-purple-900/50' },
+  originEntity:   { label: '新建',        labelCls: 'text-green-400',   bgCls: 'bg-green-900/30 hover:bg-green-900/50'   },
+  modifierEntity: { label: '变更',        labelCls: 'text-amber-400',   bgCls: 'bg-amber-900/30 hover:bg-amber-900/50'   },
+  originRel:      { label: '新建 : 关系', labelCls: 'text-violet-400',  bgCls: 'bg-violet-900/30 hover:bg-violet-900/50' },
+  reference:      { label: '参考',        labelCls: 'text-sky-400',     bgCls: 'bg-sky-900/30 hover:bg-sky-900/50'       },
+  group:          { label: '分组',        labelCls: 'text-zinc-400',    bgCls: 'bg-zinc-800/50 hover:bg-zinc-700/60'     },
   // POV uses an inline style (dynamic per-story POV colour) instead of Tailwind
   // classes; `label` + `bgCls` are placeholder values not used when pov=true.
-  pov:            { label: 'POV : START',       labelCls: '',                  bgCls: '' },
+  pov:            { label: 'POV : 起点',  labelCls: '',                  bgCls: '' },
   // Fallback for nodes the component can't identify (defensive — shouldn't
   // trigger in practice).
-  unknown:        { label: 'NODE',              labelCls: 'text-zinc-400',    bgCls: 'bg-zinc-800/50 hover:bg-zinc-700/60'     },
+  unknown:        { label: '节点',        labelCls: 'text-zinc-400',    bgCls: 'bg-zinc-800/50 hover:bg-zinc-700/60'     },
 }
 
 /**
@@ -629,16 +630,16 @@ const NODE_BADGE_STYLES = {
  * derive the same label/style without rebuilding the dispatch logic.
  */
 export function resolveNodeBadge(node, entityMap) {
-  if (!node) return { style: NODE_BADGE_STYLES.unknown, name: 'Unknown node', isPov: false }
+  if (!node) return { style: NODE_BADGE_STYLES.unknown, name: '未知节点', isPov: false }
   if (node.type === 'sceneNode') {
     const style = node.data?.is_flashback ? NODE_BADGE_STYLES.flashback : NODE_BADGE_STYLES.scene
-    const name = node.data?.title || node.data?.description || 'Untitled Scene'
+    const name = node.data?.title || node.data?.description || '未命名场景'
     return { style, name, isPov: false }
   }
   if (node.type === 'entityNode') {
     const hasEntityId = !!node.data?.entity_id
     const entity = hasEntityId ? entityMap?.get(node.data.entity_id) : null
-    const typeName = entity?.type ? entity.type.toUpperCase() : ''
+    const typeName = entity?.type ? (entity.type === 'knowledge' ? '知识' : labelEntityType(entity.type)) : ''
     const base = node.data?.is_modifier ? NODE_BADGE_STYLES.modifierEntity : NODE_BADGE_STYLES.originEntity
     const style = { ...base, label: base.label + (typeName ? ` : ${typeName}` : '') }
     // Blank modifier (no entity_id yet) has no meaningful name -- render
@@ -647,16 +648,16 @@ export function resolveNodeBadge(node, entityMap) {
     // span entirely".
     let name
     if (node.data?.is_modifier) {
-      name = node.data?.name_change || entity?.name || (hasEntityId ? 'Unknown' : '')
+      name = node.data?.name_change || entity?.name || (hasEntityId ? '未知' : '')
     } else {
-      name = entity?.name || 'Unknown'
+      name = entity?.name || '未知'
     }
     return { style, name, isPov: false }
   }
   if (node.type === 'relationshipOriginNode') {
     const rels = useProjectStore.getState().relationships || []
     const rel = rels.find((r) => r.id === node.data?.relationship_id)
-    let name = 'Relationship'
+    let name = '关系'
     if (rel?.name) {
       name = rel.name
     } else if (rel) {
@@ -670,22 +671,22 @@ export function resolveNodeBadge(node, entityMap) {
         (eid) => entityMap?.get(eid),
         3,
         rel,
-      ) || 'Relationship'
+      ) || '关系'
     }
     return { style: NODE_BADGE_STYLES.originRel, name, isPov: false }
   }
   if (node.type === 'povOriginNode') {
-    return { style: NODE_BADGE_STYLES.pov, name: 'Start', isPov: true }
+    return { style: NODE_BADGE_STYLES.pov, name: '起点', isPov: true }
   }
   if (node.type === 'referenceNode') {
-    const name = node.data?.title || 'Untitled Reference'
+    const name = node.data?.title || '未命名参考'
     return { style: NODE_BADGE_STYLES.reference, name, isPov: false }
   }
   if (node.type === 'genericGroupNode') {
-    const name = node.data?.title || 'Untitled Group'
+    const name = node.data?.title || '未命名分组'
     return { style: NODE_BADGE_STYLES.group, name, isPov: false }
   }
-  return { style: NODE_BADGE_STYLES.unknown, name: node.id || 'Unknown node', isPov: false }
+  return { style: NODE_BADGE_STYLES.unknown, name: node.id || '未知节点', isPov: false }
 }
 
 /**
@@ -726,7 +727,7 @@ export function NodeBadge({ nodeId, nodes, entityMap, onClick, fallback = null }
   const clickable = !!onClick
   const baseCls = 'inline-flex items-center gap-1 px-1.5 py-0 rounded text-[10px] uppercase tracking-wide font-semibold whitespace-nowrap overflow-hidden max-w-full align-middle'
   const interactionCls = clickable ? ' cursor-pointer transition-colors' : ''
-  const title = clickable ? `Navigate to ${style.label.toLowerCase()} on canvas` : name
+  const title = clickable ? `在画布上定位到「${style.label}」` : name
 
   // POV origin node has a purpose-built glyph-style render — a miniature
   // of the POV chip from the canvas scene header, not the labeled-pill
@@ -739,7 +740,7 @@ export function NodeBadge({ nodeId, nodes, entityMap, onClick, fallback = null }
           type="button"
           className="inline-flex items-center gap-0 p-0 bg-transparent border-0 cursor-pointer align-middle"
           onClick={(e) => { e.stopPropagation(); onClick(nodeId) }}
-          title="Navigate to POV start node on canvas"
+          title="在画布上定位到 POV 起点节点"
         >
           <PovStartGlyph />
         </button>
@@ -804,7 +805,7 @@ export function EventBadge({ entity, nodeId, nodes, entityMap, fieldLabel, actio
   const clickable = typeof onClick === 'function'
 
   const fmtValue = (v) => {
-    if (v == null || v === '') return <span className="italic text-zinc-500">(none)</span>
+    if (v == null || v === '') return <span className="italic text-zinc-500">（无）</span>
     return <span className="text-zinc-100">{String(v)}</span>
   }
 
@@ -813,7 +814,7 @@ export function EventBadge({ entity, nodeId, nodes, entityMap, fieldLabel, actio
       className={`inline-flex flex-col gap-1.5 px-2 py-1.5 rounded-md border-2 bg-zinc-800/60 text-[11px] max-w-full${clickable ? ' cursor-pointer hover:bg-zinc-800 transition-colors' : ''}`}
       style={{ borderColor: colour + 'aa' }}
       onClick={onClick}
-      title={clickable ? 'Navigate to source change' : undefined}
+      title={clickable ? '跳转到变更来源' : undefined}
     >
       {/* Top half: avatar on the left spans both rows; right column
           stacks the NodeBadge over the entity name. Avatar is larger
@@ -829,7 +830,7 @@ export function EventBadge({ entity, nodeId, nodes, entityMap, fieldLabel, actio
             </div>
           )}
           {entity && (
-            <span className="font-semibold truncate" style={{ color: colour }}>{entity.name || '(unnamed)'}</span>
+            <span className="font-semibold truncate" style={{ color: colour }}>{entity.name || '（未命名）'}</span>
           )}
         </div>
       </div>

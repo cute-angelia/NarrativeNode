@@ -261,13 +261,13 @@ export default function ThreadBrowser() {
     const ids = [...selectedIds]
     if (ids.length === 0) return
     const choice = await confirmDialog({
-      title: ids.length === 1 ? 'Delete 1 conversation' : `Delete ${ids.length} conversations`,
+      title: ids.length === 1 ? '删除 1 个会话' : `删除 ${ids.length} 个会话`,
       message: ids.length === 1
-        ? 'This cannot be undone — the saved thread file will be removed from disk.'
-        : `These ${ids.length} threads cannot be recovered — the saved files will be removed from disk.`,
+        ? '此操作无法撤销 — 已保存的会话文件将从磁盘中移除。'
+        : `这 ${ids.length} 个会话将无法恢复 — 已保存的文件将从磁盘中移除。`,
       buttons: [
-        { label: 'Cancel', value: 'cancel', style: 'secondary' },
-        { label: ids.length === 1 ? 'Delete' : `Delete ${ids.length}`, value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'secondary' },
+        { label: ids.length === 1 ? '删除' : `删除 ${ids.length} 个`, value: 'delete', style: 'danger' },
       ],
     })
     if (choice !== 'delete') return
@@ -285,17 +285,16 @@ export default function ThreadBrowser() {
   async function handleRebuildIndex() {
     setMoreMenuOpen(false)
     const ok = await confirmDialog({
-      title: 'Rebuild thread index?',
+      title: '重建会话索引？',
       message: (
-        'Walks every saved thread file and rebuilds the index from disk. '
-        + 'Orphan index entries (files missing) are dropped, missing entries '
-        + 'for present files are added, and categories with no remaining '
-        + 'threads are removed from the browser. Safe to run: it does not '
-        + 'delete any actual thread files on disk.'
+        '将扫描所有已保存的会话文件并从磁盘重建索引。'
+        + '孤立的索引条目（文件已缺失）将被移除，已存在但缺失索引的文件将被补全，'
+        + '没有任何剩余会话的分类将从浏览器中移除。'
+        + '此操作安全：不会删除磁盘上的任何实际会话文件。'
       ),
       buttons: [
-        { label: 'Rebuild', value: 'rebuild', style: 'primary' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '重建', value: 'rebuild', style: 'primary' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (ok !== 'rebuild') return
@@ -304,12 +303,9 @@ export default function ThreadBrowser() {
       const result = await rebuildIndex()
       if (result) {
         await confirmDialog({
-          title: 'Index rebuilt',
-          message: (
-            `Thread index now has ${result.entries} entr${result.entries === 1 ? 'y' : 'ies'} `
-            + `across ${result.categories} categor${result.categories === 1 ? 'y' : 'ies'}.`
-          ),
-          buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+          title: '索引已重建',
+          message: `会话索引现包含 ${result.entries} 个条目，分布在 ${result.categories} 个分类中。`,
+          buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
         })
       }
     } finally {
@@ -320,7 +316,7 @@ export default function ThreadBrowser() {
   async function handleNewConversation() {
     if (!hasProfile) return
     const seed = {
-      name: 'New conversation',
+      name: '新会话',
       profile_id: prefs.ai_default_model?.profile_id || prefs.ai_default_profile_id || (prefs.ai_provider_profiles || [])[0]?.id || null,
       model: prefs.ai_default_model?.model || null,
       system_prompt_id: prefs.default_system_prompt_id || null,
@@ -409,11 +405,11 @@ export default function ThreadBrowser() {
   }, [renameThread])
   const removeThread = useCallback(async (threadId) => {
     const choice = await confirmDialog({
-      title: 'Delete conversation',
-      message: 'Delete this conversation? This cannot be undone — the saved thread file will be removed from disk.',
+      title: '删除会话',
+      message: '确定删除此会话吗？此操作无法撤销 — 已保存的会话文件将从磁盘中移除。',
       buttons: [
-        { label: 'Cancel', value: 'cancel', style: 'secondary' },
-        { label: 'Delete', value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'secondary' },
+        { label: '删除', value: 'delete', style: 'danger' },
       ],
     })
     if (choice !== 'delete') return
@@ -448,12 +444,12 @@ export default function ThreadBrowser() {
     if (isCharacterChatKind && entry.story_id && entry.story_id !== loadedStoryId) {
       const storyTitle = entry.story_title
         || categoriesMap?.[entry.story_id]
-        || '(unknown project)'
-      const chatLabel = entry.is_two_character_chat ? 'two-character chat' : 'character chat'
+        || '（未知项目）'
+      const chatLabel = entry.is_two_character_chat ? '双角色对话' : '角色对话'
       confirmDialog({
-        title: 'Wrong project loaded',
-        message: `This ${chatLabel} is dependent on character details in the project "${storyTitle}". Load that project to re-load this ${chatLabel}.`,
-        buttons: [{ label: 'OK', value: 'ok', style: 'secondary' }],
+        title: '当前加载的项目不匹配',
+        message: `此${chatLabel}依赖于项目“${storyTitle}”中的角色详情。请先加载该项目以重新打开此${chatLabel}。`,
+        buttons: [{ label: '确定', value: 'ok', style: 'secondary' }],
       })
       return
     }
@@ -486,12 +482,12 @@ export default function ThreadBrowser() {
     const groups = []
     for (const [key, entries] of byKey.entries()) {
       if (key === UNTITLED_TAB) continue
-      const displayName = categoriesMap[key] || '(unnamed story)'
+      const displayName = categoriesMap[key] || '（未命名故事）'
       groups.push({ key, displayName, entries })
     }
     groups.sort((a, b) => a.displayName.toLowerCase().localeCompare(b.displayName.toLowerCase()))
     if (byKey.has(UNTITLED_TAB)) {
-      groups.push({ key: UNTITLED_TAB, displayName: 'Untitled', entries: byKey.get(UNTITLED_TAB) })
+      groups.push({ key: UNTITLED_TAB, displayName: '未命名', entries: byKey.get(UNTITLED_TAB) })
     }
     return groups
   }, [isAllView, unpinnedEntries, categoriesMap])
@@ -546,7 +542,7 @@ export default function ThreadBrowser() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or last message…"
+            placeholder="按名称或最后一条消息搜索…"
             data-help-region="thread-browser:search"
             className="flex-1 min-w-0 bg-zinc-800 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
@@ -581,8 +577,8 @@ export default function ThreadBrowser() {
                 if (selectMode) exitThreadSelectMode()
                 else setSelectMode(true)
               }}
-              title={selectMode ? 'Exit select mode' : 'Enter select mode to delete multiple conversations at once'}
-              aria-label={selectMode ? 'Exit select mode' : 'Enter select mode'}
+              title={selectMode ? '退出多选模式' : '进入多选模式以批量删除多个会话'}
+              aria-label={selectMode ? '退出多选模式' : '进入多选模式'}
               aria-pressed={selectMode}
               data-help-region="thread-browser:select_mode"
               className={`text-[11px] px-1.5 py-1 inline-flex items-center transition-colors ${
@@ -602,7 +598,7 @@ export default function ThreadBrowser() {
               type="button"
               onClick={() => setMoreMenuOpen((v) => !v)}
               disabled={rebuilding}
-              title="More browser actions"
+              title="更多浏览器操作"
               data-help-region="thread-browser:more_actions"
               className="px-2 py-1 text-[11px] rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 disabled:opacity-40 disabled:cursor-not-allowed"
             >
@@ -624,7 +620,7 @@ export default function ThreadBrowser() {
                     disabled={rebuilding}
                     className="w-full text-left px-3 py-1.5 text-[11px] text-zinc-200 hover:bg-zinc-800/80 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {rebuilding ? 'Rebuilding…' : 'Rebuild thread index'}
+                    {rebuilding ? '正在重建…' : '重建会话索引'}
                   </button>
                 </div>
               </>
@@ -638,21 +634,21 @@ export default function ThreadBrowser() {
         <div className="px-3 py-1 flex-shrink-0 flex items-center gap-2 bg-zinc-900/80 border-y border-accent-700/40">
           <span className="text-[10px] text-zinc-400 flex-1">
             {selectedIds.size === 0
-              ? 'Select conversations to delete in bulk.'
-              : `${selectedIds.size} selected`}
+              ? '选择要批量删除的会话。'
+              : `已选择 ${selectedIds.size} 个`}
           </span>
           <button
             type="button"
             disabled={selectedIds.size === 0}
             onClick={handleBatchDeleteThreads}
             className="text-[10px] px-2 py-0.5 rounded border border-red-800/60 bg-red-900/30 text-red-200 hover:bg-red-900/50 disabled:opacity-30 disabled:cursor-not-allowed"
-            title="Delete the selected conversations"
-          >Delete selected</button>
+            title="删除所选会话"
+          >删除所选</button>
         </div>
       )}
 
       {indexLoading && !indexLoaded && (
-        <div className="px-3 py-2 text-[10px] text-zinc-500 italic">Loading conversations…</div>
+        <div className="px-3 py-2 text-[10px] text-zinc-500 italic">正在加载会话…</div>
       )}
       {lastError && (
         <div className="mx-3 mb-2 text-[10px] text-red-200 border border-red-700/50 bg-red-900/20 rounded px-2 py-1 break-words">
@@ -664,19 +660,19 @@ export default function ThreadBrowser() {
         {totalCount === 0 && indexLoaded && (
           <div className="text-[11px] text-zinc-500 italic text-center pt-4">
             {search.trim()
-              ? 'No conversations match your search.'
-              : (isAllView ? 'No conversations yet.' : 'No conversations in this tab yet.')}
+              ? '没有匹配搜索条件的会话。'
+              : (isAllView ? '暂无会话。' : '此标签页暂无会话。')}
           </div>
         )}
 
         {pinnedEntries.length > 0 && (
-          <SectionHeader label="Pinned" count={pinnedEntries.length} />
+          <SectionHeader label="置顶" count={pinnedEntries.length} />
         )}
         {pinnedEntries.map((entry) => (
           <ThreadRow
             key={entry.id}
             entry={entry}
-            categoryLabel={isAllView ? (categoriesMap[entry.story_id] || (entry.story_id ? '(unnamed story)' : 'Untitled')) : null}
+            categoryLabel={isAllView ? (categoriesMap[entry.story_id] || (entry.story_id ? '（未命名故事）' : '未命名')) : null}
             matchCount={search.trim() ? (searchHits[entry.id] || 0) : 0}
             allKnownTags={allKnownTags}
             onOpen={openThreadGuarded}
@@ -697,7 +693,7 @@ export default function ThreadBrowser() {
         {!isAllView && (
           <>
             {pinnedEntries.length > 0 && unpinnedEntries.length > 0 && (
-              <SectionHeader label="Unpinned" count={unpinnedEntries.length} />
+              <SectionHeader label="未置顶" count={unpinnedEntries.length} />
             )}
             {unpinnedEntries.map((entry) => (
               <ThreadRow
@@ -785,15 +781,15 @@ export default function ThreadBrowser() {
       >
         {!hasProfile && (
           <div className="text-[11px] text-amber-300 border border-amber-700/40 rounded px-2 py-1.5 leading-relaxed">
-            No AI provider connection configured. Open{' '}
+            未配置 AI 服务连接。请打开{' '}
             <button
               type="button"
               onClick={() => requestSettingsOpen('mcpApi')}
               className="underline font-medium text-amber-200 hover:text-amber-100"
             >
-              Settings → MCP &amp; API Connections
+              设置 → MCP 与 API 连接
             </button>{' '}
-            to add one before starting a conversation.
+            添加一个连接后再开始会话。
           </div>
         )}
         <div className="flex items-stretch gap-2">
@@ -804,7 +800,7 @@ export default function ThreadBrowser() {
             data-help-region="thread-browser:new_conversation"
             className="flex-1 px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
-            + New Conversation
+            + 新会话
           </button>
           {/* Phase 2.11b item 14 — Character Chat entry point.
               Opens the Setup modal with no character pre-populated. */}
@@ -815,7 +811,7 @@ export default function ThreadBrowser() {
             data-help-region="thread-browser:new_character_chat"
             className="flex-1 px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
-            🎭 Talk to a Character
+            🎭 角色对话
           </button>
         </div>
       </div>
@@ -876,21 +872,21 @@ function TabStrip({ activeTab, onSelect, showLoadedStoryTab, loadedStoryId, load
         ref={stripRef}
         className="flex items-stretch gap-1 px-3 pb-2 overflow-x-auto flex-1 min-w-0"
       >
-        <TabButton active={activeTab === ALL_TAB} label="All" onClick={() => onSelect(ALL_TAB)} />
+        <TabButton active={activeTab === ALL_TAB} label="全部" onClick={() => onSelect(ALL_TAB)} />
         {showLoadedStoryTab && (
           <TabButton
             active={activeTab === loadedStoryId}
-            label={loadedStoryTitle || 'Untitled'}
+            label={loadedStoryTitle || '未命名'}
             onClick={() => onSelect(loadedStoryId)}
-            title={loadedStoryTitle || 'The loaded story has no title.'}
+            title={loadedStoryTitle || '当前加载的故事暂无标题。'}
           />
         )}
         {showUntitledTab && (
           <TabButton
             active={activeTab === UNTITLED_TAB}
-            label="Untitled"
+            label="未命名"
             onClick={() => onSelect(UNTITLED_TAB)}
-            title="Threads created with no project loaded, or whose originating story isn't currently loaded."
+            title="在未加载项目时创建的会话，或其所属故事当前未加载。"
           />
         )}
       </div>
@@ -1010,7 +1006,7 @@ const ThreadRow = memo(function ThreadRow({
   }
 
   const relativeTime = _formatRelativeTime(entry.updated_at)
-  const messageWord = entry.message_count === 1 ? 'message' : 'messages'
+  const messageWord = '条消息'
   const tags = Array.isArray(entry.tags) ? entry.tags : []
   // Per-thread colour tint mirrors the cue library pattern. When
   // set, the hex drives the row border (full-ish alpha) and a
@@ -1040,7 +1036,7 @@ const ThreadRow = memo(function ThreadRow({
           ? undefined
           : (selectMode ? (e) => onToggleSelected?.(entry.id, e) : () => onOpen(entry.id))}
         title={selectMode
-          ? (isSelected ? 'Click to deselect (shift+click to range-select)' : 'Click to select (shift+click to range-select)')
+          ? (isSelected ? '点击取消选择（Shift+点击可范围选择）' : '点击选择（Shift+点击可范围选择）')
           : undefined}
         className="w-full text-left px-2 py-1.5 flex items-start gap-1.5"
       >
@@ -1069,13 +1065,13 @@ const ThreadRow = memo(function ThreadRow({
             whitespace. */}
         <div className="flex items-start gap-1.5 min-w-0 leading-tight">
           {entry.pinned_in_browser && (
-            <span className="text-[10px] text-accent-300 flex-shrink-0" title="Pinned to the top of this tab">{'📍︎'}</span>
+            <span className="text-[10px] text-accent-300 flex-shrink-0" title="已置顶到此标签页顶部">{'📍︎'}</span>
           )}
           {entry.is_character_chat && (
-            <span className="text-[10px] flex-shrink-0" title="Character chat">🎭</span>
+            <span className="text-[10px] flex-shrink-0" title="角色对话">🎭</span>
           )}
           {entry.is_two_character_chat && (
-            <span className="text-[10px] flex-shrink-0 whitespace-nowrap" title="Two-character chat">🎭⇆🎭</span>
+            <span className="text-[10px] flex-shrink-0 whitespace-nowrap" title="双角色对话">🎭⇆🎭</span>
           )}
           {editing ? (
             <input
@@ -1094,14 +1090,14 @@ const ThreadRow = memo(function ThreadRow({
             />
           ) : (
             <div className="flex-1 min-w-0 flex">
-              <ConversationLabelChip name={entry.name || 'Untitled'} />
+              <ConversationLabelChip name={entry.name || '未命名'} />
             </div>
           )}
           <span className="text-[9px] text-zinc-500 flex-shrink-0" title={entry.updated_at || ''}>{relativeTime}</span>
           {matchCount > 0 && (
             <span
               className="text-[9px] flex-shrink-0 ml-0.5 px-1.5 rounded-full bg-accent-900/40 text-accent-200 border border-accent-700/60"
-              title={`${matchCount} match${matchCount === 1 ? '' : 'es'} inside this conversation`}
+              title={`此会话内有 ${matchCount} 处匹配`}
             >
               {matchCount}
             </span>
@@ -1113,7 +1109,7 @@ const ThreadRow = memo(function ThreadRow({
         <div className="text-[9px] text-zinc-600 mt-0.5 flex items-center gap-1.5 flex-wrap">
           <span>{entry.message_count} {messageWord}</span>
           {categoryLabel && (
-            <span className="text-zinc-500" title={`This thread belongs to "${categoryLabel}"`}>
+            <span className="text-zinc-500" title={`此会话属于“${categoryLabel}”`}>
               · {categoryLabel}
             </span>
           )}
@@ -1148,8 +1144,8 @@ const ThreadRow = memo(function ThreadRow({
             e.stopPropagation()
             if (entry.colour) onSetColour?.(entry.id, '__clear__')
           }}
-          title={entry.colour ? `Row colour: ${entry.colour}. Click to change, right-click to clear.` : 'Set a row colour for this conversation'}
-          aria-label="Set row colour"
+          title={entry.colour ? `行颜色：${entry.colour}。点击更改，右键清除。` : '为此会话设置行颜色'}
+          aria-label="设置行颜色"
           className="w-5 h-5 leading-none flex items-center justify-center rounded transition-colors hover:bg-zinc-700/60"
         >
           <span
@@ -1165,7 +1161,7 @@ const ThreadRow = memo(function ThreadRow({
         </button>
         <RowActionButton
           onClick={(e) => { e.stopPropagation(); onTogglePin(entry.id, entry.pinned_in_browser) }}
-          title={entry.pinned_in_browser ? 'Unpin from the top of this tab' : 'Pin to the top of this tab'}
+          title={entry.pinned_in_browser ? '从当前标签页顶部取消置顶' : '置顶到当前标签页顶部'}
           active={entry.pinned_in_browser}
         >
           {'📍︎'}
@@ -1174,8 +1170,8 @@ const ThreadRow = memo(function ThreadRow({
           type="button"
           ref={tagTriggerRef}
           onClick={(e) => { e.stopPropagation(); setTagPickerOpen((v) => !v) }}
-          title="Add a tag to this conversation"
-          aria-label="Add a tag"
+          title="为此会话添加标签"
+          aria-label="添加标签"
           aria-expanded={tagPickerOpen}
           className="text-[10px] w-5 h-5 leading-none flex items-center justify-center rounded transition-colors text-zinc-500 hover:text-zinc-100 hover:bg-zinc-700/60"
         >
@@ -1187,16 +1183,16 @@ const ThreadRow = memo(function ThreadRow({
         <ObjectTagsButton
           pool="program"
           tagNames={tags}
-          hostHeader={<ConversationLabelChip name={entry.name || 'Untitled'} />}
+          hostHeader={<ConversationLabelChip name={entry.name || '未命名'} />}
           size="xs"
         />
         <RowActionButton
           onClick={(e) => { e.stopPropagation(); setEditing(true) }}
-          title="Rename"
+          title="重命名"
         >✎</RowActionButton>
         <RowActionButton
           onClick={(e) => { e.stopPropagation(); onDelete(entry.id) }}
-          title="Delete"
+          title="删除"
           danger
         >🗑</RowActionButton>
         {tagPickerOpen && (
@@ -1209,7 +1205,7 @@ const ThreadRow = memo(function ThreadRow({
               suggestedTags={allKnownTags || []}
               onAdd={(t) => { onAddTag?.(entry.id, t) }}
               onRemove={(t) => { onRemoveTag?.(t) }}
-              placeholder="Add tag…"
+              placeholder="添加标签…"
               autoFocus
             />
           </div>
@@ -1259,19 +1255,19 @@ function _formatRelativeTime(iso) {
   const now = new Date()
   const deltaMs = now.getTime() - then.getTime()
   const deltaMinutes = Math.round(deltaMs / 60000)
-  if (deltaMinutes < 1) return 'just now'
-  if (deltaMinutes < 60) return `${deltaMinutes}m ago`
+  if (deltaMinutes < 1) return '刚刚'
+  if (deltaMinutes < 60) return `${deltaMinutes} 分钟前`
   const deltaHours = Math.round(deltaMinutes / 60)
-  if (deltaHours < 24) return `${deltaHours}h ago`
+  if (deltaHours < 24) return `${deltaHours} 小时前`
   const deltaDays = Math.round(deltaHours / 24)
-  if (deltaDays === 1) return 'yesterday'
-  if (deltaDays < 7) return `${deltaDays}d ago`
+  if (deltaDays === 1) return '昨天'
+  if (deltaDays < 7) return `${deltaDays} 天前`
   const sameYear = now.getFullYear() === then.getFullYear()
   const opts = sameYear
     ? { month: 'short', day: 'numeric' }
     : { year: 'numeric', month: 'short', day: 'numeric' }
   try {
-    return then.toLocaleDateString(undefined, opts)
+    return then.toLocaleDateString('zh-CN', opts)
   } catch {
     return then.toISOString().slice(0, 10)
   }

@@ -53,7 +53,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import GranularityCarousel from './GranularityCarousel'
-import { TIME_OF_DAY_LABELS, CELL_VISUALS, CellGlyph } from './TimeOfDayCarousel'
+import { TIME_OF_DAY_LABELS, CELL_VISUALS, CellGlyph, displayTimeOfDayLabel } from './TimeOfDayCarousel'
 
 // 5-bucket period vocabulary (planning doc §4.1.1). Distinct from
 // the 15-label Tier 2 set used by Time of Day; these wider buckets
@@ -66,7 +66,7 @@ import { TIME_OF_DAY_LABELS, CELL_VISUALS, CellGlyph } from './TimeOfDayCarousel
 // matches the column's centre label.
 export const PERIOD_BUCKETS = ['dawn', 'morning', 'afternoon', 'evening', 'night']
 
-const PERIOD_LABELS = {
+const PERIOD_TO_TOD_KEY = {
   dawn:      'Dawn',
   morning:   'Morning',
   afternoon: 'Afternoon',
@@ -187,11 +187,11 @@ const LABELS_PER_BUCKET = (() => {
 const STOP_IDS = ['ambiguous', 'numeric', 'all_period', 'span', 'all_day']
 
 const STOP_LABELS = {
-  ambiguous:  'Ambiguous',
-  numeric:    'Length',
-  all_period: 'All …',
-  span:       'Runs until …',
-  all_day:    'All Day',
+  ambiguous:  '模糊',
+  numeric:    '时长',
+  all_period: '整个时段…',
+  span:       '持续至…',
+  all_day:    '全天',
 }
 
 // Stops that need a pinned start period to be meaningful.
@@ -229,9 +229,7 @@ function NumericInput({ value, onChange, placeholder, step = 1, ariaLabel }) {
 function AmbiguousWidget() {
   return (
     <div className="text-xs text-zinc-500 italic leading-relaxed text-center">
-      No commitment — this scene's duration is unspecified. The next
-      scene's start floor inherits the same time as this scene's
-      start.
+      未指定——该场景的持续时间不作限定。下一场景的最早开始时间将沿用本场景的开始时间。
     </div>
   )
 }
@@ -241,14 +239,16 @@ function AmbiguousWidget() {
 // Hours / Days stops. Step granularity follows the unit (1 for
 // minutes / days, 0.5 for hours so writers can express 1.5 hours).
 const NUMERIC_UNITS = [
-  { id: 'minutes', label: 'minutes', step: 1   },
-  { id: 'hours',   label: 'hours',   step: 0.5 },
-  { id: 'days',    label: 'days',    step: 1   },
+  { id: 'minutes', label: '分钟', step: 1   },
+  { id: 'hours',   label: '小时', step: 0.5 },
+  { id: 'days',    label: '天',   step: 1   },
 ]
 
 function NumericWidget({ value, unit, onChange }) {
   const safeUnit = NUMERIC_UNITS.find((u) => u.id === unit) ? unit : 'hours'
-  const step = NUMERIC_UNITS.find((u) => u.id === safeUnit)?.step ?? 1
+  const unitObj = NUMERIC_UNITS.find((u) => u.id === safeUnit)
+  const step = unitObj?.step ?? 1
+  const unitLabel = unitObj?.label ?? '小时'
   const hasValue = Number.isFinite(value)
   return (
     <div className="space-y-1">
@@ -256,9 +256,9 @@ function NumericWidget({ value, unit, onChange }) {
         <NumericInput
           value={value}
           onChange={(v) => onChange({ value: v, unit: safeUnit })}
-          placeholder="(optional)"
+          placeholder="（可选）"
           step={step}
-          ariaLabel="Length"
+          ariaLabel="时长"
         />
         {/* Clear button sits OUTSIDE the input so it doesn't collide
             with the number-spinner up/down arrows the browser draws
@@ -268,8 +268,8 @@ function NumericWidget({ value, unit, onChange }) {
           type="button"
           onClick={() => onChange({ value: null, unit: safeUnit })}
           disabled={!hasValue}
-          title='Clear value (back to "length unspecified")'
-          aria-label="Clear length value"
+          title="清除数值（恢复为“未指定具体时长”）"
+          aria-label="清除时长数值"
           className={
             'w-5 h-5 inline-flex items-center justify-center rounded-full border text-[12px] leading-none transition-colors ' +
             (hasValue
@@ -283,7 +283,7 @@ function NumericWidget({ value, unit, onChange }) {
           value={safeUnit}
           onChange={(e) => onChange({ value, unit: e.target.value })}
           className="h-7 text-xs rounded bg-zinc-900 border border-zinc-700 text-zinc-200 px-2 hover:border-zinc-600 focus:outline-none focus:border-sky-600"
-          aria-label="Length unit"
+          aria-label="时长单位"
         >
           {NUMERIC_UNITS.map((u) => (
             <option key={u.id} value={u.id}>{u.label}</option>
@@ -292,20 +292,20 @@ function NumericWidget({ value, unit, onChange }) {
       </div>
       <div className="text-[11px] text-zinc-500 italic leading-snug text-center">
         {safeUnit === 'hours'
-          ? 'Decimals allowed (e.g. 1.5). Blank = "hours, length unspecified".'
-          : `Blank = "${safeUnit}, length unspecified".`}
+          ? '支持小数（如 1.5）。留空表示“约数小时，未指定具体长度”。'
+          : `留空表示“约数${unitLabel}，未指定具体长度”。`}
       </div>
     </div>
   )
 }
 
 function AllPeriodWidget({ startBucket }) {
-  const label = PERIOD_LABELS[startBucket]
+  const label = PERIOD_TO_TOD_KEY[startBucket]
   const labels = LABELS_PER_BUCKET[startBucket] ?? []
   return (
     <div className="text-zinc-200 space-y-2 text-center">
       <div className="text-base flex items-center justify-center gap-1.5">
-        <span>All</span>
+        <span>整个</span>
         {/* Headline period name picks up the Tier-2 visual (CellGlyph
             + accent colour) since the 5-bucket period names match
             their representative Tier-2 labels (Dawn / Morning /
@@ -314,12 +314,10 @@ function AllPeriodWidget({ startBucket }) {
       </div>
       {labels.length > 0 && (
         <div className="text-[11px] text-zinc-500 italic leading-snug flex items-center justify-center gap-1 flex-wrap">
-          <span>covers</span>
+          <span>涵盖</span>
           {labels.map((l, i) => {
             const isLast = i === labels.length - 1
-            const sep = isLast
-              ? null
-              : (i === labels.length - 2 ? (labels.length === 2 ? ' and ' : ', and ') : ', ')
+            const sep = isLast ? null : '、'
             return (
               <span key={l} className="inline-flex items-center gap-1">
                 <LabelRow label={l} />
@@ -327,7 +325,7 @@ function AllPeriodWidget({ startBucket }) {
               </span>
             )
           })}
-          <span>. Scene runs through all of them.</span>
+          <span>，场景将贯穿这些时段。</span>
         </div>
       )}
     </div>
@@ -349,7 +347,7 @@ function LabelRow({ label, withGlyph = true }) {
         />
       )}
       <span style={visual?.colour ? { color: visual.colour } : undefined}>
-        {label}
+        {displayTimeOfDayLabel(label)}
       </span>
     </span>
   )
@@ -428,7 +426,7 @@ function SpanLabelPicker({ startLabel, value, onChange }) {
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        {value ? <LabelRow label={value} /> : <span className="text-zinc-500 italic">(pick end point)</span>}
+        {value ? <LabelRow label={value} /> : <span className="text-zinc-500 italic">（选择结束时段）</span>}
         <span className="text-zinc-500 text-[10px]">▾</span>
       </button>
       {open && dropdownStyle && (
@@ -457,7 +455,7 @@ function SpanLabelPicker({ startLabel, value, onChange }) {
                 <LabelRow label={label} />
                 {nextDay && (
                   <span className="text-[10px] text-zinc-500 italic ml-auto">
-                    The Next Day
+                    次日
                   </span>
                 )}
               </button>
@@ -495,17 +493,17 @@ const NIGHT_BUCKETS = new Set(['evening', 'night'])
 
 // Tooltip explaining the link chord on the right-hand button.
 const LINK_TOOLTIP_DAY_START =
-  'Linked to All Day. Turning All Night on automatically turns All Day on; turning All Day off automatically turns All Night off.'
+  '与“全天”联动：开启“整夜”会自动开启“全天”；关闭“全天”会自动关闭“整夜”。'
 const LINK_TOOLTIP_NIGHT_START =
-  'Linked to All Night. Turning Next Day on automatically turns All Night on; turning All Night off automatically turns Next Day off.'
+  '与“整夜”联动：开启“次日”会自动开启“整夜”；关闭“整夜”会自动关闭“次日”。'
 
 // Variant descriptions shown beneath the toggle pair when a variant
 // is active. Keyed by the active variant string the toggle pair
 // resolves to.
 const ALL_DAY_VARIANT_DESCRIPTIONS = {
-  all_day:            "Runs from the scene's start until the daytime ends (just before evening begins).",
-  all_night:          "Runs from the scene's start until the day cycle ends at midnight.",
-  until_next_evening: 'Crosses midnight and runs into the following day, ending at the next day’s evening.',
+  all_day:            '从场景开始持续至白天结束（傍晚开始前）。',
+  all_night:          '从场景开始持续至当天午夜周期结束。',
+  until_next_evening: '跨越午夜并延续至次日，在次日傍晚结束。',
 }
 
 // Accent colours mirroring the BroadPicker (Time of Day Tier 1).
@@ -540,7 +538,7 @@ function VariantButton({ label, active, accent, glyphBase, onClick, linkBadgeTit
         type="button"
         onClick={onClick}
         aria-pressed={active}
-        title={active ? 'Click again to clear' : `Set to ${label}`}
+        title={active ? '再次点击清除' : `设为${label}`}
         className={`flex flex-col items-center justify-center gap-1 w-16 h-16 rounded-md transition-colors select-none ${
           active ? '' : 'text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800'
         }`}
@@ -600,11 +598,11 @@ function AllDayWidget({ startBucket, variant, onChange }) {
       <div className="flex flex-col items-center space-y-2">
         <div className="inline-block">
           <div className="text-[10px] uppercase tracking-widest text-zinc-500 text-center pb-1 border-b border-zinc-800 mb-1.5">
-            Same Day
+            当天
           </div>
           <div className="flex items-center justify-center gap-2">
-            <VariantButton label="All Day"   active={allDayOn}   accent={DAY_ACCENT}   glyphBase="noon"      onClick={toggleAllDay} />
-            <VariantButton label="All Night" active={allNightOn} accent={NIGHT_ACCENT} glyphBase="moon-star" onClick={toggleAllNight} linkBadgeTitle={LINK_TOOLTIP_DAY_START} />
+            <VariantButton label="全天" active={allDayOn}   accent={DAY_ACCENT}   glyphBase="noon"      onClick={toggleAllDay} />
+            <VariantButton label="整夜" active={allNightOn} accent={NIGHT_ACCENT} glyphBase="moon-star" onClick={toggleAllNight} linkBadgeTitle={LINK_TOOLTIP_DAY_START} />
           </div>
         </div>
         {/* Reserve description height even when no variant is active so
@@ -637,15 +635,15 @@ function AllDayWidget({ startBucket, variant, onChange }) {
       <div className="inline-block">
         <div className="grid grid-cols-2 gap-2 mb-1.5">
           <div className="text-[10px] uppercase tracking-widest text-zinc-500 text-center pb-1 border-b border-zinc-800">
-            Same Day
+            当天
           </div>
           <div className="text-[10px] uppercase tracking-widest text-zinc-500 text-center pb-1 border-b border-zinc-800">
-            Next Day
+            次日
           </div>
         </div>
         <div className="flex items-center justify-center gap-2">
-          <VariantButton label="All Night" active={allNightOn} accent={NIGHT_ACCENT} glyphBase="moon-star" onClick={toggleAllNight} />
-          <VariantButton label="Next Day"  active={nextDayOn}  accent={DAY_ACCENT}   glyphBase="sunrise"   onClick={toggleNextDay} linkBadgeTitle={LINK_TOOLTIP_NIGHT_START} />
+          <VariantButton label="整夜" active={allNightOn} accent={NIGHT_ACCENT} glyphBase="moon-star" onClick={toggleAllNight} />
+          <VariantButton label="次日" active={nextDayOn}  accent={DAY_ACCENT}   glyphBase="sunrise"   onClick={toggleNextDay} linkBadgeTitle={LINK_TOOLTIP_NIGHT_START} />
         </div>
       </div>
       {v && (
@@ -716,7 +714,7 @@ export default function SceneDurationCarousel({ state, onChange, startBucket = n
     return false
   })
   const hint = otherStopsWithDrafts.length > 0
-    ? `Retained drafts at: ${otherStopsWithDrafts.map((id) => STOP_LABELS[id]).join(', ')} (only the active stop saves)`
+    ? `已保留草稿：${otherStopsWithDrafts.map((id) => STOP_LABELS[id]).join('、')}（仅保存当前选项）`
     : null
 
   return (

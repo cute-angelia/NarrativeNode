@@ -74,23 +74,23 @@ export default function DeleteEntityDialog({
         <div className="p-5 space-y-4">
           {/* Title */}
           <h2 className="text-sm font-semibold text-zinc-100">
-            Delete Entity
+            删除实体
           </h2>
 
           {/* Warning about chips */}
           {chipCount > 0 && (
             <div className="bg-red-900/30 border border-red-700/50 rounded px-3 py-2 text-xs text-red-300">
-              This entity has chips in <strong>{chipCount}</strong> scene {chipCount === 1 ? 'node' : 'nodes'}.
+              此实体在 <strong>{chipCount}</strong> 个场景节点中有实体卡。
               {mode === 'library'
-                ? ' Deleting will remove all chips and their connections.'
-                : ' Choosing "Delete node and entity" will remove all chips and their connections.'}
+                ? ' 删除操作将移除所有相关实体卡及其连线。'
+                : ' 选择“删除节点与实体”将移除所有相关实体卡及其连线。'}
             </div>
           )}
 
           {mode === 'origin_node' && (
             <div className="text-xs text-zinc-400 space-y-1">
-              <p><strong className="text-zinc-200">Delete node only:</strong> removes this origin node from the canvas but keeps the entity in the library.</p>
-              <p><strong className="text-zinc-200">Delete node and entity:</strong> fully purges the entity, all its chips, modifier nodes, and connections.</p>
+              <p><strong className="text-zinc-200">仅删除节点：</strong>仅从画布移除此初始节点，实体库中的实体保留不变。</p>
+              <p><strong className="text-zinc-200">删除节点与实体：</strong>彻底清除该实体及其所有实体卡、变更节点和连线。</p>
             </div>
           )}
 
@@ -100,7 +100,7 @@ export default function DeleteEntityDialog({
           {requireTypedName && (
             <div className="space-y-1.5">
               <label className="text-xs text-zinc-400">
-                Type <strong className="text-zinc-200">{entityName}</strong> to confirm:
+                请输入 <strong className="text-zinc-200">{entityName}</strong> 以确认：
               </label>
               <input
                 ref={inputRef}

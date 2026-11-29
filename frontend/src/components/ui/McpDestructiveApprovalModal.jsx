@@ -61,8 +61,8 @@ export default function McpDestructiveApprovalModal() {
     ? 'px-4 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold disabled:opacity-50 transition-colors'
     : 'px-4 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white text-xs font-semibold disabled:opacity-50 transition-colors'
   const titleText = isAmber
-    ? 'Layout-changing action requires approval'
-    : 'Destructive action requires approval'
+    ? '更改画布布局的操作需要批准'
+    : '破坏性操作需要批准'
   // Amber actions don't get the "Approve all destructive this session" affordance —
   // they're typically rare per-call invocations (e.g. reorganize_canvas), and
   // batch-approving rare-but-impactful actions defeats the point. Red ops
@@ -96,24 +96,23 @@ export default function McpDestructiveApprovalModal() {
                 {titleText}
               </h2>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                The MCP client wants to {approval.action}{' '}
-                {approval.object_type}{' '}
+                MCP 客户端请求对 {approval.object_type}{' '}
                 <span className="font-medium text-zinc-200">
-                  &quot;{approval.object_name}&quot;
-                </span>
-                .
+                  「{approval.object_name}」
+                </span>{' '}
+                执行 <span className="font-mono text-zinc-300">{approval.action}</span> 操作。
               </p>
             </div>
           </div>
 
           <div className="bg-zinc-900/60 border border-zinc-700 rounded p-3">
             <div className="text-[10px] uppercase tracking-wide text-zinc-500 mb-1">
-              What this does
+              操作说明
             </div>
             <div className="text-xs text-zinc-200">
               {approval.detail || (
                 <span className="italic text-zinc-500">
-                  (no consequence summary provided)
+                  （未提供影响摘要）
                 </span>
               )}
             </div>
@@ -122,16 +121,11 @@ export default function McpDestructiveApprovalModal() {
           <div className="text-[11px] text-zinc-500 leading-relaxed">
             {isAmber ? (
               <>
-                This rewrites part of the project the way you set it up. The
-                MCP API won&apos;t undo it for you — use the canvas Undo if
-                you change your mind after approving.
+                此操作将重写您之前设置的部分项目布局。MCP API 无法代您撤销此操作 —— 如需回退，请在批准后使用画布「撤销」功能。
               </>
             ) : (
               <>
-                This cannot be undone via the MCP API. If you opt in to the
-                &quot;Approve all&quot; choice, every subsequent destructive
-                action this session will skip this modal until the session
-                ends.
+                此操作无法通过 MCP API 撤销。若选择「本次会话批准全部破坏性操作」，本次会话后续的所有破坏性操作将跳过此弹窗，直到会话结束。
               </>
             )}
           </div>
@@ -142,17 +136,17 @@ export default function McpDestructiveApprovalModal() {
               disabled={loading}
               className="px-3 py-1.5 rounded border border-zinc-600 text-zinc-300 text-xs hover:bg-zinc-700 disabled:opacity-50 transition-colors"
             >
-              Deny
+              拒绝
             </button>
             {!isAmber && (
               <button
                 onClick={() => approveAllDestructive()}
                 disabled={loading}
                 className="px-3 py-1.5 rounded text-zinc-400 text-xs hover:text-zinc-200 disabled:opacity-50 transition-colors"
-                title="Skip this modal for every destructive action for the rest of this session. Resets when the session ends."
+                title="在本次会话剩余时间内，所有破坏性操作都将跳过此确认弹窗。会话结束后恢复默认。"
                 style={{ borderColor: accentColour }}
               >
-                Approve all destructive this session
+                本次会话批准全部破坏性操作
               </button>
             )}
             <div className="flex-1" />
@@ -161,7 +155,7 @@ export default function McpDestructiveApprovalModal() {
               disabled={loading}
               className={approveBtnClass}
             >
-              Approve
+              批准
             </button>
           </div>
         </div>

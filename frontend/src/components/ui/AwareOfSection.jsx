@@ -54,12 +54,12 @@ const LEVEL_ADD_BTN_CLASS = {
 const KIND_ORDER = ['entity', 'name', 'alias', 'attribute', 'relationship', 'knowledge']
 
 const KIND_LABELS = {
-  entity:       'Entity',
-  name:         'Name',
-  alias:        'Alias',
-  attribute:    'Attribute',
-  relationship: 'Relationship',
-  knowledge:    'Knowledge',
+  entity:       '实体',
+  name:         '名称',
+  alias:        '别名',
+  attribute:    '属性',
+  relationship: '关系',
+  knowledge:    '知识',
 }
 
 // Row format: `[avatar] [entity name] {kind label} "{value}"` — avatar
@@ -74,11 +74,11 @@ function EntityRow({ entity, onClick }) {
     <div
       className={`flex items-center gap-1.5 px-1.5 py-1 rounded bg-zinc-800/40 border border-zinc-700${clickable ? ' cursor-pointer hover:bg-zinc-800/70 hover:border-accent-500 transition-colors' : ''}`}
       onClick={onClick}
-      title={clickable ? 'Open entity awareness' : undefined}
+      title={clickable ? '打开实体认知面板' : undefined}
     >
       <EntityAvatar entity={entity} size={16} />
       <span className="text-[11px] truncate min-w-0 flex-1" style={{ color: colour }}>
-        {entity.name || '(unnamed)'}
+        {entity.name || '（未命名）'}
       </span>
     </div>
   )
@@ -91,14 +91,14 @@ function NameRow({ entity, name, onClick }) {
     <div
       className={`flex items-center gap-1.5 px-1.5 py-1 rounded bg-zinc-800/40 border border-zinc-700${clickable ? ' cursor-pointer hover:bg-zinc-800/70 hover:border-accent-500 transition-colors' : ''}`}
       onClick={onClick}
-      title={clickable ? 'Edit awareness' : undefined}
+      title={clickable ? '编辑认知' : undefined}
     >
       <EntityAvatar entity={entity} size={16} />
       <span className="text-[11px] flex-shrink-0 font-medium" style={{ color: colour }}>
-        {entity?.name || '(unnamed)'}'s
+        {entity?.name || '（未命名）'}的
       </span>
       <span className="text-[11px] truncate min-w-0 flex-1 text-zinc-200">
-        <span className="text-zinc-500">Name:</span> {name || '(unnamed)'}
+        <span className="text-zinc-500">名称：</span>{name || '（未命名）'}
       </span>
     </div>
   )
@@ -111,14 +111,14 @@ function AliasRow({ entity, aliasValue, onClick }) {
     <div
       className={`flex items-center gap-1.5 px-1.5 py-1 rounded bg-zinc-800/40 border border-zinc-700${clickable ? ' cursor-pointer hover:bg-zinc-800/70 hover:border-accent-500 transition-colors' : ''}`}
       onClick={onClick}
-      title={clickable ? 'Edit awareness' : undefined}
+      title={clickable ? '编辑认知' : undefined}
     >
       <EntityAvatar entity={entity} size={16} />
       <span className="text-[11px] flex-shrink-0 font-medium" style={{ color: colour }}>
-        {entity?.name || '(unnamed)'}'s
+        {entity?.name || '（未命名）'}的
       </span>
       <span className="text-[11px] truncate min-w-0 flex-1 text-zinc-200">
-        <span className="text-zinc-500">Alias:</span> {aliasValue || '(unnamed)'}
+        <span className="text-zinc-500">别名：</span>{aliasValue || '（未命名）'}
       </span>
     </div>
   )
@@ -130,11 +130,11 @@ function KnowledgeRow({ knowledge, onClick }) {
     <div
       className={`flex items-center gap-1.5 px-1.5 py-1 rounded bg-zinc-800/40 border border-zinc-700${clickable ? ' cursor-pointer hover:bg-zinc-800/70 hover:border-accent-500 transition-colors' : ''}`}
       onClick={onClick}
-      title={clickable ? 'Open Knowledge awareness' : undefined}
+      title={clickable ? '打开知识认知面板' : undefined}
     >
       <KnowledgeIcon size={16} />
       <span className="text-[11px] truncate min-w-0 flex-1" style={{ color: KNOWLEDGE_COLOUR }}>
-        {knowledge.name || '(unnamed)'}
+        {knowledge.name || '（未命名）'}
       </span>
     </div>
   )
@@ -147,15 +147,15 @@ function AttributeRow({ entity, attribute, onClick }) {
     <div
       className={`flex items-center gap-1.5 px-1.5 py-1 rounded bg-zinc-800/40 border border-zinc-700${clickable ? ' cursor-pointer hover:bg-zinc-800/70 hover:border-accent-500 transition-colors' : ''}`}
       onClick={onClick}
-      title={clickable ? 'Edit awareness' : undefined}
+      title={clickable ? '编辑认知' : undefined}
     >
       <EntityAvatar entity={entity} size={16} />
       <span className="text-[11px] flex-shrink-0 font-medium" style={{ color: colour }}>
-        {entity?.name || '(unnamed)'}'s
+        {entity?.name || '（未命名）'}的
       </span>
       <span className="text-[11px] truncate min-w-0 flex-1 text-zinc-200">
-        <span className="text-zinc-500">{attribute?.name || '(unnamed)'}:</span>{' '}
-        {attribute?.value || <span className="italic text-zinc-600">(empty)</span>}
+        <span className="text-zinc-500">{attribute?.name || '（未命名）'}：</span>
+        {attribute?.value || <span className="italic text-zinc-600">（空）</span>}
       </span>
     </div>
   )
@@ -168,11 +168,11 @@ function RelationshipRow({ relationship, fallbackLabel, onClick }) {
     <div
       className={`flex items-center gap-1.5 px-1.5 py-1 rounded bg-zinc-800/40 border border-zinc-700${clickable ? ' cursor-pointer hover:bg-zinc-800/70 hover:border-accent-500 transition-colors' : ''}`}
       onClick={onClick}
-      title={clickable ? 'Open relationship' : undefined}
+      title={clickable ? '打开关系面板' : undefined}
     >
       <span className="min-w-0 flex-1 truncate">
-        <RelationshipLabelChip name={hasName ? relationship.name : 'Relationship'}>
-          {hasName ? relationship.name : (fallbackLabel || '(no participants)')}
+        <RelationshipLabelChip name={hasName ? relationship.name : '关系'}>
+          {hasName ? relationship.name : (fallbackLabel || '（无参与者）')}
         </RelationshipLabelChip>
       </span>
     </div>
@@ -206,7 +206,7 @@ function KindSubGroup({ kind, children }) {
 }
 
 function LevelHeader({ level }) {
-  const label = SCALE_ALIAS.shortLabels[level] || `Level ${level}`
+  const label = SCALE_ALIAS.shortLabels[level] || `等级 ${level}`
   return (
     <div className="flex items-center gap-2 px-1">
       <AwarenessBadge level={level} size={14} />
@@ -265,7 +265,7 @@ export default function AwareOfSection({
   // Header label and italic subline customisation. Defaults to the
   // entity-style "Aware of…" header + "Everything {entityName} is
   // aware of, grouped by awareness level."
-  headerLabel = 'Aware of…',
+  headerLabel = '知晓内容…',
   subjectLabel,
   // Optional set of (kind, id) pairs to skip during iteration. Used to
   // avoid listing the subject itself when the subject is a relationship.
@@ -532,7 +532,7 @@ export default function AwareOfSection({
         {headerLabel}
       </div>
       <div className="text-[10px] text-zinc-500 italic px-1 leading-snug">
-        Everything <span className="text-zinc-300">{subjectLabel || entityName || 'this entity'}</span> is aware of, grouped by awareness level.
+        <span className="text-zinc-300">{subjectLabel || entityName || '此实体'}</span>知晓的所有内容，按认知等级分组。
       </div>
 
       <div className="space-y-3">
@@ -549,7 +549,7 @@ export default function AwareOfSection({
                   <button
                     type="button"
                     onClick={() => setAddPickerLevel(addPickerLevel === level ? null : level)}
-                    title={addPickerLevel === level ? 'Close picker' : `Add something ${entityName || 'this entity'} is aware of at this level`}
+                    title={addPickerLevel === level ? '关闭选择器' : `添加 ${entityName || '此实体'} 在此等级下知晓的内容`}
                     className={`inline-flex items-center justify-center w-4 h-4 rounded text-[11px] leading-none flex-shrink-0 transition-colors ${LEVEL_ADD_BTN_CLASS[level] || 'text-zinc-300 bg-white/10 hover:bg-white/20'}`}
                   >{addPickerLevel === level ? '✕' : '✚'}</button>
                 )}
@@ -568,7 +568,7 @@ export default function AwareOfSection({
               <div className="pl-2 space-y-2">
                 {isEmpty && (
                   <p className="text-[10px] text-zinc-600 italic px-1">
-                    (none yet)
+                    （暂无）
                   </p>
                 )}
 

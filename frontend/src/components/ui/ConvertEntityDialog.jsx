@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import { useEntitiesStore } from '../../store/entitiesStore'
 import { useProjectStore } from '../../store/projectStore'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_LABELS } from '../../utils/zhLabels'
 import EntityColorPicker from './EntityColorPicker'
 
 /**
@@ -23,8 +24,8 @@ import EntityColorPicker from './EntityColorPicker'
  *   onClose()
  */
 const TYPE_LABELS = {
-  character: 'Character', location: 'Location', item: 'Item', faction: 'Faction', custom: 'Custom',
-  knowledge: 'Knowledge',
+  ...ENTITY_TYPE_LABELS,
+  knowledge: '知识',
 }
 
 export default function ConvertEntityDialog({

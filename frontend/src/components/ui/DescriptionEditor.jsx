@@ -39,7 +39,7 @@ export default function DescriptionEditor({
   onChange,
   onFocus,
   onBlur,
-  placeholder = 'Description…',
+  placeholder = '描述…',
   rows = 4,
   disabled = false,
   labelExtra = null,
@@ -59,7 +59,7 @@ export default function DescriptionEditor({
     <div className={containerClassName}>
       {!hideLabel && (
         <div className="flex items-center justify-between mb-1">
-          <label className="text-[10px] text-zinc-500 uppercase tracking-wider">Description</label>
+          <label className="text-[10px] text-zinc-500 uppercase tracking-wider">描述</label>
           {labelExtra}
         </div>
       )}

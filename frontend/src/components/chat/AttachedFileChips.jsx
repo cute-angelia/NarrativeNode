@@ -82,9 +82,9 @@ function FileChip({ attachment, onPreview, onRemove }) {
   const { name, size, kind } = attachment
   const isImage = kind === 'image'
   const titleBits = [name, _formatBytes(size)]
-  if (kind === 'text')   titleBits.push('Text — will be inlined into the next user message.')
-  if (kind === 'image')  titleBits.push('Image — click to preview.')
-  if (kind === 'file')   titleBits.push('File attachment — included with the next message.')
+  if (kind === 'text')   titleBits.push('文本 — 将内联添加到下一条用户消息中。')
+  if (kind === 'image')  titleBits.push('图片 — 点击预览。')
+  if (kind === 'file')   titleBits.push('文件附件 — 将随下一条消息一同发送。')
   const title = titleBits.join(' · ')
   return (
     <span
@@ -94,7 +94,7 @@ function FileChip({ attachment, onPreview, onRemove }) {
       <button
         type="button"
         onClick={isImage ? onPreview : undefined}
-        aria-label={isImage ? `Preview ${name}` : name}
+        aria-label={isImage ? `预览 ${name}` : name}
         className={`flex items-center gap-1 pl-1.5 pr-1 py-0.5 text-[10px] text-emerald-100 ${
           isImage ? 'hover:bg-emerald-800/40 cursor-pointer transition-colors' : 'cursor-default'
         }`}
@@ -109,8 +109,8 @@ function FileChip({ attachment, onPreview, onRemove }) {
       <button
         type="button"
         onClick={onRemove}
-        title={`Remove ${name}`}
-        aria-label={`Remove ${name}`}
+        title={`移除 ${name}`}
+        aria-label={`移除 ${name}`}
         className="text-emerald-300 hover:text-white hover:bg-emerald-700/60 w-4 h-4 mr-0.5 flex items-center justify-center text-[10px] leading-none rounded-full"
       >
         ✕

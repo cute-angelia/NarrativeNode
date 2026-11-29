@@ -77,7 +77,7 @@ export default function GranularityCarousel({
           type="button"
           onClick={goLeft}
           disabled={!canLeft}
-          title={canLeft ? `Less granular: ${tiers[safeIndex - 1].label}` : 'Already at the least-granular stop'}
+          title={canLeft ? `降低粒度：${tiers[safeIndex - 1].label}` : '已处于最粗粒度'}
           className={`w-6 h-6 flex items-center justify-center rounded text-zinc-400 ${
             canLeft ? 'hover:bg-zinc-800 hover:text-zinc-200' : 'opacity-30 cursor-default'
           }`}
@@ -108,7 +108,7 @@ export default function GranularityCarousel({
           type="button"
           onClick={goRight}
           disabled={!canRight}
-          title={canRight ? `More granular: ${tiers[safeIndex + 1].label}` : 'Already at the most-granular stop'}
+          title={canRight ? `提高粒度：${tiers[safeIndex + 1].label}` : '已处于最细粒度'}
           className={`w-6 h-6 flex items-center justify-center rounded text-zinc-400 ${
             canRight ? 'hover:bg-zinc-800 hover:text-zinc-200' : 'opacity-30 cursor-default'
           }`}

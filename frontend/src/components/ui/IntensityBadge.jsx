@@ -36,7 +36,7 @@ export const INTENSITY_COLOURS = [
 
 // Per-tier label map. Used for tooltips, accessibility, and any text
 // rendering of the level (e.g. export output).
-export const INTENSITY_LABELS = ['Faint', 'Mild', 'Moderate', 'Strong', 'Intense']
+export const INTENSITY_LABELS = ['微弱', '轻微', '中等', '强烈', '极强']
 
 // Pentagon vertices (point-up, radius 40, centred at 0,0). Same path
 // the type-badge component reuses so both visuals are guaranteed to
@@ -140,10 +140,10 @@ export function IntensityBadge({ level, size = 16, title, temporary = false, tem
         height={size}
         style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
         role="img"
-        aria-label={title || (temporary ? 'Temporary intensity unset' : 'Intensity unset')}
+        aria-label={title || (temporary ? '临时强度未设置' : '强度未设置')}
         data-help-region={dataHelpRegion || undefined}
       >
-        <title>{title || (temporary ? 'Temporary intensity unset' : 'Intensity unset')}</title>
+        <title>{title || (temporary ? '临时强度未设置' : '强度未设置')}</title>
         {temporary ? (
           // Corner-segment outline only, dashed. The chevron-corner-
           // only shape is the temporary signal; the dashes carry the
@@ -191,10 +191,10 @@ export function IntensityBadge({ level, size = 16, title, temporary = false, tem
       height={size}
       style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
       role="img"
-      aria-label={title || (temporary ? `Temporary ${INTENSITY_LABELS[lv]}` : INTENSITY_LABELS[lv])}
+      aria-label={title || (temporary ? `临时 · ${INTENSITY_LABELS[lv]}` : INTENSITY_LABELS[lv])}
       data-help-region={dataHelpRegion || undefined}
     >
-      <title>{title || (temporary ? `Temporary ${INTENSITY_LABELS[lv]}` : INTENSITY_LABELS[lv])}</title>
+      <title>{title || (temporary ? `临时 · ${INTENSITY_LABELS[lv]}` : INTENSITY_LABELS[lv])}</title>
       {renderIntense ? (
         <path d={PENTAGON_PATH} fill={colour} />
       ) : (

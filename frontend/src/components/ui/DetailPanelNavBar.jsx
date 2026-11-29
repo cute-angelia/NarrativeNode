@@ -16,7 +16,7 @@ const CONTEXT_BLOCK_MIN_H = 34  // px — reserved height regardless of chapter 
 export default function DetailPanelNavBar({
   contextBadge,
   chapterLabel = null,
-  canUp, onUp, upTitle = 'Go to parent scene',
+  canUp, onUp, upTitle = '前往父级场景',
   canBack, onBack, onFirst,
   canForward, onForward, onLast,
   position,
@@ -72,25 +72,25 @@ export default function DetailPanelNavBar({
           data-help-region="detail-panel:nav_up">↑</button>
         <button onClick={canBack ? onFirst : undefined} disabled={!canBack}
           className={btn(canBack, 'px-1')}
-          title="Skip to first"
+          title="跳至第一项"
           data-help-region="detail-panel:nav_first">⇤</button>
         <button onClick={canBack ? onBack : undefined} disabled={!canBack}
           className={btn(canBack)}
-          title="Previous"
+          title="上一项"
           data-help-region="detail-panel:nav_prev">←</button>
         <span className="text-[10px] text-zinc-600" data-help-region="detail-panel:nav_position">{position}</span>
         <button onClick={canForward ? onForward : undefined} disabled={!canForward}
           className={btn(canForward)}
-          title="Next"
+          title="下一项"
           data-help-region="detail-panel:nav_next">→</button>
         <button onClick={canForward ? onLast : undefined} disabled={!canForward}
           className={btn(canForward, 'px-1')}
-          title="Skip to last"
+          title="跳至最后一项"
           data-help-region="detail-panel:nav_last">⇥</button>
         {onFocus && (
           <button onClick={onFocus}
             className="text-[10px] px-1.5 py-0.5 rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 ml-0.5"
-            title="Centre canvas on this node"
+            title="将画布居中定位到此节点"
             data-help-region="detail-panel:nav_focus">👁</button>
         )}
       </div>

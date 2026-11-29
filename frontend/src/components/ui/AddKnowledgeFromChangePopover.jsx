@@ -129,7 +129,7 @@ export default function AddKnowledgeFromChangePopover() {
     >
       <div className="px-3 py-2 border-b border-zinc-700 text-[10px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
         <KnowledgeIcon size={12} />
-        <span style={{ color: KNOWLEDGE_COLOUR }}>Knowledge of this change</span>
+        <span style={{ color: KNOWLEDGE_COLOUR }}>此变更的相关知识</span>
       </div>
       {view === 'menu' && (
         <>
@@ -139,7 +139,7 @@ export default function AddKnowledgeFromChangePopover() {
             data-help-region="add-knowledge-from-change:make_new"
           >
             <span className="text-green-400 font-bold leading-none text-sm">✚</span>
-            <span className="flex-1">Make a new Knowledge from this change</span>
+            <span className="flex-1">基于此变更创建新知识</span>
           </button>
           {/* Path B is offered only when the trigger isn't an entity
               origin. At origin, the entity is just coming into
@@ -155,7 +155,7 @@ export default function AddKnowledgeFromChangePopover() {
               data-help-region="add-knowledge-from-change:attach_existing"
             >
               <KnowledgeIcon size={12} />
-              <span className="flex-1">Attach to an existing Knowledge…</span>
+              <span className="flex-1">关联到现有知识…</span>
             </button>
           )}
         </>

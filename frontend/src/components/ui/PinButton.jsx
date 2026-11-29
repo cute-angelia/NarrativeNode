@@ -39,8 +39,8 @@ export default function PinButton({ isPinned, onToggle, title }) {
         transition: 'all 120ms',
       }}
       title={title || (isPinned
-        ? 'Pinned — clicks outside the panel won\'t close it. Click to unpin.'
-        : 'Pin panel open (clicks outside won\'t close it)')}
+        ? '已固定 — 点击面板外部不会关闭面板。点击取消固定。'
+        : '固定面板（点击外部不会关闭）')}
     >
       {'📍︎'}
     </button>

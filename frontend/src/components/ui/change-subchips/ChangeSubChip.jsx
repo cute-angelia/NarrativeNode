@@ -4,6 +4,18 @@ import { TYPE_ICONS } from '../../../utils/entityHelpers'
 import { BaseChangeChip, NullBadge, OrphanInheritedBadge, trunc } from '../ChangeChipBase'
 import { ColourSwatch, ActionGlyphBadge, FallbackSubChip } from './atoms'
 
+const FIELD_DISPLAY_LABELS = {
+  Name: '名称',
+  Colour: '颜色',
+  Description: '描述',
+  'Profile Image': '头像',
+  Aliases: '别名',
+}
+
+function displayFieldLabel(field) {
+  return FIELD_DISPLAY_LABELS[field] || field
+}
+
 // Classify a file_ref into an image / audio / video / null kind. Used to pick
 // between thumbnail rendering and emoji icon rendering for media sub-chips.
 function getMediaKindFromRef(fileRef) {
@@ -47,7 +59,7 @@ function MediaRefVisual({ fileRef, entityColour, withRedX = false, onClick, titl
 
   if (!fileRef) {
     return (
-      <span className="text-zinc-500 opacity-60 flex-shrink-0" title={title || 'cleared'}>∅</span>
+      <span className="text-zinc-500 opacity-60 flex-shrink-0" title={title || '已清除'}>∅</span>
     )
   }
 
@@ -140,7 +152,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
       type: 'entity_profile',
       entityId,
       ...(imageRef.startsWith('data:') ? { url: imageRef } : { fileRef: imageRef }),
-      entityName: entityName || 'Entity',
+      entityName: entityName || '实体',
       entityColour: entityColour || '#888888',
     }
   }
@@ -183,7 +195,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     return (
       <BaseChangeChip {...sharedProps}>
         <ActionGlyphBadge action={chip.action} />
-        <span className="text-zinc-400">Profile Image:</span>
+        <span className="text-zinc-400">头像：</span>
         {chip.action === 'modify' && showOrphanOldValue && (
           <>
             <OrphanInheritedBadge />
@@ -230,7 +242,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
       <BaseChangeChip {...sharedProps}>
         <ActionGlyphBadge action={chip.action} />
         <span className="flex items-center gap-1 text-zinc-300">
-          <span className="opacity-60">Colour:</span>
+          <span className="opacity-60">颜色：</span>
           {chip.action === 'add' && chip.newValue && <ColourSwatch hex={chip.newValue} />}
           {chip.action === 'modify' && (
             <>
@@ -258,10 +270,12 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     const oldFilename = chip.oldFileRef ? chip.oldFileRef.split('/').pop() : null
     const newFilename = chip.newFileRef ? chip.newFileRef.split('/').pop() : null
 
+    const fieldLabel = displayFieldLabel(chip.field)
+
     return (
       <BaseChangeChip {...sharedProps}>
         <ActionGlyphBadge action={chip.action} />
-        <span className="text-zinc-400">{chip.field}:</span>
+        <span className="text-zinc-400">{fieldLabel}:</span>
         {chip.action === 'modify' && (
           <>
             {showOrphanOldValue ? (
@@ -272,7 +286,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
                 entityColour={entityColour}
                 withRedX
                 onClick={onMediaPreviewClick}
-                title={oldFilename ? `${chip.field}: ${oldFilename}` : `${chip.field}: (previous)`}
+                title={oldFilename ? `${fieldLabel}: ${oldFilename}` : `${fieldLabel}: (原文件)`}
               />
             )}
             <span className="text-zinc-500">→</span>
@@ -281,10 +295,10 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
                 fileRef={chip.newFileRef}
                 entityColour={entityColour}
                 onClick={onMediaPreviewClick}
-                title={`${chip.field}: ${newFilename}`}
+                title={`${fieldLabel}: ${newFilename}`}
               />
             ) : (
-              <span className="text-zinc-500 opacity-60 flex-shrink-0" title={`${chip.field}: cleared`}>∅</span>
+              <span className="text-zinc-500 opacity-60 flex-shrink-0" title={`${fieldLabel}: 已清除`}>∅</span>
             )}
           </>
         )}
@@ -293,7 +307,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
             fileRef={chip.newFileRef}
             entityColour={entityColour}
             onClick={onMediaPreviewClick}
-            title={newFilename ? `${chip.field}: added ${newFilename}` : `${chip.field}: added`}
+            title={newFilename ? `${fieldLabel}: 已添加 ${newFilename}` : `${fieldLabel}: 已添加`}
           />
         )}
         {chip.action === 'remove' && (
@@ -302,7 +316,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
             entityColour={entityColour}
             withRedX
             onClick={onMediaPreviewClick}
-            title={oldFilename ? `${chip.field}: removed ${oldFilename}` : `${chip.field}: removed`}
+            title={oldFilename ? `${fieldLabel}: 已移除 ${oldFilename}` : `${fieldLabel}: 已移除`}
           />
         )}
       </BaseChangeChip>
@@ -315,7 +329,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     return (
       <BaseChangeChip {...sharedProps}>
         <ActionGlyphBadge action="add" />
-        <span className="text-zinc-400 flex-shrink-0">{chip.field}</span>
+        <span className="text-zinc-400 flex-shrink-0">{displayFieldLabel(chip.field)}</span>
         {items.length > 0 && <span className="text-zinc-600">:</span>}
         <span className="flex flex-wrap items-center gap-0.5 min-w-0">
           {items.map((item, itemIdx) => (
@@ -342,7 +356,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     return (
       <BaseChangeChip {...sharedProps}>
         <ActionGlyphBadge action="modify" />
-        <span className="text-zinc-400 flex-shrink-0">{chip.field}:</span>
+        <span className="text-zinc-400 flex-shrink-0">{displayFieldLabel(chip.field)}:</span>
         <span className="flex flex-wrap items-center gap-0.5 min-w-0">
           {ops.map((op, opIdx) => (
             chip.isEntityList ? (
@@ -361,8 +375,8 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     return (
       <BaseChangeChip {...sharedProps}>
         <ActionGlyphBadge action="modify" />
-        <span className="text-zinc-400">Attribute:</span>
-        <span className="text-zinc-500 line-through text-[8px]">{chip.field}</span>
+        <span className="text-zinc-400">属性：</span>
+        <span className="text-zinc-500 line-through text-[8px]">{displayFieldLabel(chip.field)}</span>
         <span className="text-zinc-500">→</span>
         {chip.newValue ? <span className="text-zinc-200">{chip.newValue}</span> : <NullBadge />}
       </BaseChangeChip>
@@ -391,6 +405,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
   // This is "I want to see the full details" content — never used to
   // hide at-a-glance information.
   const isLongStr = (v) => typeof v === 'string' && v.length > TRUNC_LIMIT
+  const fieldLabel = displayFieldLabel(chip.field)
   const buildExpandedBody = (mode) => {
     const newLong = isLongStr(chip.newValue)
     const oldLong = isLongStr(chip.oldValue)
@@ -398,7 +413,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     if (mode === 'add') {
       return (
         <div>
-          <span className="text-zinc-500">{chip.field}:</span>{' '}
+          <span className="text-zinc-500">{fieldLabel}：</span>{' '}
           <span className="text-zinc-200">{chip.newValue}</span>
         </div>
       )
@@ -407,11 +422,11 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     return (
       <div className="space-y-0.5">
         <div>
-          <span className="text-zinc-500">{chip.field} (was):</span>{' '}
+          <span className="text-zinc-500">{fieldLabel}（原）：</span>{' '}
           <span className="text-zinc-400 line-through">{chip.oldValue ?? ''}</span>
         </div>
         <div>
-          <span className="text-zinc-500">{chip.field}:</span>{' '}
+          <span className="text-zinc-500">{fieldLabel}：</span>{' '}
           <span className="text-zinc-200">{chip.newValue ?? ''}</span>
         </div>
       </div>
@@ -423,7 +438,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     return (
       <BaseChangeChip {...sharedProps} expandedBody={buildExpandedBody('add')}>
         <ActionGlyphBadge action="add" />
-        <span className="text-zinc-400">{chip.field}</span>
+        <span className="text-zinc-400">{fieldLabel}</span>
         {chip.newValue && (
           <>
             <span className="text-zinc-600">:</span>
@@ -439,7 +454,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
     return (
       <BaseChangeChip {...sharedProps}>
         <ActionGlyphBadge action="remove" />
-        <span className="text-zinc-400">{chip.field}</span>
+        <span className="text-zinc-400">{fieldLabel}</span>
       </BaseChangeChip>
     )
   }
@@ -448,7 +463,7 @@ export default function ChangeSubChip({ chip, onDismiss, onAddKnowledge, reviewF
   return (
     <BaseChangeChip {...sharedProps} expandedBody={buildExpandedBody('modify')}>
       <ActionGlyphBadge action="modify" />
-      <span className="text-zinc-400">{chip.field}:</span>
+      <span className="text-zinc-400">{fieldLabel}:</span>
       {showOrphanOldValue
         ? <OrphanInheritedBadge />
         : (chip.oldValue
@@ -470,7 +485,7 @@ function TextListOpChip({ op }) {
     return (
       <span
         className="inline-flex items-center gap-0.5 bg-amber-900/20 border border-amber-700/50 text-amber-500/70 rounded px-1 py-0 text-[9px]"
-        title={`Auto-cancelled: was ${op.type === 'add' ? 'added' : 'removed'} here but superseded upstream. Review in Alerts panel.`}
+        title={`已自动取消：此处曾${op.type === 'add' ? '添加' : '移除'}，但已被上游变更覆盖。请在提醒面板中查看。`}
       >
         <span className="font-bold opacity-60">⊘</span>
         <span className="line-through opacity-60">{op.item}</span>
@@ -481,7 +496,7 @@ function TextListOpChip({ op }) {
     return (
       <span
         className="inline-flex items-center gap-0.5 bg-green-900/30 border border-green-800/60 text-green-300 rounded px-1 py-0 text-[9px]"
-        title={`Added: ${op.item}`}
+        title={`已添加：${op.item}`}
       >
         <span className="font-bold">+</span>
         <span>{op.item}</span>
@@ -491,7 +506,7 @@ function TextListOpChip({ op }) {
   return (
     <span
       className="inline-flex items-center gap-0.5 bg-red-900/30 border border-red-800/60 text-red-300 rounded px-1 py-0 text-[9px]"
-      title={`Removed: ${op.item}`}
+      title={`已移除：${op.item}`}
     >
       <span className="font-bold">−</span>
       <span className="line-through opacity-80">{op.item}</span>
@@ -518,7 +533,7 @@ function EntityListOpChip({ op }) {
   const isAdd = op.type === 'add'
   const isRemove = op.type === 'remove'
   const isCancelled = op.cancelled === true
-  const name = entity?.name || '(deleted)'
+  const name = entity?.name || '(已删除)'
   const colour = entity?.colour || '#888888'
   const profileRef = entity?.profile_image_ref || null
   const assetName = profileRef ? profileRef.replace(/^assets\//, '') : null
@@ -527,7 +542,7 @@ function EntityListOpChip({ op }) {
     return (
       <span
         className="inline-flex items-center gap-1 rounded px-1 py-0 text-[9px] border border-amber-700/50 bg-amber-900/20"
-        title={`Auto-cancelled: was ${isAdd ? 'added' : 'removed'} here but superseded upstream. Review in Alerts panel.`}
+        title={`已自动取消：此处曾${isAdd ? '添加' : '移除'}，但已被上游变更覆盖。请在提醒面板中查看。`}
       >
         <span className="text-amber-500/60 font-bold">⊘</span>
         {assetName ? (
@@ -559,7 +574,7 @@ function EntityListOpChip({ op }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded px-1 py-0 text-[9px] ${borderCls}`}
-      title={isAdd ? `Added: ${name}` : `Removed: ${name}`}
+      title={isAdd ? `已添加：${name}` : `已移除：${name}`}
     >
       <span className={prefixCls}>{prefix}</span>
       {assetName ? (
@@ -598,7 +613,7 @@ function EntityListItemChip({ entityId }) {
     }
     return null
   })
-  const name = entity?.name || '(deleted)'
+  const name = entity?.name || '(已删除)'
   const colour = entity?.colour || '#888888'
   const profileRef = entity?.profile_image_ref || null
   const assetName = profileRef ? profileRef.replace(/^assets\//, '') : null

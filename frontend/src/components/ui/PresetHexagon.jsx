@@ -95,7 +95,7 @@ export default function PresetHexagon({
         onPointerLeave={onPointerLeave}
         onPointerDown={onPointerDown}
         onTouchStart={onTouchStart}
-        aria-label={ariaLabel || `Select colour ${colour}`}
+        aria-label={ariaLabel || `选择颜色 ${colour}`}
         aria-pressed={isSelected}
         data-help-region={dataHelpRegion || undefined}
         style={{

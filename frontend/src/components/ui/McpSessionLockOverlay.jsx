@@ -59,11 +59,10 @@ export default function McpSessionLockOverlay() {
       aria-live="polite"
     >
       <span className="font-semibold text-zinc-900 flex-shrink-0">
-        MCP session active.
+        MCP 会话进行中。
       </span>
       <span className="text-zinc-900/80 flex-shrink-0">
-        Your edits are paused. The canvas is read-only; you can pan and zoom
-        to watch updates as they land.
+        您的编辑操作已暂停。画布当前为只读状态，您可以平移或缩放视图以实时查看更新。
       </span>
       {/* Session purpose as its own clearly-separated pill: dark
           translucent backdrop, rounded, max-width with truncate so
@@ -83,9 +82,9 @@ export default function McpSessionLockOverlay() {
         onClick={endActiveSession}
         disabled={loading}
         className="px-2 py-0.5 rounded border border-zinc-900/40 hover:bg-zinc-900/20 text-zinc-900 text-[11px] font-medium disabled:opacity-50 transition-colors flex-shrink-0"
-        title="End the MCP session now. The MCP client will see a session-ended error on its next write call."
+        title="立即结束 MCP 会话。MCP 客户端在下次写入调用时将收到会话已结束错误。"
       >
-        End session
+        结束会话
       </button>
     </div>
   )

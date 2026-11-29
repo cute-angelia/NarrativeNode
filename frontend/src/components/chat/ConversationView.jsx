@@ -1787,14 +1787,14 @@ export default function ConversationView({ threadId }) {
             forceFlush()
             recordImageEvent(event)
           } else if (event.type === 'error') {
-            streamError = event.detail || 'Unknown error'
+            streamError = event.detail || '未知错误'
           }
         }
       } catch (e) {
         // Stream-pump exceptions become an inline error event so the
         // outer flow still runs the persistence step and clears the
         // streaming flag at the end.
-        streamError = streamError || (e && e.message) || 'Stream failed'
+        streamError = streamError || (e && e.message) || '流式传输失败'
       }
 
       // Drain any final buffered tokens before we evaluate persistence.
@@ -1901,7 +1901,7 @@ export default function ConversationView({ threadId }) {
     const isPreview = !!(opts && typeof opts.onPreview === 'function')
     if (!profile || !model || !threadId || !thread) return
     const rawText = (text || '').trim()
-    const trimmed = isPreview ? (rawText || '[no message typed yet]') : rawText
+    const trimmed = isPreview ? (rawText || '[尚未输入消息]') : rawText
     // Phase 2.12 — in two-character mode, empty composer text is a
     // legitimate Send (advances the turn without injecting an inline
     // system message). In regular and single-character chats, empty
@@ -2114,7 +2114,7 @@ export default function ConversationView({ threadId }) {
         wireAttachments = await encodeAttachmentsForWire(stagedAttachments)
       } catch (err) {
         useUiStore.getState().showTransientAlert(
-          `Could not prepare attachment${stagedAttachments.length === 1 ? '' : 's'} for sending: ${err?.message || 'encode failed'}`,
+          `无法准备要发送的附件：${err?.message || '编码失败'}`,
         )
         return
       }
@@ -2207,7 +2207,7 @@ export default function ConversationView({ threadId }) {
     }
     const afterUser = await appendMessage(threadId, userMessage)
     if (!afterUser) {
-      setError('Failed to send message.')
+      setError('发送消息失败。')
       return
     }
     // Phase 2.5e — clear the attachment chip row now that the
@@ -2402,11 +2402,11 @@ export default function ConversationView({ threadId }) {
     const hasFollowing = idx < messages.length - 1
     if (hasFollowing) {
       const choice = await confirmDialog({
-        title: 'Resubmit edited message',
-        message: 'Editing will remove all messages after this point and resend.',
+        title: '重新提交已编辑的消息',
+        message: '编辑并重新提交将移除此消息之后的所有消息并重新发送。',
         buttons: [
-          { label: 'Cancel', value: 'cancel', style: 'secondary' },
-          { label: 'Resubmit', value: 'resubmit', style: 'primary' },
+          { label: '取消', value: 'cancel', style: 'secondary' },
+          { label: '重新提交', value: 'resubmit', style: 'primary' },
         ],
       })
       if (choice !== 'resubmit') return
@@ -2464,11 +2464,11 @@ export default function ConversationView({ threadId }) {
     const hasFollowing = idx < messages.length - 1
     if (hasFollowing) {
       const choice = await confirmDialog({
-        title: 'Resend message',
-        message: 'Resending will remove all messages after this point and stream a fresh reply.',
+        title: '重发消息',
+        message: '重发将移除此消息之后的所有消息并重新生成回复。',
         buttons: [
-          { label: 'Cancel', value: 'cancel', style: 'secondary' },
-          { label: 'Resend', value: 'resend', style: 'primary' },
+          { label: '取消', value: 'cancel', style: 'secondary' },
+          { label: '重发', value: 'resend', style: 'primary' },
         ],
       })
       if (choice !== 'resend') return
@@ -2519,27 +2519,27 @@ export default function ConversationView({ threadId }) {
         if (willBeSticky > 5) {
           const limit = ui.chatHistoryWindowN
           const limitLabel = limit == null
-            ? '(all messages: uncapped)'
+            ? '（全部消息：无上限）'
             : `${limit}`
           const totalLabel = limit == null
-            ? `${willBeSticky} pinned + every message`
-            : `${willBeSticky} pinned + ${limit} regular = ${willBeSticky + limit} messages`
+            ? `${willBeSticky} 条置顶消息 + 全部消息`
+            : `${willBeSticky} 条置顶消息 + ${limit} 条常规消息 = 共 ${willBeSticky + limit} 条消息`
           // Closure variable the dialog's checkbox writes back to via
           // its onChange callback; we read it after the dialog
           // resolves so a real <input type="checkbox"> controls the
           // suppression flag instead of a third button.
           let suppressRequested = false
           const summary =
-            `You'll have ${willBeSticky} pinned favourite${willBeSticky === 1 ? '' : 's'} after this. Pinned favourites are always sent with every message, in addition to your message-history limit.\n\n` +
-            `Your message-history limit is ${limitLabel}.\n` +
-            `After this change, ${totalLabel} will be sent with every request.\n\n` +
-            `Each extra pinned favourite means noticeably more tokens with every message you send.`
+            `添加后您将有 ${willBeSticky} 条置顶收藏。置顶收藏除了计入您的消息历史上限外，还会始终随每条消息一起发送。\n\n` +
+            `您的当前消息历史上限为 ${limitLabel}。\n` +
+            `更改后，每次请求将共发送 ${totalLabel}。\n\n` +
+            `每增加一条置顶收藏都会使每次发送的 token 消耗显著增加。`
           const choice = await confirmDialog({
-            title: 'Adding more pinned favourites',
+            title: '添加更多置顶收藏',
             message: <PinnedWarningBody summary={summary} onSuppressChange={(v) => { suppressRequested = v }} />,
             buttons: [
-              { label: 'Cancel', value: 'cancel', style: 'neutral' },
-              { label: 'Pin it', value: 'confirm', style: 'primary' },
+              { label: '取消', value: 'cancel', style: 'neutral' },
+              { label: '置顶', value: 'confirm', style: 'primary' },
             ],
             cancelValue: 'cancel',
           })
@@ -2567,17 +2567,17 @@ export default function ConversationView({ threadId }) {
     const idx = messages.findIndex((m) => m.id === messageId)
     if (idx < 0) return
     const choice = await confirmDialog({
-      title: 'Fork conversation',
-      message: 'This will start a new conversation from that point. The current conversation will be cleared from the panel (its saved copy stays in the thread browser).',
+      title: '分支会话',
+      message: '将从此处开启一个新会话。当前会话将从面板中清除（其已保存的副本仍保留在会话浏览器中）。',
       buttons: [
-        { label: 'Cancel', value: 'cancel', style: 'secondary' },
-        { label: 'Fork', value: 'fork', style: 'primary' },
+        { label: '取消', value: 'cancel', style: 'secondary' },
+        { label: '分支', value: 'fork', style: 'primary' },
       ],
     })
     if (choice !== 'fork') return
     const slice = messages.slice(0, idx + 1)
     const created = await createThread({
-      name: `${thread.name || 'Conversation'} (fork)`,
+      name: `${thread.name || '会话'}（分支）`,
       profile_id: thread.profile_id || null,
       model: thread.model || null,
       system_prompt_id: thread.system_prompt_id || null,
@@ -2592,7 +2592,7 @@ export default function ConversationView({ threadId }) {
       two_character_chat: thread.two_character_chat || null,
     })
     if (!created) {
-      setError('Failed to fork conversation.')
+      setError('分支会话失败。')
       return
     }
     for (const m of slice) {
@@ -2614,13 +2614,13 @@ export default function ConversationView({ threadId }) {
       const paired = messages[idx + 1]
       const willCascade = paired && paired.role === 'assistant'
       const choice = await confirmDialog({
-        title: 'Delete message',
+        title: '删除消息',
         message: willCascade
-          ? 'Delete this message and the AI reply that followed?'
-          : 'Delete this message?',
+          ? '确定删除此消息及紧随其后的 AI 回复吗？'
+          : '确定删除此消息吗？',
         buttons: [
-          { label: 'Cancel', value: 'cancel', style: 'secondary' },
-          { label: 'Delete', value: 'delete', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'secondary' },
+          { label: '删除', value: 'delete', style: 'danger' },
         ],
       })
       if (choice !== 'delete') return
@@ -2637,9 +2637,9 @@ export default function ConversationView({ threadId }) {
 
   // Used by the Send-disabled tooltip + the placeholder text.
   const cantSendReason = !profile
-    ? 'No AI connection configured. Open Settings → MCP & API Connections to add one.'
+    ? '未配置 AI 连接。请打开 设置 → MCP 与 API 连接 添加。'
     : !model
-      ? 'No model selected.'
+      ? '未选择模型。'
       : !prompt.trim()
         ? null
         : null
@@ -2650,8 +2650,8 @@ export default function ConversationView({ threadId }) {
   // Program Settings → Application → "AI chat input keybind".
   const sendOnEnter = prefs.chat_send_on_enter !== false
   const placeholderHint = sendOnEnter
-    ? '(Enter to send, Shift+Enter for newline)'
-    : '(Ctrl+Enter to send, Enter for newline)'
+    ? '(Enter 发送，Shift+Enter 换行)'
+    : '(Ctrl+Enter 发送，Enter 换行)'
 
   return (
     <div data-help-region="conversation:panel" className="h-full flex flex-col overflow-hidden">
@@ -2698,7 +2698,7 @@ export default function ConversationView({ threadId }) {
         >
           {messages.every((m) => m.role !== 'user' && m.role !== 'assistant') && (
             <div className="text-[11px] text-zinc-500 italic text-center pt-4">
-              No messages yet. Type a prompt below to start.
+              暂无消息。在下方输入提示词即可开始对话。
             </div>
           )}
           {messages.map((m, idx) => {
@@ -2742,10 +2742,10 @@ export default function ConversationView({ threadId }) {
                 const curHash = m.two_char_anchor_hashes[charId]
                 const prevHash = prevForDivider.two_char_anchor_hashes[charId]
                 if (prevHash && curHash !== prevHash) {
-                  const newLabel = (m.two_char_anchor_labels && m.two_char_anchor_labels[charId]) || 'a new anchor'
+                  const newLabel = (m.two_char_anchor_labels && m.two_char_anchor_labels[charId]) || '新的锚点'
                   // Resolve the character's name via the per-bubble
                   // persona lookup if available.
-                  let charName = 'a character'
+                  let charName = '某角色'
                   if (twoCharPersonas) {
                     if (twoCharPersonas.char1?.synthEntity?.id === charId) {
                       charName = twoCharPersonas.char1.characterName || charName
@@ -2753,7 +2753,7 @@ export default function ConversationView({ threadId }) {
                       charName = twoCharPersonas.char2.characterName || charName
                     }
                   }
-                  reanchoredNames.push(`${charName} to ${newLabel}`)
+                  reanchoredNames.push(`${charName} 至 ${newLabel}`)
                 }
               }
               if (reanchoredNames.length > 0) {
@@ -2765,7 +2765,7 @@ export default function ConversationView({ threadId }) {
             else if (m.anchor_dossier_hash && prevForDivider) {
               if (prevForDivider.anchor_dossier_hash && prevForDivider.anchor_dossier_hash !== m.anchor_dossier_hash) {
                 showReanchorDivider = true
-                reanchorLabel = m.anchor_label || 'a new anchor'
+                reanchorLabel = m.anchor_label || '新的锚点'
               }
             }
             return (
@@ -2778,7 +2778,7 @@ export default function ConversationView({ threadId }) {
                 )}
                 <div
                   className={`transition-opacity duration-200 ${fade ? 'opacity-50' : 'opacity-100'}`}
-                  title={fade ? 'Outside the current message-history window. This turn will not be sent with the next request.' : undefined}
+                  title={fade ? '位于当前消息历史窗口之外。下次请求将不会发送此轮对话。' : undefined}
                 >
                   <MessageBubble
                     message={m}
@@ -2857,9 +2857,9 @@ export default function ConversationView({ threadId }) {
             type="button"
             onClick={scrollToTop}
             className="absolute right-3 top-3 bg-zinc-700 hover:bg-zinc-600 text-zinc-100 text-[10px] rounded-full px-2.5 py-1 border border-zinc-600 shadow-lg transition-colors"
-            title="Jump to the start of the conversation"
+            title="跳转到会话开头"
           >
-            ↑ Top
+            ↑ 顶部
           </button>
         )}
         {showScrollToBottom && (
@@ -2867,9 +2867,9 @@ export default function ConversationView({ threadId }) {
             type="button"
             onClick={scrollToBottom}
             className="absolute right-3 bottom-3 bg-zinc-700 hover:bg-zinc-600 text-zinc-100 text-[10px] rounded-full px-2.5 py-1 border border-zinc-600 shadow-lg transition-colors"
-            title="Jump to the newest message"
+            title="跳转到最新消息"
           >
-            ↓ Latest
+            ↓ 最新
           </button>
         )}
       </div>
@@ -2991,10 +2991,17 @@ export default function ConversationView({ threadId }) {
               style={{ color: accent, borderColor: accent }}
             >
               {libraryDragInWindow
-                ? (dragOverComposer
-                    ? `Drop to attach this ${libraryDragKind || 'item'}`
-                    : `Drop here to attach this ${libraryDragKind || 'item'}`)
-                : (dragOverComposer ? 'Drop to attach' : 'Drop here to attach')}
+                ? (() => {
+                    const kindLabel = libraryDragKind === 'entity' ? '实体'
+                      : libraryDragKind === 'knowledge' ? '知识'
+                      : libraryDragKind === 'relationship' ? '关系'
+                      : libraryDragKind === 'cue' ? '线索'
+                      : '条目'
+                    return dragOverComposer
+                      ? `松开以附加此${kindLabel}`
+                      : `拖到此处以附加此${kindLabel}`
+                  })()
+                : (dragOverComposer ? '松开以附加' : '拖到此处以附加')}
             </span>
           </div>
         )}
@@ -3024,7 +3031,7 @@ export default function ConversationView({ threadId }) {
           onSend={send}
           dataHelpRegion="conversation:composer_input"
           sendOnEnter={sendOnEnter}
-          placeholder={cantSendReason || `Type a message… ${placeholderHint}`}
+          placeholder={cantSendReason || `输入消息… ${placeholderHint}`}
           disabled={!profile}
           // Phase 2.8 — feed the story-wide name-highlight pipeline.
           // The chat input's `EntityHighlightExtension` paints any
@@ -3085,11 +3092,11 @@ export default function ConversationView({ threadId }) {
             <button
               type="button"
               onClick={cycleComposerMode}
-              title={`Send mode: ${composerMode === 'single' ? 'Single (one Send button, auto-alternates)' : composerMode === 'dual' ? 'Dual (pick which character speaks)' : 'Auto (counter-driven loop)'}. Click to cycle.`}
+              title={`发送模式：${composerMode === 'single' ? '单按钮（一个发送按钮，自动轮流发言）' : composerMode === 'dual' ? '双按钮（手动选择由哪个角色发言）' : '自动（按计数自动循环对话）'}。点击切换。`}
               className="h-5 px-2 text-[10px] text-zinc-300 bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-600 rounded transition-colors flex items-center justify-center gap-1 font-medium"
             >
               <span className="text-accent-300">🎭⇆🎭</span>
-              <span>{composerMode === 'single' ? 'Single' : composerMode === 'dual' ? 'Dual' : 'Auto'}</span>
+              <span>{composerMode === 'single' ? '单人' : composerMode === 'dual' ? '双人' : '自动'}</span>
             </button>
           )}
           {/* Auto-send row — Start/Stop + counter input. Renders
@@ -3106,8 +3113,8 @@ export default function ConversationView({ threadId }) {
                 onClick={toggleAutoSend}
                 disabled={!profile || !model}
                 title={autoSendActive
-                  ? `Stop the auto-send loop. The in-flight turn will finish; the next one will not fire. ${autoSendCount} turn${autoSendCount === 1 ? '' : 's'} remaining.`
-                  : `Start the auto-send loop. Will fire ${autoSendCount} turn${autoSendCount === 1 ? '' : 's'} (alternating characters), then revert to the saved manual mode.`}
+                  ? `停止自动发送循环。当前正在生成的回复会完成，之后不再继续。剩余 ${autoSendCount} 轮。`
+                  : `启动自动发送循环。将自动进行 ${autoSendCount} 轮（角色交替发言），随后恢复为已保存的手动模式。`}
                 className={`h-[52px] px-3 text-xs disabled:opacity-40 disabled:cursor-not-allowed text-white rounded transition-colors flex items-center justify-center gap-1 ${
                   autoSendActive
                     ? 'bg-red-700 hover:bg-red-600'
@@ -3117,12 +3124,12 @@ export default function ConversationView({ threadId }) {
                 {autoSendActive ? (
                   <>
                     <svg viewBox="0 0 12 12" width="9" height="9" fill="currentColor"><rect x="2" y="2" width="8" height="8" rx="0.8" /></svg>
-                    <span>Stop</span>
+                    <span>停止</span>
                   </>
                 ) : (
                   <>
                     <svg viewBox="0 0 12 12" width="9" height="9" fill="currentColor"><polygon points="3,2 3,10 10,6" /></svg>
-                    <span>Start</span>
+                    <span>开始</span>
                   </>
                 )}
               </button>
@@ -3137,8 +3144,8 @@ export default function ConversationView({ threadId }) {
                   if (Number.isFinite(n) && n >= 0) setAutoSendCount(n)
                 }}
                 title={autoSendActive
-                  ? 'Turns remaining. Editable mid-run — bump it up to extend the loop, drop it to stop sooner.'
-                  : 'Number of turns the auto-send loop will fire (alternating characters).'}
+                  ? '剩余轮数。运行期间可随时修改 — 调大可延长循环，调小可提前停止。'
+                  : '自动发送循环将进行的轮数（角色交替发言）。'}
                 className="h-[52px] w-12 px-1 text-xs text-center bg-zinc-800 border border-zinc-600 text-zinc-100 rounded focus:border-accent-500 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
@@ -3154,7 +3161,7 @@ export default function ConversationView({ threadId }) {
               {[twoCharPersonas.char1, twoCharPersonas.char2].map((persona, idx) => {
                 if (!persona) return null
                 const charId = persona.synthEntity?.id || null
-                const charName = persona.characterName || `Character ${idx + 1}`
+                const charName = persona.characterName || `角色 ${idx + 1}`
                 const isEnterTarget = twoCharTurnInfo && charId && charId === twoCharTurnInfo.nextSpeaker
                 const handleClick = () => {
                   if (!charId) return
@@ -3167,13 +3174,13 @@ export default function ConversationView({ threadId }) {
                     type="button"
                     onClick={handleClick}
                     disabled={disabled}
-                    title={`Send ${prompt.trim() ? 'message' : 'turn'} to ${charName}${isEnterTarget ? ' (Enter)' : ''}`}
+                    title={`发送${prompt.trim() ? '消息' : '轮次'}给 ${charName}${isEnterTarget ? ' (Enter)' : ''}`}
                     className="relative h-[52px] px-2 text-xs disabled:opacity-40 disabled:cursor-not-allowed text-white rounded transition-colors bg-accent-700 hover:bg-accent-600 flex flex-col items-center justify-center gap-0.5 min-w-[64px]"
                   >
                     {isEnterTarget && (
                       <span
                         className="absolute -top-1 -right-1 px-1 text-[8px] font-bold bg-accent-300 text-accent-900 rounded leading-tight pointer-events-none"
-                        aria-label="Enter sends to this character"
+                        aria-label="按 Enter 发送给此角色"
                       >
                         ⏎
                       </span>
@@ -3206,15 +3213,15 @@ export default function ConversationView({ threadId }) {
                 || (!thread?.two_character_chat && !prompt.trim())
               }
               title={streaming
-                ? 'Queue this message. It will send (combined with any other queued messages) once the current reply finishes.'
-                : (cantSendReason || 'Send (Enter)')}
+                ? '加入发送队列：当前回复完成后，将（与队列中其他消息合并）一并发送。'
+                : (cantSendReason || '发送 (Enter)')}
               className={`h-[52px] px-3 text-xs disabled:opacity-40 disabled:cursor-not-allowed text-white rounded transition-colors ${
                 streaming
                   ? 'bg-zinc-700 hover:bg-zinc-600 border border-zinc-600'
                   : 'bg-accent-700 hover:bg-accent-600'
               }`}
             >
-              {streaming ? 'Queue' : 'Send'}
+              {streaming ? '排队' : '发送'}
             </button>
           )}
           {streaming && (
@@ -3222,8 +3229,8 @@ export default function ConversationView({ threadId }) {
               type="button"
               onClick={cancel}
               data-help-region="conversation:composer_stop"
-              title="Stop the in-flight AI response"
-              aria-label="Stop"
+              title="停止当前 AI 回复"
+              aria-label="停止"
               className="h-5 w-full flex items-center justify-center bg-red-900/50 hover:bg-red-900/70 text-red-100 border border-red-800/60 rounded transition-colors"
             >
               {/* Filled square — standard media stop glyph. */}
@@ -3332,7 +3339,7 @@ function HistoryCutoffDivider() {
   return (
     <div
       className="flex items-center gap-3 my-5 px-1 select-none"
-      title="User and assistant messages above this line are outside the current history window and won't be sent with the next request. System messages are always included regardless."
+      title="此分割线以上的用户与助手消息位于当前历史窗口之外，下次请求不会发送；系统消息无论位置如何都会始终包含。"
     >
       <div
         className="flex-1 h-px"
@@ -3342,7 +3349,7 @@ function HistoryCutoffDivider() {
         className="text-[10px] uppercase tracking-wider font-bold whitespace-nowrap"
         style={{ color: accent, textShadow: textGlow }}
       >
-        Message history cutoff
+        消息历史截断线
       </span>
       <div
         className="flex-1 h-px"
@@ -3369,7 +3376,7 @@ function ReanchorDivider({ label }) {
   return (
     <div
       className="flex items-center gap-3 my-4 px-1 select-none"
-      title="The writer re-anchored the conversation here. Messages above were sent against an earlier anchor; messages below use the new one."
+      title="作者在此处重新锚定了会话。上方消息基于之前的锚点发送，下方消息使用新的锚点。"
     >
       <div
         className="flex-1 h-px"
@@ -3383,7 +3390,7 @@ function ReanchorDivider({ label }) {
         className="text-[10px] uppercase tracking-wider font-semibold whitespace-nowrap"
         style={{ color: withAccentAlpha(accent, 0.9) }}
       >
-        Re-anchored to {label || 'a new anchor'}
+        已重新锚定至 {label || '新的锚点'}
       </span>
       <div
         className="flex-1 h-px"
@@ -3414,7 +3421,7 @@ function QueuedMessageBubble({ content, onRemove }) {
             className="text-[10px] font-semibold uppercase tracking-wider"
             style={{ color: withAccentAlpha(accent, 0.85) }}
           >
-            Queued
+            排队中
           </span>
         </div>
         <div className="text-[12px] text-zinc-100 leading-relaxed break-words whitespace-pre-wrap italic">
@@ -3423,8 +3430,8 @@ function QueuedMessageBubble({ content, onRemove }) {
         <button
           type="button"
           onClick={onRemove}
-          title="Remove from queue: pull this message back before it sends."
-          aria-label="Remove queued message"
+          title="从队列移除：在发送前撤回此消息。"
+          aria-label="移除排队消息"
           className="absolute top-1 right-1 text-zinc-400 hover:text-red-200 text-[12px] leading-none w-5 h-5 rounded flex items-center justify-center opacity-0 group-hover/queued:opacity-100 transition-opacity hover:bg-red-900/30"
         >
           ✕
@@ -3459,11 +3466,11 @@ function FavouritesButton({ open, count, stickyCount = 0, onToggle, ref }) {
   // gets its own line so the writer can see at a glance how many
   // pinned-sticky messages are riding along with every request.
   const titleParts = []
-  if (count > 0) titleParts.push(`${count} favourite${count === 1 ? '' : 's'}`)
-  if (stickyCount > 0) titleParts.push(`${stickyCount} pinned (always sent, in addition to your message-history limit)`)
+  if (count > 0) titleParts.push(`${count} 条收藏`)
+  if (stickyCount > 0) titleParts.push(`${stickyCount} 条已置顶（不受历史上限限制，始终发送）`)
   const title = titleParts.length === 0
-    ? 'Favourites: bookmark messages with the star in their header. The list opens here once you have at least one.'
-    : `Favourites: ${titleParts.join(' · ')}. Open the bookmark list for this conversation.`
+    ? '收藏：点击消息头部的星标即可收藏消息。收藏至少一条后可在此打开列表。'
+    : `收藏：${titleParts.join(' · ')}。打开本会话的书签列表。`
   return (
     <button
       ref={ref}
@@ -3472,7 +3479,7 @@ function FavouritesButton({ open, count, stickyCount = 0, onToggle, ref }) {
       aria-expanded={open}
       data-help-region="conversation:composer_favourites"
       title={title}
-      aria-label="Favourites"
+      aria-label="收藏"
       className={`relative flex items-center justify-center w-5 h-5 rounded border transition-colors ${
         open
           ? 'border-accent-700/60 bg-accent-900/30 text-accent-200'
@@ -3497,7 +3504,7 @@ function FavouritesButton({ open, count, stickyCount = 0, onToggle, ref }) {
       {stickyCount > 0 && (
         <span
           className="absolute -top-1 -right-1 text-[8px] leading-none px-0.5 rounded-full bg-emerald-600 text-zinc-50 font-semibold"
-          title={`${stickyCount} pinned favourite${stickyCount === 1 ? '' : 's'}: always sent in addition to the message-history limit.`}
+          title={`${stickyCount} 条置顶收藏：不受消息历史上限限制，始终随请求发送。`}
         >
           +{stickyCount}
         </span>
@@ -3540,18 +3547,18 @@ function FavouritesPopover({ messages, triggerRef, onJump, onUnfavourite, onClos
       className="absolute left-8 bottom-full mb-1 z-30 bg-zinc-900 border border-zinc-700 rounded shadow-xl w-[340px] max-h-[360px] overflow-y-auto py-1 text-[11px]"
     >
       <div className="px-2.5 py-1 text-zinc-500 text-[9px] uppercase tracking-wider border-b border-zinc-800 flex items-center justify-between">
-        <span>★ Favourites</span>
-        <span>{total}{stickyFavs.length > 0 ? ` · ${stickyFavs.length} pinned` : ''}</span>
+        <span>★ 收藏</span>
+        <span>{total}{stickyFavs.length > 0 ? ` · ${stickyFavs.length} 条置顶` : ''}</span>
       </div>
       {total === 0 && (
         <div className="px-2.5 py-2 text-zinc-500 italic">
-          No favourites yet. Click the ★ in any message header to bookmark it for quick navigation.
+          暂无收藏。点击任意消息头部的 ★ 即可将其加入书签，方便快速跳转。
         </div>
       )}
       {stickyFavs.length > 0 && (
         <>
           <div className="px-2.5 pt-1.5 pb-0.5 text-emerald-400 text-[9px] uppercase tracking-wider font-semibold">
-            Pinned · always sent
+            置顶 · 始终发送
           </div>
           {stickyFavs.map((m) => (
             <FavouriteRow
@@ -3571,7 +3578,7 @@ function FavouritesPopover({ messages, triggerRef, onJump, onUnfavourite, onClos
               stickyFavs.length > 0 ? 'border-t border-zinc-800 mt-1' : ''
             }`}
           >
-            Favourites
+            收藏
           </div>
           {regularFavs.map((m) => (
             <FavouriteRow
@@ -3595,9 +3602,9 @@ function FavouriteRow({ message, isSticky = false, onJump, onRemove }) {
   // favourite entry at a glance; the fill+glow distinction signals
   // pinned status.
   const starTitle = isSticky
-    ? 'Pinned favourite: always sent with every request.'
-    : 'Favourite: bookmarked for quick navigation.'
-  const starAria = isSticky ? 'Pinned favourite' : 'Favourite'
+    ? '置顶收藏：随每次请求始终发送。'
+    : '收藏：已加星标便于快速定位。'
+  const starAria = isSticky ? '置顶收藏' : '收藏'
   return (
     <div className="group/favrow flex items-start gap-1.5 px-2.5 py-1 hover:bg-zinc-800 transition-colors">
       <span
@@ -3617,15 +3624,15 @@ function FavouriteRow({ message, isSticky = false, onJump, onRemove }) {
         className="flex-1 min-w-0 text-left"
       >
         <div className="text-[9px] uppercase tracking-wider text-zinc-500">
-          {message.role === 'user' ? 'You' : 'AI'}
+          {message.role === 'user' ? '你' : 'AI'}
         </div>
         <div className="text-zinc-200 truncate">{label}</div>
       </button>
       <button
         type="button"
         onClick={onRemove}
-        title="Unfavourite: remove this message from your bookmarks (clears the pinned state too if set)."
-        aria-label="Unfavourite"
+        title="取消收藏：从书签中移除此消息（若已置顶也会一并取消）。"
+        aria-label="取消收藏"
         className="flex-shrink-0 mt-1 text-zinc-500 hover:text-red-300 leading-none w-4 h-4 flex items-center justify-center rounded hover:bg-red-900/30 opacity-0 group-hover/favrow:opacity-100 transition-opacity"
       >
         ✕
@@ -3657,7 +3664,7 @@ function PinnedWarningBody({ summary, onSuppressChange }) {
           }}
           className="w-3.5 h-3.5 cursor-pointer"
         />
-        <span>Don't warn me again this session</span>
+        <span>本次会话不再提示</span>
       </label>
     </div>
   )
@@ -3701,7 +3708,7 @@ function useActiveSceneTitle(sceneId) {
   return useProjectStore((s) => {
     if (!sceneId) return ''
     const node = (s.nodes || []).find((n) => n.id === sceneId)
-    return node?.data?.title || 'Untitled scene'
+    return node?.data?.title || '未命名场景'
   })
 }
 
@@ -3763,10 +3770,10 @@ export function SceneContextButton({ enabled: enabledProp, onToggle, sceneId: sc
 
   const noScene = !sceneId
   const title = noScene
-    ? 'Select a scene on the canvas or open one in the Editor to include scene context.'
+    ? '在画布上选择一个场景或在编辑器中打开一个场景，即可随消息附带场景上下文。'
     : enabled
-      ? 'Scene context: ON. Click to stop sending the current scene’s resolved state with each message.'
-      : 'Scene context: OFF. Click to send the current scene’s resolved state (name, description, every entity at effective state, in-scene changes, story-level voice settings) with each message.'
+      ? '场景上下文：已开启。点击停止随每条消息发送当前场景的解析状态。'
+      : '场景上下文：已关闭。点击开启，随每条消息发送当前场景的解析状态（名称、描述、各实体当前状态、场景内变更、故事级语音设置）。'
 
   let className
   if (noScene) {
@@ -3784,7 +3791,7 @@ export function SceneContextButton({ enabled: enabledProp, onToggle, sceneId: sc
       disabled={noScene}
       data-help-region={isOverride ? undefined : 'conversation:composer_scene_context'}
       title={title}
-      aria-label="Toggle scene context"
+      aria-label="切换场景上下文"
       aria-pressed={!!enabled}
       className={className}
     >
@@ -3863,8 +3870,8 @@ export function AddContextButton({ open, onToggle, ref, pinCount: pinCountProp, 
     else if (ref && typeof ref === 'object') ref.current = el
   }
   const title = pinCount > 0
-    ? `Add context (${pinCount} pinned). Pinned items ride along with every message until removed. Right-click for more options.`
-    : 'Add context. Pin entities, knowledge, relationships, or scenes so they ride along with every message until removed.'
+    ? `添加上下文（已固定 ${pinCount} 项）。固定条目会随每条消息发送，直到被移除。右键点击查看更多选项。`
+    : '添加上下文。固定实体、知识、关系或场景，使其随每条消息一起发送，直到被移除。'
   return (
     <>
       <button
@@ -3873,7 +3880,7 @@ export function AddContextButton({ open, onToggle, ref, pinCount: pinCountProp, 
         onClick={onToggle}
         onContextMenu={handleContextMenu}
         aria-pressed={!!open}
-        aria-label="Add context"
+        aria-label="添加上下文"
         data-help-region={(surfaceKeyProp === undefined && pinCountProp === undefined && onClearAll === undefined) ? 'conversation:composer_add_context' : undefined}
         title={title}
         className={`relative flex items-center justify-center w-5 h-5 rounded border transition-colors ${
@@ -3910,7 +3917,7 @@ export function AddContextButton({ open, onToggle, ref, pinCount: pinCountProp, 
             onClick={handleClearAll}
             className="block w-full text-left px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-800 transition-colors whitespace-nowrap"
           >
-            Remove all added context ({pinCount})
+            移除所有已添加的上下文 ({pinCount})
           </button>
         </div>
       )}
@@ -4082,10 +4089,10 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
   //     `hideStoryScope` since those surfaces are one-shot.
   //   - Story Objects + Context Cues tabs unchanged.
   const TOP_TABS = [
-    { key: 'dynamic', label: 'Dynamic' },
-    !hideStoryScope && { key: 'scenes', label: 'Story Structure' },
-    !hideStoryObjects && { key: 'objects', label: 'Story Objects' },
-    { key: 'cues', label: 'Context Cues', icon: 'puzzle' },
+    { key: 'dynamic', label: '动态' },
+    !hideStoryScope && { key: 'scenes', label: '故事结构' },
+    !hideStoryObjects && { key: 'objects', label: '故事对象' },
+    { key: 'cues', label: '上下文线索', icon: 'puzzle' },
   ].filter(Boolean)
   // Story Objects sub-kind switcher (only rendered inside the objects tab).
   // Icon-only sub-kind tabs mirroring the Entity Library's tab bar (same
@@ -4093,14 +4100,14 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
   // and Concept. The entity subtypes all pin as `kind: 'entity'`; the picker
   // filters to the active subtype via EntityPickerPopover's `lockedType`.
   const OBJECT_SUB_KINDS = [
-    { key: 'character',    label: 'Characters',    icon: TYPE_ICONS.character },
-    { key: 'location',     label: 'Locations',     icon: TYPE_ICONS.location },
-    { key: 'item',         label: 'Items',         icon: TYPE_ICONS.item },
-    { key: 'faction',      label: 'Factions',      icon: TYPE_ICONS.faction },
-    { key: 'custom',       label: 'Custom',        icon: TYPE_ICONS.custom },
-    { key: 'knowledge',    label: 'Knowledge',     icon: TYPE_ICONS.knowledge },
-    { key: 'relationship', label: 'Relationships', icon: <RelationshipIcon size={13} /> },
-    { key: 'reference',    label: 'References',     icon: '📌' },
+    { key: 'character',    label: '角色',     icon: TYPE_ICONS.character },
+    { key: 'location',     label: '地点',     icon: TYPE_ICONS.location },
+    { key: 'item',         label: '物品',     icon: TYPE_ICONS.item },
+    { key: 'faction',      label: '阵营',     icon: TYPE_ICONS.faction },
+    { key: 'custom',       label: '自定义',   icon: TYPE_ICONS.custom },
+    { key: 'knowledge',    label: '知识',     icon: TYPE_ICONS.knowledge },
+    { key: 'relationship', label: '关系',     icon: <RelationshipIcon size={13} /> },
+    { key: 'reference',    label: '参考',     icon: '📌' },
   ]
 
   // Don't render until the position has been computed — first render
@@ -4135,7 +4142,7 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
         {tab === 'dynamic' && (
           <div>
             <div className="px-1.5 pt-1 pb-1 text-[9px] uppercase tracking-wide text-zinc-500">
-              Dynamic Context Markers
+              动态上下文标记
             </div>
             <DynamicMarkerPickerPanel
               pinned={pinned}
@@ -4159,7 +4166,7 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
         {tab === 'scenes' && (
           <div>
             <div className="px-1.5 pt-1 pb-1 text-[9px] uppercase tracking-wide text-zinc-500">
-              Story Structure
+              故事结构
             </div>
             <StoryScopeControls threadId={threadId} />
           </div>
@@ -4215,19 +4222,19 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
                     autoFocus
                     value={conceptSearch}
                     onChange={(e) => setConceptSearch(e.target.value)}
-                    placeholder="Search…"
+                    placeholder="搜索…"
                     className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                   />
                   <div className="max-h-[280px] overflow-y-auto space-y-0.5">
                     {filteredConcepts.length === 0 ? (
                       <p className="text-[10px] text-zinc-600 italic px-1">
                         {allConcepts.length === 0
-                          ? 'No concept nodes on the canvas yet. Add a Concept node to attach one as context.'
-                          : 'No matches.'}
+                          ? '画布上暂无概念节点。请先添加一个概念节点再附加为上下文。'
+                          : '无匹配结果。'}
                       </p>
                     ) : filteredConcepts.map((node) => {
                       const isPinned = excludeByKind.concept.has(node.id)
-                      const title = (node.data?.title || '').trim() || 'Untitled concept'
+                      const title = (node.data?.title || '').trim() || '未命名概念'
                       const colour = node.data?.colour || '#40afd0'
                       return (
                         <button
@@ -4236,8 +4243,8 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
                           disabled={isPinned}
                           onClick={() => pickAndClose({ kind: 'concept', id: node.id })}
                           title={isPinned
-                            ? `${title} — already pinned to this conversation.`
-                            : `Pin "${title}" to this conversation.`}
+                            ? `${title} — 已固定到此会话。`
+                            : `将“${title}”固定到此会话。`}
                           className={`w-full text-left px-2 py-1 flex items-center gap-1.5 rounded transition-colors ${
                             isPinned ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
                           }`}
@@ -4257,11 +4264,11 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
         {tab === 'cues' && (
           <div className="space-y-1">
             <div className="px-1.5 pt-1 pb-1 text-[9px] uppercase tracking-wide text-zinc-500">
-              Saved Cues
+              已保存的线索
             </div>
             {(allCues || []).length === 0 ? (
               <div className="px-1.5 pb-2 text-[10px] italic text-zinc-500 leading-snug">
-                No Context Cues saved yet. Open the Library panel's Cues section to compose one.
+                暂无已保存的上下文线索。请打开库面板的“线索”分区创建。
               </div>
             ) : (
               <div className="max-h-[280px] overflow-y-auto">
@@ -4294,8 +4301,8 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
                       disabled={isPinned}
                       onClick={() => pickAndClose({ kind: 'cue', id: cue.id })}
                       title={isPinned
-                        ? `${cue.name} — already pinned to this conversation.`
-                        : `Pin "${cue.name}" to this conversation.`}
+                        ? `${cue.name} — 已固定到此会话。`
+                        : `将“${cue.name}”固定到此会话。`}
                       className={`w-full text-left px-2 py-1 flex flex-col gap-0.5 transition-colors ${
                         isPinned
                           ? 'opacity-40 cursor-not-allowed'
@@ -4306,7 +4313,7 @@ export function AddContextPickerPopover({ threadId, triggerRef, onClose, pinned:
                       style={rowStyle}
                     >
                       <span className="text-[11px] text-zinc-100 truncate">
-                        {cue.name || '(unnamed cue)'}
+                        {cue.name || '（未命名线索）'}
                       </span>
                       {previewBody && (
                         <span className="text-[10px] text-zinc-500 truncate">
@@ -4350,14 +4357,14 @@ function _newDynamicSessionId() {
 
 function _modeBadgeTooltip(badge) {
   const lines = []
-  lines.push(`Current: ${badge}`)
+  lines.push(`当前：${badge}`)
   lines.push('')
-  lines.push('Description — scene title, position in the story, and the scene\'s short description.')
-  lines.push('Desc+Chng — Description, plus the chain events recorded at this scene (entity, relationship, knowledge, and awareness changes).')
-  lines.push('Full — Desc+Chng, plus the scene\'s full main_content body. Token-heavy.')
+  lines.push('描述 — 场景标题、在故事中的位置以及场景简述。')
+  lines.push('描述+变更 — 包含“描述”内容，以及此场景中记录的链事件（实体、关系、知识与认知变更）。')
+  lines.push('完整 — 包含“描述+变更”内容，以及场景的完整正文（main_content）。Token 消耗较高。')
   lines.push('')
-  const nextBadge = badge === 'Description' ? 'Desc+Chng' : badge === 'Desc+Chng' ? 'Full' : 'Description'
-  lines.push(`Click to cycle to: ${nextBadge}.`)
+  const nextBadge = badge === 'Description' ? '描述+变更' : badge === 'Desc+Chng' ? '完整' : '描述'
+  lines.push(`点击切换为：${nextBadge}。`)
   return lines.join('\n')
 }
 
@@ -4485,9 +4492,9 @@ function ActiveContextStrip({ threadId }) {
   // that zeroes out just that axis.
   const storyScopeChips = []
   if (storyScopeMode === 'summary' || storyScopeMode === 'summary_with_changes' || storyScopeMode === 'full_content') {
-    const modeLabel = storyScopeMode === 'summary' ? 'Story descriptions'
-      : storyScopeMode === 'summary_with_changes' ? 'Story descriptions + changes'
-      : 'Whole story content'
+    const modeLabel = storyScopeMode === 'summary' ? '故事描述'
+      : storyScopeMode === 'summary_with_changes' ? '故事描述 + 变更'
+      : '完整故事内容'
     storyScopeChips.push({
       key: 'mode',
       label: modeLabel,
@@ -4496,20 +4503,20 @@ function ActiveContextStrip({ threadId }) {
   }
   if (storyScopeChapterId) {
     const chap = (storyChapters || []).find((c) => c.id === storyScopeChapterId)
-    const chapTitle = chap?.title || chap?.name || 'Untitled'
+    const chapTitle = chap?.title || chap?.name || '未命名'
     storyScopeChips.push({
       key: 'chapter',
-      label: `Chapter: ${chapTitle}`,
+      label: `章节：${chapTitle}`,
       focusLabel: chapTitle,
       onRemove: () => threadId && setStoryScopeChapter(threadId, null),
     })
   }
   if (storyScopeActId) {
     const act = (storyActs || []).find((a) => a.id === storyScopeActId)
-    const actTitle = act?.title || act?.name || 'Untitled'
+    const actTitle = act?.title || act?.name || '未命名'
     storyScopeChips.push({
       key: 'act',
-      label: `Act: ${actTitle}`,
+      label: `幕：${actTitle}`,
       focusLabel: actTitle,
       onRemove: () => threadId && setStoryScopeAct(threadId, null),
     })
@@ -4524,14 +4531,14 @@ function ActiveContextStrip({ threadId }) {
   if (storyScopePrev) {
     storyScopeChips.push({
       key: 'prev',
-      label: '+ Prev',
+      label: '+ 上一场景',
       onRemove: () => threadId && setStoryScopeIncPrev(threadId, false),
     })
   }
   if (storyScopeNext) {
     storyScopeChips.push({
       key: 'next',
-      label: '+ Next',
+      label: '+ 下一场景',
       onRemove: () => threadId && setStoryScopeIncNext(threadId, false),
     })
   }
@@ -4547,11 +4554,11 @@ function ActiveContextStrip({ threadId }) {
         {sceneChipVisible && (
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[9px] uppercase tracking-wide font-semibold text-zinc-400">
-              Current Scene:
+              当前场景：
             </span>
             <span
               className="inline-flex items-center gap-1 border border-accent-700/60 bg-accent-900/30 rounded-full overflow-hidden"
-              title={`Scene context for "${sceneTitle}" will be sent with each new message until you toggle it off. Auto-updates when you navigate to a different scene. Click the pill to preview the exact text.`}
+              title={`场景“${sceneTitle}”的上下文将随每条新消息发送，直到您将其关闭。切换至其他场景时会自动更新。点击胶囊可预览实际发送的文本。`}
             >
               {/* Bug 3 (Phase 2.10) — bolt identifies that this pill's
                   reference is dynamic. The chat's active scene IS the
@@ -4565,7 +4572,7 @@ function ActiveContextStrip({ threadId }) {
               <button
                 type="button"
                 onClick={() => { setPreviewFocusItem(null); setPreviewOpen(true) }}
-                aria-label={`Preview scene context for ${sceneTitle}`}
+                aria-label={`预览场景上下文：${sceneTitle}`}
                 className="flex items-center gap-1 pr-1 py-0.5 hover:bg-accent-800/40 transition-colors cursor-pointer text-left"
               >
                 <NodeBadge nodeId={activeSceneId} nodes={nodes} />
@@ -4573,8 +4580,8 @@ function ActiveContextStrip({ threadId }) {
               <button
                 type="button"
                 onClick={() => setEnabled(false)}
-                title="Stop sending scene context with messages"
-                aria-label="Remove scene context"
+                title="停止随消息发送场景上下文"
+                aria-label="移除场景上下文"
                 className="text-accent-300 hover:text-white hover:bg-accent-700/60 w-4 h-4 mr-0.5 flex items-center justify-center text-[10px] leading-none rounded-full"
               >
                 ✕
@@ -4688,14 +4695,14 @@ function ActiveContextStrip({ threadId }) {
             const message = formatConsequencesMessage(consequences)
             const result = await openConfirmDialog({
               title: consequences.isPureNoOp
-                ? 'Already covered'
-                : 'Merge with existing context?',
+                ? '已被覆盖'
+                : '与现有上下文合并？',
               message,
               buttons: consequences.isPureNoOp
-                ? [{ label: 'OK', value: 'ok', style: 'primary' }]
+                ? [{ label: '确定', value: 'ok', style: 'primary' }]
                 : [
-                    { label: 'Confirm and merge', value: 'confirm', style: 'primary' },
-                    { label: 'Cancel', value: 'cancel', style: 'neutral' },
+                    { label: '确认并合并', value: 'confirm', style: 'primary' },
+                    { label: '取消', value: 'cancel', style: 'neutral' },
                   ],
               cancelValue: 'cancel',
             })
@@ -4761,7 +4768,7 @@ function _computeOtherPinMarkers(focused, allPins) {
     if (!p.anchor_node_id && !p.anchor_range) continue  // dynamic, skip
     const entry = {
       sessionId: p.sessionId,
-      label: '(other entry)',  // first-pass; modal renders this in the right-click hint
+      label: '（其他条目）',  // first-pass; modal renders this in the right-click hint
       origin: false,
       final: false,
       scenes: new Set(),
@@ -4982,9 +4989,19 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
   const anchorBadge = skipAnchorBadge
     ? null
     : _resolvePinAnchorBadge(item, pinAnchor, sceneContextEnabled, anchorSceneId, pinRange)
+  const kindZh = {
+    entity: '实体',
+    knowledge: '知识',
+    relationship: '关系',
+    scene: '场景',
+    cue: '线索',
+    concept: '概念',
+    section: '分节',
+    toc: '目录',
+  }[item.kind] || item.kind || '条目'
   const tooltip = anchorBadge?.tooltip
-    ? `Pinned ${item.kind} (${anchorBadge.tooltip}): ${labelInfo.full}. Sent with every message until removed.`
-    : `Pinned ${item.kind}: ${labelInfo.full}. Sent with every message until removed.`
+    ? `已固定${kindZh}（${anchorBadge.tooltip}）：${labelInfo.full}。将随每条消息发送，直到被移除。`
+    : `已固定${kindZh}：${labelInfo.full}。将随每条消息发送，直到被移除。`
   // Cue pills render the canonical CueLabelChip identity (puzzle
   // icon + green→yellow gradient) instead of the generic teal pill
   // chrome the other kinds use. Keeps the cue visually identified
@@ -4997,7 +5014,7 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
         <button
           type="button"
           onClick={onPreview}
-          aria-label={`Preview pinned cue: ${labelInfo.full}`}
+          aria-label={`预览已固定线索：${labelInfo.full}`}
           className="cursor-pointer hover:brightness-110 transition-[filter]"
         >
           <CueLabelChip name={labelInfo.short} />
@@ -5005,8 +5022,8 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
         <button
           type="button"
           onClick={onRemove}
-          title="Unpin this cue"
-          aria-label="Unpin"
+          title="取消固定此线索"
+          aria-label="取消固定"
           className="w-4 h-4 flex items-center justify-center text-[10px] leading-none rounded-full text-zinc-400 hover:text-white hover:bg-zinc-700/60"
         >
           ✕
@@ -5023,7 +5040,7 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
         <button
           type="button"
           onClick={onPreview}
-          aria-label={`Preview pinned concept: ${labelInfo.full}`}
+          aria-label={`预览已固定概念：${labelInfo.full}`}
           className="cursor-pointer hover:brightness-110 transition-[filter]"
         >
           <ConceptLabelChip name={labelInfo.short} />
@@ -5031,8 +5048,8 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
         <button
           type="button"
           onClick={onRemove}
-          title="Unpin this concept"
-          aria-label="Unpin"
+          title="取消固定此概念"
+          aria-label="取消固定"
           className="w-4 h-4 flex items-center justify-center text-[10px] leading-none rounded-full text-zinc-400 hover:text-white hover:bg-zinc-700/60"
         >
           ✕
@@ -5049,7 +5066,7 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
       <button
         type="button"
         onClick={onPreview}
-        aria-label={`Preview pinned ${item.kind}: ${labelInfo.full}`}
+        aria-label={`预览已固定${kindZh}：${labelInfo.full}`}
         className={`flex items-center gap-1 pl-2 pr-1 py-0.5 text-[10px] ${colourCls.hover} transition-colors cursor-pointer`}
       >
         {item.kind === 'entity' && entity ? (
@@ -5109,20 +5126,20 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
         const nextMode = currentMode === 'summary' ? 'summary_with_changes'
           : currentMode === 'summary_with_changes' ? 'full_content'
           : 'summary'
-        const label = currentMode === 'summary_with_changes' ? 'DESC+'
-          : currentMode === 'full_content' ? 'FULL'
-          : 'DESC'
+        const label = currentMode === 'summary_with_changes' ? '描述+'
+          : currentMode === 'full_content' ? '完整'
+          : '描述'
         const tooltip = currentMode === 'summary_with_changes'
-          ? 'Description plus per-scene changes. Click to cycle to Full content.'
+          ? '描述及单场景变更。点击切换为“完整内容”。'
           : currentMode === 'full_content'
-            ? 'Full scene content (description + narrative prose). Click to cycle back to Description only.'
-            : 'Description only. Click to cycle to Description + Changes.'
+            ? '完整场景内容（描述 + 叙事正文）。点击切换回“仅描述”。'
+            : '仅描述。点击切换为“描述 + 变更”。'
         return (
           <button
             type="button"
             onClick={onCycleMode.bind(null, nextMode)}
             title={tooltip}
-            aria-label={`Cycle scene detail level (currently ${label})`}
+            aria-label={`切换场景详细程度（当前：${label}）`}
             className="px-1 py-0.5 text-[9px] uppercase tracking-wide font-semibold bg-zinc-700/60 border border-zinc-600 rounded hover:bg-zinc-600/60 text-zinc-100 cursor-pointer"
           >
             {label}
@@ -5133,8 +5150,8 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
         <button
           type="button"
           onClick={onOpenAnchorPicker}
-          title={`${anchorBadge.tooltip}\n(Click to choose a different anchor point or range.)`}
-          aria-label="Choose context anchor"
+          title={`${anchorBadge.tooltip}\n（点击选择其他锚点或范围。）`}
+          aria-label="选择上下文锚点"
           className={`inline-flex items-center px-1 py-0.5 text-[9px] uppercase tracking-wide font-semibold cursor-pointer hover:brightness-125 transition-[filter] ${anchorBadge.className}`}
         >
           <span aria-hidden="true">{anchorBadge.prefixGlyph || '@'}</span>
@@ -5146,8 +5163,8 @@ export function PinnedContextChip({ item, anchorSceneId, sceneContextEnabled, on
       <button
         type="button"
         onClick={onRemove}
-        title={`Unpin this ${item.kind}`}
-        aria-label="Unpin"
+        title={`取消固定此${kindZh}`}
+        aria-label="取消固定"
         className={`${colourCls.x} w-4 h-4 mr-0.5 flex items-center justify-center text-[10px] leading-none rounded-full`}
       >
         ✕
@@ -5214,11 +5231,11 @@ function StoryScopeDynamicChip({ chip, nodes, activeSceneId, setSystemPromptFocu
   return (
     <span
       className={`inline-flex items-center gap-1 border border-zinc-600 bg-zinc-800/70 rounded-full overflow-hidden nn-pill-dynamic ${flashCls}`}
-      title={`Story-scope section: ${chip.label}. Auto-updates when the active scene or story structure changes. Click to preview exactly what the model sees for this section. ✕ removes this section only.`}
+      title={`故事范围区块：${chip.label}。当激活场景或故事结构变化时自动更新。点击可预览模型实际接收的该区块文本。点击 ✕ 仅移除此区块。`}
     >
       <span className="inline-flex items-center gap-1 pl-1.5 py-0.5">
         <DynamicBoltIcon size={10} />
-        <span className="text-[9px] uppercase tracking-wide font-semibold text-zinc-400">Story Scope</span>
+        <span className="text-[9px] uppercase tracking-wide font-semibold text-zinc-400">故事范围</span>
       </span>
       {chip.modeBadge && chip.onCycleMode && (
         <button
@@ -5226,7 +5243,7 @@ function StoryScopeDynamicChip({ chip, nodes, activeSceneId, setSystemPromptFocu
           onClick={() => { setSuppressNextFlash(true); chip.onCycleMode() }}
           className="text-[8px] uppercase tracking-wider font-semibold px-1 py-0 rounded bg-zinc-700/70 border border-zinc-600 text-zinc-200 hover:bg-zinc-600/80 transition-colors"
           title={_modeBadgeTooltip(chip.modeBadge)}
-          aria-label={`Cycle granularity. Currently ${chip.modeBadge}.`}
+          aria-label={`切换粒度。当前：${chip.modeBadge}。`}
         >
           {chip.modeBadge}
         </button>
@@ -5237,7 +5254,7 @@ function StoryScopeDynamicChip({ chip, nodes, activeSceneId, setSystemPromptFocu
           setSystemPromptFocusKey(chip.key)
           setSystemPromptPreviewOpen(true)
         }}
-        aria-label={`Preview system prompt: ${chip.label}`}
+        aria-label={`预览系统提示词：${chip.label}`}
         className="flex items-center gap-1 pr-1 py-0.5 text-[10px] text-zinc-200 hover:bg-zinc-700/60 transition-colors cursor-pointer text-left"
       >
         {chip.sceneId ? (
@@ -5249,8 +5266,8 @@ function StoryScopeDynamicChip({ chip, nodes, activeSceneId, setSystemPromptFocu
       <button
         type="button"
         onClick={() => { setSuppressNextFlash(true); chip.onRemove() }}
-        title={`Remove "${chip.label}" from story-scope context`}
-        aria-label={`Remove ${chip.label}`}
+        title={`从故事范围上下文中移除“${chip.label}”`}
+        aria-label={`移除 ${chip.label}`}
         className="text-zinc-400 hover:text-white hover:bg-zinc-700 w-4 h-4 mr-0.5 flex items-center justify-center text-[10px] leading-none rounded-full"
       >
         ✕
@@ -5286,9 +5303,9 @@ function _resolvePinAnchorBadge(item, pinAnchor, sceneContextEnabled, activeScen
     const info = findSectionHostInfo(item.surface_type, item.surface_host_id)
     if (!info) {
       return {
-        text: '(missing host)',
+        text: '（宿主缺失）',
         className: 'text-red-200 bg-red-900/40 border-l border-red-700/60',
-        tooltip: 'The Section\'s host surface no longer exists.',
+        tooltip: '该分节的宿主表面已不存在。',
       }
     }
     const palette = {
@@ -5301,7 +5318,7 @@ function _resolvePinAnchorBadge(item, pinAnchor, sceneContextEnabled, activeScen
     return {
       text: info.hostName,
       className: palette[info.hostKind] || 'text-zinc-200 bg-zinc-700/60 border-l border-zinc-600',
-      tooltip: `Section from ${info.hostPhrase}.`,
+      tooltip: `来自${info.hostPhrase}的分节。`,
     }
   }
   if (pinRange) {
@@ -5309,21 +5326,21 @@ function _resolvePinAnchorBadge(item, pinAnchor, sceneContextEnabled, activeScen
     const startNode = nodes.find((n) => n.id === pinRange.start_node_id)
     const endNode = nodes.find((n) => n.id === pinRange.end_node_id)
     function _labelFor(node) {
-      if (!node) return '(missing)'
-      if (node.type === 'sceneNode') return node.data?.title || 'Untitled'
+      if (!node) return '（缺失）'
+      if (node.type === 'sceneNode') return node.data?.title || '未命名'
       if (node.type === 'entityNode') {
-        return node.data?.is_modifier ? 'Modifier' : `NEW : ${_pinOriginTypeForEntity(item)}`
+        return node.data?.is_modifier ? '变更节点' : `新建：${_pinOriginTypeForEntity(item)}`
       }
-      if (node.type === 'knowledgeOriginNode') return 'NEW : KNOWLEDGE'
-      if (node.type === 'relationshipOriginNode') return 'NEW : RELATIONSHIP'
-      return 'anchor'
+      if (node.type === 'knowledgeOriginNode') return '新建：知识'
+      if (node.type === 'relationshipOriginNode') return '新建：关系'
+      return '锚点'
     }
     const startLabel = _labelFor(startNode)
     const endLabel = _labelFor(endNode)
     return {
       text: `${startLabel} → ${endLabel}`,
       className: 'text-purple-200 bg-purple-900/50 border-l border-purple-700/60',
-      tooltip: `Anchored across ${startLabel} → ${endLabel} (every chain point in between is included).`,
+      tooltip: `已锚定范围 ${startLabel} → ${endLabel}（包含中间所有链节点）。`,
       // Range pins use a solid right-arrow glyph in place of the
       // default `@` so the badge reads as a span rather than a single
       // point. Glyph convention: solid `→` for contiguous ranges,
@@ -5345,11 +5362,11 @@ function _resolvePinAnchorBadge(item, pinAnchor, sceneContextEnabled, activeScen
     // pin isn't pointing at a scene.
     const sceneActive = !!(sceneContextEnabled && activeSceneId)
     return {
-      text: 'Current Scene',
+      text: '当前场景',
       className: 'text-zinc-200 bg-zinc-700/60 border-l border-zinc-600',
       tooltip: sceneActive
-        ? 'Dynamic attachment: follows the conversation\'s active scene.'
-        : 'Dynamic attachment: scene context is off; will resolve to the entity\'s latest state on its narrative chain.',
+        ? '动态附加：跟随会话的当前激活场景。'
+        : '动态附加：场景上下文已关闭；将解析为实体在叙事链上的最新状态。',
       textStrike: !sceneActive,
     }
   }
@@ -5357,17 +5374,17 @@ function _resolvePinAnchorBadge(item, pinAnchor, sceneContextEnabled, activeScen
   const node = nodes.find((n) => n.id === pinAnchor)
   if (!node) {
     return {
-      text: '(missing anchor)',
+      text: '（锚点缺失）',
       className: 'text-red-200 bg-red-900/40 border-l border-red-700/60',
-      tooltip: 'The anchor node for this attachment no longer exists.',
+      tooltip: '此附加项的锚点节点已不存在。',
     }
   }
   if (node.type === 'sceneNode') {
-    const title = node.data?.title || 'Untitled scene'
+    const title = node.data?.title || '未命名场景'
     return {
       text: title,
       className: 'text-purple-200 bg-purple-900/50 border-l border-purple-700/60',
-      tooltip: `Anchored to scene: ${title}`,
+      tooltip: `已锚定至场景：${title}`,
     }
   }
   if (node.type === 'entityNode') {
@@ -5375,35 +5392,35 @@ function _resolvePinAnchorBadge(item, pinAnchor, sceneContextEnabled, activeScen
       // A modifier doesn't have a name of its own — show the kind
       // suffix so the writer recognises it as a modifier stop.
       return {
-        text: 'Modifier',
+        text: '变更节点',
         className: 'text-amber-200 bg-amber-900/40 border-l border-amber-700/60',
-        tooltip: 'Anchored at a modifier node on the chain',
+        tooltip: '已锚定至链上的变更节点',
       }
     }
     return {
-      text: `NEW : ${_pinOriginTypeForEntity(item)}`,
+      text: `新建：${_pinOriginTypeForEntity(item)}`,
       className: 'text-green-200 bg-green-900/40 border-l border-green-700/60',
-      tooltip: 'Anchored at the entity\'s origin (baseline state)',
+      tooltip: '已锚定至实体的初始状态（基线状态）',
     }
   }
   if (node.type === 'knowledgeOriginNode') {
     return {
-      text: 'NEW : KNOWLEDGE',
+      text: '新建：知识',
       className: 'text-green-200 bg-green-900/40 border-l border-green-700/60',
-      tooltip: 'Anchored at the knowledge\'s origin (baseline state)',
+      tooltip: '已锚定至知识的初始状态（基线状态）',
     }
   }
   if (node.type === 'relationshipOriginNode') {
     return {
-      text: 'NEW : RELATIONSHIP',
+      text: '新建：关系',
       className: 'text-green-200 bg-green-900/40 border-l border-green-700/60',
-      tooltip: 'Anchored at the relationship\'s origin (baseline state)',
+      tooltip: '已锚定至关系的初始状态（基线状态）',
     }
   }
   return {
-    text: 'anchor',
+    text: '锚点',
     className: 'text-zinc-200 bg-zinc-700/60 border-l border-zinc-600',
-    tooltip: 'Anchored to a canvas node',
+    tooltip: '已锚定至画布节点',
   }
 }
 
@@ -5540,22 +5557,22 @@ function _focusAnchorMarker(focusItem, focusAnchor) {
 // Falls back to a generic ENTITY when an entity isn't found in any
 // bucket (rare, stale pin).
 function _pinOriginTypeForEntity(item) {
-  if (!item) return 'ENTITY'
-  if (item.kind === 'knowledge') return 'KNOWLEDGE'
-  if (item.kind === 'relationship') return 'RELATIONSHIP'
-  if (item.kind !== 'entity') return (item.kind || 'item').toUpperCase()
+  if (!item) return '实体'
+  if (item.kind === 'knowledge') return '知识'
+  if (item.kind === 'relationship') return '关系'
+  if (item.kind !== 'entity') return item.kind || '条目'
   const es = useEntitiesStore.getState()
   const buckets = [
-    { type: 'CHARACTER', list: es.characters },
-    { type: 'LOCATION',  list: es.locations  },
-    { type: 'ITEM',      list: es.items      },
-    { type: 'FACTION',   list: es.factions   },
-    { type: 'CUSTOM',    list: es.customs    },
+    { type: '角色', list: es.characters },
+    { type: '地点', list: es.locations  },
+    { type: '物品', list: es.items      },
+    { type: '阵营', list: es.factions   },
+    { type: '自定义', list: es.customs  },
   ]
   for (const b of buckets) {
     if ((b.list || []).some((e) => e.id === item.id)) return b.type
   }
-  return 'ENTITY'
+  return '实体'
 }
 
 
@@ -5653,21 +5670,21 @@ function _pinnedChipLabel(item, anchorSceneId) {
     // kind of entity each pinned chip is.
     const es = useEntitiesStore.getState()
     const buckets = [
-      { type: 'character', list: es.characters },
-      { type: 'location',  list: es.locations  },
-      { type: 'item',      list: es.items      },
-      { type: 'faction',   list: es.factions   },
-      { type: 'custom',    list: es.customs    },
+      { type: '角色', list: es.characters },
+      { type: '地点', list: es.locations  },
+      { type: '物品', list: es.items      },
+      { type: '阵营', list: es.factions   },
+      { type: '自定义', list: es.customs  },
     ]
     let e = null
-    let subtype = 'entity'
+    let subtype = '实体'
     for (const b of buckets) {
       const found = (b.list || []).find((x) => x.id === item.id)
       if (found) { e = found; subtype = b.type; break }
     }
-    const kindShort = subtype.toUpperCase()
-    if (!e) return { kindShort, short: '(missing entity)', full: '(missing entity)' }
-    let name = e.name || '(unnamed)'
+    const kindShort = subtype
+    if (!e) return { kindShort, short: '（实体缺失）', full: '（实体缺失）' }
+    let name = e.name || '（未命名）'
     if (anchorSceneId) {
       try {
         const eff = computeEffectiveState(e, nodes, edges, anchorSceneId)
@@ -5678,8 +5695,8 @@ function _pinnedChipLabel(item, anchorSceneId) {
   }
   if (item.kind === 'knowledge') {
     const k = (ps.knowledges || []).find((x) => x.id === item.id)
-    if (!k) return { kindShort: 'KNOWLEDGE', short: '(missing knowledge)', full: '(missing knowledge)' }
-    let name = k.name || '(unnamed)'
+    if (!k) return { kindShort: '知识', short: '（知识缺失）', full: '（知识缺失）' }
+    let name = k.name || '（未命名）'
     if (anchorSceneId) {
       try {
         const order = getKnowledgeNodeOrder(k, nodes, edges)
@@ -5687,11 +5704,11 @@ function _pinnedChipLabel(item, anchorSceneId) {
         if (eff?.name) name = eff.name
       } catch { /* baseline fallback */ }
     }
-    return { kindShort: 'KNOWLEDGE', short: name, full: name }
+    return { kindShort: '知识', short: name, full: name }
   }
   if (item.kind === 'relationship') {
     const rel = (ps.relationships || []).find((x) => x.id === item.id)
-    if (!rel) return { kindShort: 'RELATIONSHIP', short: '(missing relationship)', full: '(missing relationship)' }
+    if (!rel) return { kindShort: '关系', short: '（关系缺失）', full: '（关系缺失）' }
     let name = rel.name || ''
     if (anchorSceneId) {
       try {
@@ -5714,28 +5731,28 @@ function _pinnedChipLabel(item, anchorSceneId) {
       }
       name = resolveRelationshipLabel(rel, getEntityById)
     }
-    if (!name) name = `Relationship ${(rel.id || '').slice(0, 6)}…`
-    return { kindShort: 'RELATIONSHIP', short: name, full: name }
+    if (!name) name = `关系 ${(rel.id || '').slice(0, 6)}…`
+    return { kindShort: '关系', short: name, full: name }
   }
   if (item.kind === 'scene') {
     const node = nodes.find((n) => n.id === item.id && n.type === 'sceneNode')
-    const title = node?.data?.title || '(missing scene)'
-    return { kindShort: 'SCENE', short: title, full: title }
+    const title = node?.data?.title || '（场景缺失）'
+    return { kindShort: '场景', short: title, full: title }
   }
   if (item.kind === 'cue') {
     // Cues are program-level and live in their own store. They have
     // no chain so `anchorSceneId` is irrelevant — the name is just
     // the saved cue's `name` field.
     const cue = useContextCuesStore.getState().getCueById(item.id)
-    const name = cue?.name || '(missing cue)'
-    return { kindShort: 'CUE', short: name, full: name }
+    const name = cue?.name || '（线索缺失）'
+    return { kindShort: '线索', short: name, full: name }
   }
   if (item.kind === 'concept') {
     // Concept — a `referenceNode` with sub_type 'concept'. No chain, so
     // `anchorSceneId` is irrelevant; the name is the node's `data.title`.
     const node = nodes.find((n) => n.id === item.id && n.type === 'referenceNode' && n.data?.sub_type === 'concept')
-    const title = (node?.data?.title || '').trim() || (node ? 'Untitled concept' : '(missing concept)')
-    return { kindShort: 'CONCEPT', short: title, full: title }
+    const title = (node?.data?.title || '').trim() || (node ? '未命名概念' : '（概念缺失）')
+    return { kindShort: '概念', short: title, full: title }
   }
   if (item.kind === 'toc') {
     // Story Table of Contents — story-level structural overview. No
@@ -5743,8 +5760,8 @@ function _pinnedChipLabel(item, anchorSceneId) {
     // TOC pin is tied to a specific story.id). On story-switch the
     // pin is stripped (see strip logic above), so labelling with the
     // current loaded story title is always correct.
-    const title = (ps.story?.title || '').trim() || 'Story'
-    return { kindShort: 'TOC', short: title, full: `Table of contents for "${title}"` }
+    const title = (ps.story?.title || '').trim() || '故事'
+    return { kindShort: '目录', short: title, full: `《${title}》的目录` }
   }
   if (item.kind === 'section') {
     // Phase 2.9b — Sections pin from the editor side (Attach to Chat
@@ -5758,11 +5775,11 @@ function _pinnedChipLabel(item, anchorSceneId) {
       item.surface_host_id,
       item.id,
     )
-    if (!found) return { kindShort: 'SECTION', short: '(missing section)', full: '(missing section)' }
-    const name = found.name || '(unnamed section)'
-    return { kindShort: 'SECTION', short: name, full: name }
+    if (!found) return { kindShort: '分节', short: '（分节缺失）', full: '（分节缺失）' }
+    const name = found.name || '（未命名分节）'
+    return { kindShort: '分节', short: name, full: name }
   }
-  return { kindShort: '?', short: '(unknown)', full: '(unknown)' }
+  return { kindShort: '?', short: '（未知）', full: '（未知）' }
 }
 
 
@@ -5800,9 +5817,9 @@ function AttachedContextModal({ thread, messageId, onClose }) {
       >
         <div className="px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-xs text-zinc-300 font-semibold truncate">Attached Context</div>
+            <div className="text-xs text-zinc-300 font-semibold truncate">已附加的上下文</div>
             <div className="text-[10px] text-zinc-500 truncate">
-              The context that was sent with this message.
+              随此消息一并发送的上下文。
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -5810,17 +5827,17 @@ function AttachedContextModal({ thread, messageId, onClose }) {
               type="button"
               onClick={() => setRenderMode((m) => (m === 'markdown' ? 'raw' : 'markdown'))}
               title={renderMode === 'markdown'
-                ? 'Currently rendered as Markdown. Click to flip to the raw text that was sent on the wire.'
-                : 'Currently showing raw wire text. Click to flip to rendered Markdown.'}
+                ? '当前以 Markdown 渲染。点击切换为实际发送的原始文本。'
+                : '当前显示原始文本。点击切换为 Markdown 渲染。'}
               aria-pressed={renderMode === 'markdown'}
               className="text-[9px] px-1.5 py-px rounded border border-zinc-700 bg-zinc-800/40 text-zinc-500 hover:text-zinc-300 transition-colors flex-shrink-0"
             >
-              {renderMode === 'markdown' ? 'MD' : 'Raw'}
+              {renderMode === 'markdown' ? 'MD' : '源码'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close attached-context view"
+              aria-label="关闭附加上下文视图"
               className="text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded w-6 h-6 flex items-center justify-center"
             >
               ✕
@@ -5838,7 +5855,7 @@ function AttachedContextModal({ thread, messageId, onClose }) {
               ))
             : (
               <div className="text-[11px] text-zinc-500 italic">
-                No context was attached when this message was sent.
+                发送此消息时未附加任何上下文。
               </div>
             )}
         </div>
@@ -5886,11 +5903,11 @@ export function SceneContextPreviewModal({ sceneId, sceneTitle, focusItem, onClo
     setLoading(true)
     buildSceneContextBlock({ sceneId, pinnedItems }).then((text) => {
       if (cancelled) return
-      setBody(text || '(empty: the scene has nothing to surface yet.)')
+      setBody(text || '（空：该场景暂无可展示内容。）')
       setLoading(false)
     }).catch(() => {
       if (cancelled) return
-      setBody('(error building scene context)')
+      setBody('（构建场景上下文时出错）')
       setLoading(false)
     })
     return () => { cancelled = true }
@@ -5987,7 +6004,7 @@ export function SceneContextPreviewModal({ sceneId, sceneTitle, focusItem, onClo
       >
         <div className="px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-xs text-zinc-300 font-semibold truncate">Context Preview</div>
+            <div className="text-xs text-zinc-300 font-semibold truncate">上下文预览</div>
             {sceneTitle && (
               <div className="text-[10px] text-zinc-500 truncate">{sceneTitle}</div>
             )}
@@ -6000,17 +6017,17 @@ export function SceneContextPreviewModal({ sceneId, sceneTitle, focusItem, onClo
               type="button"
               onClick={() => setRenderMode((m) => (m === 'markdown' ? 'raw' : 'markdown'))}
               title={renderMode === 'markdown'
-                ? 'Currently rendered as Markdown. Click to flip to the raw text that goes on the wire.'
-                : 'Currently showing raw wire text. Click to flip to rendered Markdown.'}
+                ? '当前以 Markdown 渲染。点击切换为实际发送的原始文本。'
+                : '当前显示原始文本。点击切换为 Markdown 渲染。'}
               aria-pressed={renderMode === 'markdown'}
               className="text-[9px] px-1.5 py-px rounded border border-zinc-700 bg-zinc-800/40 text-zinc-500 hover:text-zinc-300 transition-colors flex-shrink-0"
             >
-              {renderMode === 'markdown' ? 'MD' : 'Raw'}
+              {renderMode === 'markdown' ? 'MD' : '源码'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close preview"
+              aria-label="关闭预览"
               className="text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded w-6 h-6 flex items-center justify-center"
             >
               ✕
@@ -6018,11 +6035,11 @@ export function SceneContextPreviewModal({ sceneId, sceneTitle, focusItem, onClo
           </div>
         </div>
         <div className="px-4 py-3 border-b border-zinc-800 text-[10px] text-zinc-500 leading-relaxed">
-          This is the exact text that will be sent as a <code className="px-1 bg-zinc-800 rounded">system</code> message just before your next outgoing user message. Rebuilt fresh each time, so anything you change on the scene between now and Send is included.
+          这是将在您下一条用户消息之前作为 <code className="px-1 bg-zinc-800 rounded">system</code> 消息发送的完整文本。每次都会实时重新构建，因此现在到发送前您对场景所做的任何修改都会包含在内。
         </div>
         <div ref={bodyRef} className="flex-1 overflow-y-auto px-4 py-3">
           {loading ? (
-            <div className="text-[11px] text-zinc-500 italic">Building preview…</div>
+            <div className="text-[11px] text-zinc-500 italic">正在构建预览…</div>
           ) : renderMode === 'markdown' ? (
             <div className="text-[11px] text-zinc-200 leading-relaxed">
               <MarkdownBody content={body} accent="#a78bfa" />
@@ -6104,7 +6121,7 @@ function _approxDataSize(b64) {
 
 function _favouritePreview(message) {
   const raw = (message.content || '').replace(/\s+/g, ' ').trim()
-  if (!raw) return '(empty)'
+  if (!raw) return '（空）'
   // First ~8 words; collapse newlines / runs of whitespace into
   // single spaces so the chip stays a single readable line.
   const words = raw.split(' ')
@@ -6226,8 +6243,8 @@ function ChatSettingsButton({ open, onToggle, ref }) {
       onClick={onToggle}
       aria-expanded={open}
       data-help-region="conversation:composer_settings"
-      title="Chat Settings: switch connection, model, or system prompt for this conversation."
-      aria-label="Chat Settings"
+      title="对话设置：切换此会话的连接、模型或系统提示词。"
+      aria-label="对话设置"
       className={`flex items-center justify-center w-5 h-5 rounded border transition-colors ${
         open
           ? 'border-accent-700/60 bg-accent-900/30 text-accent-200'
@@ -6467,16 +6484,16 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
     const snapshot = buildCharacterPersonaSnapshot(
       charMeta, charactersList, popoverNodes, popoverEdges,
     )
-    const charName = snapshot?.characterName || `Character ${charIdx + 1}`
+    const charName = snapshot?.characterName || `角色 ${charIdx + 1}`
     const charColour = snapshot?.characterColour || '#7c3aed'
     const activeProfileId = charMeta.model_id_override?.profile_id || defaultProfileId || null
     const activeModel = charMeta.model_id_override?.model || defaultModel || null
     const activeSystemPromptId = charMeta.system_prompt_id
     const activeProfileLabel = tree.find((t) => t.profile.id === activeProfileId)?.profile?.name || null
-    const activeModelLabel = activeModel || '(no model)'
+    const activeModelLabel = activeModel || '（未选择模型）'
     const activePromptLabel = activeSystemPromptId == null
-      ? '(no persona prompt)'
-      : ((systemPrompts || []).find((p) => p.id === activeSystemPromptId)?.name || '(unknown prompt)')
+      ? '（未选择人设提示词）'
+      : ((systemPrompts || []).find((p) => p.id === activeSystemPromptId)?.name || '（未知提示词）')
     function pickModel(profileId, modelId) {
       if (!threadId) return
       const override = (profileId && modelId) ? { profile_id: profileId, model: modelId } : null
@@ -6507,10 +6524,10 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
   // Display labels surfaced on the menu rows so the writer sees the
   // active setting without having to open each flyout.
   const activeProfileLabel = tree.find((t) => t.profile.id === activeProfileId)?.profile?.name || null
-  const activeModelLabel = activeModel || '(no model)'
+  const activeModelLabel = activeModel || '（未选择模型）'
   const activePromptLabel = activeSystemPromptId == null
-    ? (isPersonaMode ? '(no persona prompt)' : 'No system prompt')
-    : (systemPrompts.find((p) => p.id === activeSystemPromptId)?.name || '(unknown prompt)')
+    ? (isPersonaMode ? '（未选择人设提示词）' : '无系统提示词')
+    : (systemPrompts.find((p) => p.id === activeSystemPromptId)?.name || '（未知提示词）')
 
   function pickModel(profileId, modelId) {
     if (!threadId) return
@@ -6625,7 +6642,7 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
                 {cs.charName}
               </div>
               <SectionRow
-                label="Connection / Model"
+                label="连接 / 模型"
                 value={cs.activeModelLabel}
                 secondary={cs.activeProfileLabel}
                 isOpen={hoverFlyout === modelKey}
@@ -6646,7 +6663,7 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
                 />
               </SectionRow>
               <SectionRow
-                label="System Prompt"
+                label="系统提示词"
                 value={cs.activePromptLabel}
                 isOpen={hoverFlyout === promptKey}
                 onEnter={() => openFlyout(promptKey)}
@@ -6670,7 +6687,7 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
       ) : (
         <>
           <SectionRow
-            label="Connection / Model"
+            label="连接 / 模型"
             value={activeModelLabel}
             secondary={activeProfileLabel}
             isOpen={hoverFlyout === 'model'}
@@ -6692,7 +6709,7 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
           </SectionRow>
 
           <SectionRow
-            label="System Prompt"
+            label="系统提示词"
             value={activePromptLabel}
             isOpen={hoverFlyout === 'prompt'}
             onEnter={() => openFlyout('prompt')}
@@ -6732,11 +6749,11 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
                 onClose()
                 onRequestReanchor?.({ kind: 'single' })
               }}
-              title="Re-anchor this character chat. Reopens the Character Chat setup with this thread's current configuration prepopulated; on Confirm, the change is saved back to this thread and the next message uses the new anchor / persona prompt / model / temp fields."
+              title="重新锚定此角色对话。重新打开角色对话设置并预填当前配置；确认后将保存回此会话，下一条消息将使用新的锚点 / 人设提示词 / 模型 / 临时字段。"
               className="w-full text-left px-2.5 py-1 text-zinc-200 hover:bg-zinc-800/60 transition-colors flex items-center gap-2"
             >
-              <span className="text-[11px]">⚓ Re-anchor</span>
-              <span className="ml-auto text-[10px] text-zinc-500">change anchor / persona / model</span>
+              <span className="text-[11px]">⚓ 重新锚定</span>
+              <span className="ml-auto text-[10px] text-zinc-500">更改锚点 / 人设 / 模型</span>
             </button>
           )}
           {isTwoChar && [0, 1].map((charIdx) => {
@@ -6750,10 +6767,10 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
                   onClose()
                   onRequestReanchor?.({ kind: 'twoChar', charIdx })
                 }}
-                title={`Re-anchor ${cs.charName}. Reopens the setup for this character only; on Confirm, the other character's slot is preserved.`}
+                title={`重新锚定 ${cs.charName}。仅重新打开此角色的设置；确认后将保留另一个角色的设置。`}
                 className="w-full text-left px-2.5 py-1 text-zinc-200 hover:bg-zinc-800/60 transition-colors flex items-center gap-2"
               >
-                <span className="text-[11px]">⚓ Re-anchor</span>
+                <span className="text-[11px]">⚓ 重新锚定</span>
                 <span
                   className="text-[11px] font-semibold truncate"
                   style={{ color: cs.charColour }}
@@ -6780,8 +6797,8 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
           }}
           className="w-full text-left px-2.5 py-1 text-zinc-200 hover:bg-zinc-800/60 transition-colors flex items-center gap-2"
         >
-          <span className="text-[11px]">Preview Message</span>
-          <span className="ml-auto text-[10px] text-zinc-500">what's about to be sent</span>
+          <span className="text-[11px]">预览消息</span>
+          <span className="ml-auto text-[10px] text-zinc-500">查看即将发送的内容</span>
         </button>
       </div>
 
@@ -6791,7 +6808,7 @@ function ChatSettingsPopover({ threadId, triggerRef, onClose, onRequestPreview, 
           onClick={openAiSettings}
           className="text-accent-300 hover:text-accent-200 underline text-[10px]"
         >
-          Open MCP &amp; API Connections →
+          打开 MCP 与 API 连接 →
         </button>
       </div>
     </div>
@@ -6981,14 +6998,14 @@ function MessageHistorySection({ historyN, setHistoryN, stickyCount = 0 }) {
     <div className="px-2.5 py-1.5 border-t border-zinc-800">
       <div className="flex items-baseline justify-between mb-1">
         <div className="text-[9px] uppercase tracking-wider text-zinc-500">
-          Message History
+          消息历史
         </div>
         {stickyCount > 0 && (
           <div
             className="text-[9px] text-emerald-400"
-            title={`${stickyCount} pinned favourite${stickyCount === 1 ? '' : 's'} ride along with every request, in addition to the history limit.`}
+            title={`${stickyCount} 条置顶收藏会随每次请求发送，不受历史上限限制。`}
           >
-            +{stickyCount} pinned
+            +{stickyCount} 条置顶
           </div>
         )}
       </div>
@@ -7001,7 +7018,7 @@ function MessageHistorySection({ historyN, setHistoryN, stickyCount = 0 }) {
               key={n}
               type="button"
               onClick={() => { setHistoryN(n); setCustomInput('') }}
-              title={isDefault ? `${n} (default)` : `${n}`}
+              title={isDefault ? `${n}（默认）` : `${n}`}
               className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
                 isActive
                   ? 'border-accent-600 bg-accent-700/80 text-white'
@@ -7012,7 +7029,7 @@ function MessageHistorySection({ historyN, setHistoryN, stickyCount = 0 }) {
             </button>
           )
         })}
-        <span className="text-[10px] text-zinc-400 ml-1">Custom:</span>
+        <span className="text-[10px] text-zinc-400 ml-1">自定义：</span>
         <input
           type="number"
           min="0"
@@ -7033,7 +7050,7 @@ function MessageHistorySection({ historyN, setHistoryN, stickyCount = 0 }) {
         />
       </div>
       <div className="text-[9px] text-amber-400/80 italic mt-1.5 leading-tight">
-        Higher values include more conversation history but use noticeably more tokens with every message.
+        数值越大，包含的对话历史越多，但每次发送消息消耗的 token 也会显著增加。
       </div>
     </div>
   )

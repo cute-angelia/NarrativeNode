@@ -53,56 +53,56 @@ export default function DynamicMarkerPickerPanel({ pinned, onPick }) {
   const groups = useMemo(() => ([
     {
       key: 'story_scope',
-      label: 'Story Scope',
-      hint: 'Whole-story / chapter / act framing',
+      label: '故事范围',
+      hint: '全书 / 章节 / 幕级叙事框架',
       items: [
-        { type: 'story_scope_whole_story',     label: 'Whole story' },
-        { type: 'story_so_far',                label: 'Story so far' },
-        { type: 'story_scope_current_chapter', label: 'Current chapter' },
-        { type: 'story_scope_current_act',     label: 'Current act' },
+        { type: 'story_scope_whole_story',     label: '全书内容' },
+        { type: 'story_so_far',                label: '截至目前的故事' },
+        { type: 'story_scope_current_chapter', label: '当前章节' },
+        { type: 'story_scope_current_act',     label: '当前幕' },
       ],
     },
     {
       key: 'adjacent',
-      label: 'Adjacent Scenes',
-      hint: 'Previous / next scene relative to the host scene',
+      label: '相邻场景',
+      hint: '当前宿主场景的前一场景 / 后一场景',
       items: [
-        { type: 'previous_scene',    label: 'Previous scene' },
-        { type: 'next_scene',        label: 'Next scene' },
-        { type: 'previous_n_words',  label: 'Last N words of previous scene' },
-        { type: 'following_n_words', label: 'First N words of next scene' },
+        { type: 'previous_scene',    label: '前一场景' },
+        { type: 'next_scene',        label: '后一场景' },
+        { type: 'previous_n_words',  label: '前一场景末尾 N 字' },
+        { type: 'following_n_words', label: '后一场景开头 N 字' },
       ],
     },
     {
       key: 'current_scene',
-      label: 'Current Scene',
-      hint: 'Full prose body of the host scene',
+      label: '当前场景',
+      hint: '当前宿主场景的正文内容',
       items: [
-        { type: 'current_scene_body', label: 'Scene body prose' },
+        { type: 'current_scene_body', label: '当前场景正文' },
       ],
     },
     {
       key: 'story_meta',
-      label: 'Story Metadata',
-      hint: 'Programmatic story-level fields',
+      label: '故事元数据',
+      hint: '程序读取的故事级字段',
       items: [
-        { type: 'pov_character',      label: 'POV character' },
-        { type: 'story_default_pov_character', label: 'Story default POV character' },
-        { type: 'chapter_title',      label: 'Chapter title' },
-        { type: 'act_title',          label: 'Act title' },
-        { type: 'story_title',        label: 'Story title' },
-        { type: 'story_description',  label: 'Story description' },
-        { type: 'story_tense',        label: 'Story tense' },
-        { type: 'story_pov_type',     label: 'Story POV type' },
-        { type: 'story_language',     label: 'Story language' },
+        { type: 'pov_character',      label: '视角（POV）角色' },
+        { type: 'story_default_pov_character', label: '故事默认 POV 角色' },
+        { type: 'chapter_title',      label: '章节标题' },
+        { type: 'act_title',          label: '幕标题' },
+        { type: 'story_title',        label: '故事标题' },
+        { type: 'story_description',  label: '故事简介' },
+        { type: 'story_tense',        label: '故事时态' },
+        { type: 'story_pov_type',     label: '故事视角类型' },
+        { type: 'story_language',     label: '故事语言' },
       ],
     },
     {
       key: 'live',
-      label: 'Live',
-      hint: 'Real-world values evaluated when the prompt sends',
+      label: '实时信息',
+      hint: '在提示词发送时实时求值',
       items: [
-        { type: 'today_date',         label: 'Today’s date' },
+        { type: 'today_date',         label: '今日日期' },
       ],
     },
   ]), [])
@@ -147,13 +147,13 @@ export default function DynamicMarkerPickerPanel({ pinned, onPick }) {
         type="text"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
-        placeholder="Filter markers..."
+        placeholder="筛选标记…"
         data-help-region="dynamic-marker-picker:filter"
         className="w-full px-2 py-1 text-[10px] rounded bg-zinc-800 border border-zinc-700 text-zinc-200 placeholder:text-zinc-500"
       />
       <div className="max-h-[260px] overflow-y-auto pr-1" data-help-region="dynamic-marker-picker:marker_list">
         {filteredGroups.length === 0 && (
-          <div className="px-2 py-2 text-[10px] text-zinc-500 italic">No markers match.</div>
+          <div className="px-2 py-2 text-[10px] text-zinc-500 italic">没有匹配的标记。</div>
         )}
         {filteredGroups.map((g) => (
           <div key={g.key} className="mb-1.5">
@@ -173,8 +173,8 @@ export default function DynamicMarkerPickerPanel({ pinned, onPick }) {
                       : 'text-zinc-200 hover:bg-zinc-800/80 cursor-pointer'
                   }`}
                   title={dup
-                    ? 'Already added to this surface.'
-                    : 'Add as a dynamic context pill. Configure on the pill afterward.'}
+                    ? '已添加到当前界面。'
+                    : '添加为动态上下文标签。添加后可在标签上进一步配置。'}
                 >
                   <DynamicBoltIcon size={9} />
                   <span className={dup ? 'line-through' : ''}>{it.label}</span>

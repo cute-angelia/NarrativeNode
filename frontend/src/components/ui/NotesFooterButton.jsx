@@ -52,7 +52,7 @@ export default function NotesFooterButton({ surface, id }) {
         onClick={handleClick}
         className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
       >
-        ✎ Notes
+        ✎ 笔记
       </button>
     </div>
   )

@@ -657,11 +657,11 @@ export default function InlinePromptBlock() {
             if (pendingWrite) { clearTimeout(pendingWrite); pendingWrite = null }
             flushWrite()
           } else if (evt.type === 'error') {
-            errored = evt.detail || 'AI request failed'
+            errored = evt.detail || 'AI 请求失败'
           }
         }
       } catch (e) {
-        if (e?.name !== 'AbortError') errored = e?.message || 'AI request failed'
+        if (e?.name !== 'AbortError') errored = e?.message || 'AI 请求失败'
       }
       // Final flush — ensures the trailing buffer lands before the
       // post-snapshot reads the doc.
@@ -794,14 +794,14 @@ export default function InlinePromptBlock() {
       className="nn-ipb"
       style={{ ...positionStyle, position: 'fixed' }}
       role="dialog"
-      aria-label="Inline Prompt Block"
+      aria-label="行内提示块"
       data-help-region="inline-prompt-block:chrome"
     >
       <div className="nn-ipb-chrome-row">
         <span
           className="nn-ipb-drag-handle"
-          title="Drag to move the IPB text cursor (the chrome follows automatically)"
-          aria-label="Drag Inline Prompt Block"
+          title="拖动以移动行内提示块文本光标（面板将自动跟随）"
+          aria-label="拖动行内提示块"
           data-help-region="inline-prompt-block:drag_handle"
           onPointerDown={(e) => {
             // Drag handle = continuous cursor-mode retarget. The
@@ -877,9 +877,9 @@ export default function InlinePromptBlock() {
           disabled={isStreaming}
           data-help-region="inline-prompt-block:dismiss"
           title={isStreaming
-            ? 'Stop the stream first (Esc / the in-form Stop button) before dismissing the Inline Prompt Block.'
-            : 'Dismiss the Inline Prompt Block (Esc)'}
-          aria-label="Dismiss"
+            ? '请先停止生成（按 Esc 或点击表单内的停止按钮），再关闭行内提示块。'
+            : '关闭行内提示块 (Esc)'}
+          aria-label="关闭"
         >
           ×
         </button>
@@ -956,11 +956,11 @@ function InlinePromptBlockPin({ chromePos, showCoin = true }) {
       className="nn-ipb-streaming-pin"
       data-help-region="inline-prompt-block:streaming_pin"
       title={showCoin
-        ? 'AI is writing. Click to expand the prompt. Esc cancels the stream.'
-        : 'Repositioning the Inline Prompt Block.'}
+        ? 'AI 正在生成内容。点击展开提示词，按 Esc 取消生成。'
+        : '正在重新定位行内提示块。'}
       aria-label={showCoin
-        ? 'AI prompt streaming. Click to expand.'
-        : 'Repositioning the Inline Prompt Block.'}
+        ? 'AI 提示正在流式生成，点击展开。'
+        : '正在重新定位行内提示块。'}
       style={{ ...positionStyle, position: 'fixed' }}
     >
       {/* Pin silhouette as a single SVG path so the fill (zinc-900)

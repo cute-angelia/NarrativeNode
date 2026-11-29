@@ -46,7 +46,7 @@ import { participantsFallbackLabel } from '../../../utils/entityHelpers'
 function relationshipDisplayName(rel, getEntity) {
   const explicit = rel?.name?.trim()
   if (explicit) return explicit
-  if (!rel) return 'Relationship'
+  if (!rel) return '关系'
   const joinIds = Array.from(new Set(
     ((rel.history?.participant_changes) || [])
       .filter((c) => c.action === 'join')
@@ -58,7 +58,7 @@ function relationshipDisplayName(rel, getEntity) {
     3,
     rel,
   )
-  return synth || 'Relationship'
+  return synth || '关系'
 }
 
 // Resolve the raw (untruncated) display value for an attribute. File /
@@ -84,12 +84,12 @@ function truncateForChip(s, n = 24) {
 }
 
 function tooltipForLevel(level) {
-  if (level === null || level === undefined) return 'Awareness entry stripped'
-  if (level === 0) return 'Explicitly unaware'
-  if (level === 1) return 'Nominally aware'
-  if (level === 2) return 'Partially aware'
-  if (level === 3) return 'Fully aware'
-  return 'Awareness change'
+  if (level === null || level === undefined) return '认知条目已清除'
+  if (level === 0) return '明确未知晓'
+  if (level === 1) return '略有耳闻'
+  if (level === 2) return '部分知晓'
+  if (level === 3) return '完全知晓'
+  return '认知变更'
 }
 
 export default function AwarenessSubChip({ record, getEntity, getKnowledge, getRelationship, observerName, onClick, reviewFlagged = false, onRemove = null }) {
@@ -152,7 +152,7 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
       <span className="inline-flex items-center gap-1 min-w-0">
         <EntityAvatar entity={ent} size={14} />
         <span className="text-[10px] text-zinc-200 truncate" style={{ color: colour }}>
-          {ent?.name || '(entity)'}
+          {ent?.name || '(实体)'}
         </span>
       </span>
     )
@@ -166,7 +166,7 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
     const k = record.knowledge || getKnowledge?.(record.knowledgeId) || null
     surface = 'knowledge'
     pickerContext = { parentName: k?.name || null }
-    target = <KnowledgeLabelChip name={k?.name || '(knowledge)'} />
+    target = <KnowledgeLabelChip name={k?.name || '(知识)'} />
   } else if (record.kind === 'attribute') {
     const ent = getEntity?.(record.targetEntityId) || null
     const colour = ent?.colour || '#888888'
@@ -185,18 +185,18 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
     surface = 'attribute'
     pickerContext = { parentName: ent?.name || null, attributeName: attr?.name || null }
     if (showValue && rawValue && rawValue.length > valueDisplay.length) {
-      const aname = attr?.name || 'Attribute'
+      const aname = attr?.name || '属性'
       valueOverrideTitle = `${aname}: "${rawValue}"`
     }
     target = (
       <span className="inline-flex items-center gap-1 min-w-0">
         <EntityAvatar entity={ent} size={14} />
         <span className="text-[10px] truncate" style={{ color: colour }}>
-          {ent?.name || '(entity)'}
+          {ent?.name || '(实体)'}
         </span>
         <span className="text-[9px] text-zinc-500">·</span>
         <span className="text-[10px] text-zinc-300 truncate">
-          {attr?.name || '(attribute)'}
+          {attr?.name || '(属性)'}
         </span>
         {valueDisplay && (
           <span
@@ -214,20 +214,20 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
     surface = 'entity_name'
     pickerContext = { parentName: ent?.name || null, nameValue: rawName || null }
     if (rawName && rawName.length > nameDisplay.length) {
-      valueOverrideTitle = `Name: "${rawName}"`
+      valueOverrideTitle = `名称: "${rawName}"`
     }
     target = (
       <span className="inline-flex items-center gap-1 min-w-0">
         <EntityAvatar entity={ent} size={14} />
         <span className="text-[10px] truncate" style={{ color: colour }}>
-          {ent?.name || '(entity)'}
+          {ent?.name || '(实体)'}
         </span>
         <span className="text-[9px] text-zinc-500">·</span>
-        <span className="text-[10px] text-zinc-300 truncate">Name</span>
+        <span className="text-[10px] text-zinc-300 truncate">名称</span>
         <span
           className="text-[10px] text-zinc-400 truncate italic"
           title={valueOverrideTitle || undefined}
-        >"{nameDisplay || '(unnamed)'}"</span>
+        >"{nameDisplay || '(未命名)'}"</span>
       </span>
     )
   } else if (record.kind === 'alias') {
@@ -238,20 +238,20 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
     surface = 'alias'
     pickerContext = { parentName: ent?.name || null, aliasValue: rawAlias || null }
     if (rawAlias && rawAlias.length > aliasDisplay.length) {
-      valueOverrideTitle = `Alias: "${rawAlias}"`
+      valueOverrideTitle = `别名: "${rawAlias}"`
     }
     target = (
       <span className="inline-flex items-center gap-1 min-w-0">
         <EntityAvatar entity={ent} size={14} />
         <span className="text-[10px] truncate" style={{ color: colour }}>
-          {ent?.name || '(entity)'}
+          {ent?.name || '(实体)'}
         </span>
         <span className="text-[9px] text-zinc-500">·</span>
-        <span className="text-[10px] text-zinc-300 truncate">Alias</span>
+        <span className="text-[10px] text-zinc-300 truncate">别名</span>
         <span
           className="text-[10px] text-zinc-400 truncate italic"
           title={valueOverrideTitle || undefined}
-        >"{aliasDisplay || '(empty)'}"</span>
+        >"{aliasDisplay || '(空)'}"</span>
       </span>
     )
   } else {
@@ -303,7 +303,7 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
       const rel = getRelationship?.(record.via.relationship_id) || null
       viaSuffix = (
         <span className="inline-flex items-center gap-1 ml-1">
-          <span className="text-[9px] text-zinc-500">via</span>
+          <span className="text-[9px] text-zinc-500">经由</span>
           <RelationshipLabelChip name={relationshipDisplayName(rel, getEntity)} />
         </span>
       )
@@ -313,14 +313,14 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
       const carrierAttr = (carrier?.attributes || []).find((a) => a.id === record.via.attribute_id)
       viaSuffix = (
         <span className="inline-flex items-center gap-1 ml-1">
-          <span className="text-[9px] text-zinc-500">via</span>
+          <span className="text-[9px] text-zinc-500">经由</span>
           <EntityAvatar entity={carrier} size={12} />
           <span className="text-[10px] truncate max-w-[80px]" style={{ color: carrierColour }}>
-            {carrier?.name || '(entity)'}
+            {carrier?.name || '(实体)'}
           </span>
           <span className="text-[9px] text-zinc-500">·</span>
           <span className="text-[10px] text-zinc-300 truncate max-w-[80px]">
-            {carrierAttr?.name || '(attribute)'}
+            {carrierAttr?.name || '(属性)'}
           </span>
         </span>
       )
@@ -373,7 +373,7 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
       {reviewFlagged && (
         <span
           className={`text-sky-400 flex-shrink-0 ${onRemove ? '' : 'ml-auto'} text-[9px]`}
-          title="Upstream change: this awareness was modified earlier in the chain. Open Alerts panel to review."
+          title="上游变更：此认知在实体链前方已被修改，请打开提醒面板复核。"
         >⚑</span>
       )}
       {showExpand && (
@@ -382,7 +382,7 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
           onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v) }}
           className={`nodrag flex-shrink-0 text-zinc-500 hover:text-zinc-300 leading-none ${reviewFlagged ? '' : 'ml-auto'}`}
           style={{ fontSize: 10 }}
-          title={expanded ? 'Hide details' : 'Show details'}
+          title={expanded ? '收起详情' : '展开详情'}
         >
           {expanded ? '▾' : '▸'}
         </button>
@@ -391,7 +391,7 @@ export default function AwarenessSubChip({ record, getEntity, getKnowledge, getR
         <button
           className={`nodrag absolute right-0.5 w-3.5 h-3.5 flex items-center justify-center rounded text-[9px] leading-none transition-all hover:bg-red-500/25 hover:text-red-400 ${hovered ? 'opacity-100 text-zinc-500' : 'opacity-0 pointer-events-none'}`}
           onClick={(e) => { e.stopPropagation(); onRemove() }}
-          title="Remove this change"
+          title="移除此变更"
         >−</button>
       )}
     </div>

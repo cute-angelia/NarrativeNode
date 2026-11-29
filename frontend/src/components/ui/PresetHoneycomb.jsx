@@ -190,7 +190,7 @@ function HexSlot({
         selectedRingColour={selectedRingColour}
         isHovered={hover.isOpen}
         onClick={onClick}
-        ariaLabel={`Preset ${preset.main}`}
+        ariaLabel={`预设颜色 ${preset.main}`}
       />
     </div>
   )

@@ -15,6 +15,7 @@ import {
 } from '../../utils/narrativeChain'
 import { readEffectiveAwarenessForTarget } from '../../utils/awarenessCommit'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { labelEntityType } from '../../utils/zhLabels'
 import { usePovColor } from '../../utils/povConstants'
 import ImageHoverPreview from './ImageHoverPreview'
 import {
@@ -44,7 +45,7 @@ import {
   looserTier,
 } from '../../utils/scenetimeVerbiage'
 
-const FIELD_LABELS = { name: 'Name', colour: 'Colour', description: 'Description', profile_image: 'Profile Image', attributes: 'Attributes' }
+const FIELD_LABELS = { name: '名称', colour: '颜色', description: '描述', profile_image: '头像图片', attributes: '属性' }
 
 // Local badge-style lookup used by the uninstantiated-entity alert
 // renderer. Matches the green "NEW : <type>" pill that origin entity
@@ -54,7 +55,7 @@ const FIELD_LABELS = { name: 'Name', colour: 'Colour', description: 'Description
 // the constant locally fixes the `BADGE_STYLES is not defined` crash
 // without touching the consumer code.
 const BADGE_STYLES = {
-  origin: { label: 'ORIGIN', labelCls: 'text-green-400', bgCls: 'bg-green-900/30 hover:bg-green-900/50' },
+  origin: { label: '初始', labelCls: 'text-green-400', bgCls: 'bg-green-900/30 hover:bg-green-900/50' },
 }
 
 /** Inline colour swatch + hex code. */
@@ -265,7 +266,7 @@ function ListItemChip({ item, entityMap, nodes, edges, atNodeId }) {
     const effective = atNodeId ? computeEffectiveState(entity, nodes, edges, atNodeId) : null
     const colour = effective?.colour || entity.colour || '#888888'
     const imgRef = effective?.profile_image_ref ?? entity.profile_image_ref
-    const name = effective?.name || entity.name || 'Unknown'
+    const name = effective?.name || entity.name || '未知'
     const imgSrc = imgRef ? `/api/project/assets/${imgRef.replace(/^assets[\\/]/, '')}` : null
     return (
       <span
@@ -295,7 +296,7 @@ function ListItemChip({ item, entityMap, nodes, edges, atNodeId }) {
  *           or:  [image] D's Attribute: Species in SCENE S3
  */
 function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityName, alertNodeId, onNavigate }) {
-  if (!detail) return 'An upstream change affects this modification.'
+  if (!detail) return '上游变更影响了此修改。'
 
   const d = detail
 
@@ -308,11 +309,11 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
     // Concepts (not raw fields) — the verbiage module collapses
     // multiple underlying fields into a single concept group.
     const CONCEPT_LABELS = {
-      timeOfDay:  'Time of Day',
-      date:       'Date',
-      season:     'Season',
-      duration:   'Scene Duration',
-      gapExt:     'Time Since Last Scene',
+      timeOfDay:  '时段',
+      date:       '日期',
+      season:     '季节',
+      duration:   '场景时长',
+      gapExt:     '距上一场景间隔',
     }
 
     // ── Bug 1: re-derive missing alert payload fields from current
@@ -351,8 +352,8 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
     const thisTodTier = d.thisTodTier ?? alertNode?.data?.time_of_day_tier ?? null
 
     const headline = d.kind === 'extension_on_shifted_floor'
-      ? 'Your Time Since Last Scene extension is now applied to a different earliest start.'
-      : 'The earliest this scene can be has moved by more than the gap-shift threshold because of an upstream change.'
+      ? '你的“距上一场景间隔”顺延已应用到新的最早开始时间。'
+      : '由于上游变更，该场景的最早开始时间已移动超过间隔阈值。'
     const triggerBadge = triggerNodeId
       ? <NodeBadge nodeId={triggerNodeId} nodes={nodes} entityMap={entityMap} onClick={onNavigate} />
       : null
@@ -440,8 +441,8 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
         time_of_day_labelled: valuesFor('time_of_day_labelled').new,
         time_of_day_exact: valuesFor('time_of_day_exact').new,
       }
-      const oldDisplay = formatTimeOfDay(oldScene, 'change-line', fmtOpts) ?? '(unset)'
-      const newDisplay = formatTimeOfDay(newScene, 'change-line', fmtOpts) ?? '(unset)'
+      const oldDisplay = formatTimeOfDay(oldScene, 'change-line', fmtOpts) ?? '（未设置）'
+      const newDisplay = formatTimeOfDay(newScene, 'change-line', fmtOpts) ?? '（未设置）'
       if (oldDisplay !== newDisplay) displayGroups.push({ label: CONCEPT_LABELS.timeOfDay, oldDisplay, newDisplay })
     }
     const dateChanged = rawFieldChanges.some((c) => DATE_FIELDS.includes(c.field))
@@ -456,8 +457,8 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
         date_month: valuesFor('date_month').new,
         date_day_of_month: valuesFor('date_day_of_month').new,
       }
-      const oldDisplay = formatDate(oldScene, 'change-line', fmtOpts) ?? '(unset)'
-      const newDisplay = formatDate(newScene, 'change-line', fmtOpts) ?? '(unset)'
+      const oldDisplay = formatDate(oldScene, 'change-line', fmtOpts) ?? '（未设置）'
+      const newDisplay = formatDate(newScene, 'change-line', fmtOpts) ?? '（未设置）'
       if (oldDisplay !== newDisplay) displayGroups.push({ label: CONCEPT_LABELS.date, oldDisplay, newDisplay })
     }
     for (const c of rawFieldChanges) {
@@ -483,8 +484,8 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
         oldDisplay = c.oldValue == null ? null : String(c.oldValue)
         newDisplay = c.newValue == null ? null : String(c.newValue)
       }
-      const oldStr = oldDisplay ?? '(unset)'
-      const newStr = newDisplay ?? '(unset)'
+      const oldStr = oldDisplay ?? '（未设置）'
+      const newStr = newDisplay ?? '（未设置）'
       if (oldStr === newStr) continue
       displayGroups.push({ label, oldDisplay: oldStr, newDisplay: newStr })
     }
@@ -493,17 +494,17 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
       <>
         <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0 flex-wrap">
           {sceneBadge}
-          <span className="text-zinc-300">Earliest start moved</span>
+          <span className="text-zinc-300">最早开始时间已移动</span>
         </div>
         <div className="text-[10px] text-zinc-400 mt-0.5">{headline}</div>
         <div className="text-[10px] text-zinc-500 mt-1 leading-snug flex flex-col gap-1">
           {triggerBadge && fieldChanges.length > 0 && (
             <div>
-              <div className="flex items-center gap-1">{triggerBadge} <span>Changed:</span></div>
+              <div className="flex items-center gap-1">{triggerBadge} <span>变更内容：</span></div>
               <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
                 {fieldChanges.map((g, i) => (
                   <span key={i} className="inline-flex items-center gap-1">
-                    <span className="text-zinc-400">{g.label}:</span>
+                    <span className="text-zinc-400">{g.label}：</span>
                     <span className="text-zinc-500 line-through">{g.oldDisplay}</span>
                     <span>→</span>
                     <span className="text-zinc-300">{g.newDisplay}</span>
@@ -529,7 +530,7 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
             )
             return (
               <div>
-                <div className="flex items-center gap-1">{sceneBadge} <span>Therefore:</span></div>
+                <div className="flex items-center gap-1">{sceneBadge} <span>因此：</span></div>
                 {therefore.becauseLines.map((line, i) => (
                   <div key={i} className="pl-3 mt-0.5">{line}</div>
                 ))}
@@ -570,7 +571,7 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
 
   // Build field label for header: "Name", "Attribute: Species", or "Relationship with Bob"
   const fieldDisplay = (isAttr || isListOp)
-    ? <>Attribute: {label}</>
+    ? <>属性：{label}</>
     : label
 
   // Phase 1.21f — awareness alerts read more naturally framed around the
@@ -611,8 +612,8 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
       const attrId = parts[1]
       const tgtEnt = entityMap?.get(entityId)
       const attr = (tgtEnt?.attributes || []).find((a) => a.id === attrId)
-      const attrName = attr?.name || 'attribute'
-      targetRefNode = <><span className="font-medium">{entityName}'s</span> <span>{attrName}</span></>
+      const attrName = attr?.name || '属性'
+      targetRefNode = <><span className="font-medium">{entityName} 的</span> <span>{attrName}</span></>
       if (!isSourceField) observerId = parts.slice(2).join(':')
     } else if (d.field.startsWith('awareness:')) {
       const sub = parts[1]
@@ -621,14 +622,14 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
         // awareness:relationship:<relId>:source:<srcKey>  — sources
         const relId = parts[2]
         const rel = (useProjectStore.getState().relationships || []).find((r) => r.id === relId)
-        targetRefNode = <RelationshipLabelChip name={rel?.name?.trim() || 'relationship'} />
+        targetRefNode = <RelationshipLabelChip name={rel?.name?.trim() || '关系'} />
         targetIsRelationship = true
         if (!isSourceField) observerId = parts[3]
       } else if (sub === 'entity_name') {
         // awareness:entity_name:<observerId>     — entries
         // awareness:entity_name:source:<srcKey>  — sources
         if (!isSourceField) observerId = parts[2]
-        targetRefNode = <><span className="font-medium">{entityName}'s</span> <span>Name</span></>
+        targetRefNode = <><span className="font-medium">{entityName} 的</span> <span>名称</span></>
       } else if (sub === 'knowledge') {
         // Phase 1.21h — awareness:knowledge:<knowledgeId>:<observerId>
         // Target = Knowledge (its name + 📜 avatar). Observer = entity
@@ -644,7 +645,7 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
         // safely through the field-key string.
         const aliasValue = parts[2] ? decodeURIComponent(parts[2]) : ''
         if (!isSourceField) observerId = parts[3]
-        targetRefNode = <><span className="font-medium">{entityName}'s</span> <span>alias "{aliasValue}"</span></>
+        targetRefNode = <><span className="font-medium">{entityName} 的</span> <span>别名“{aliasValue}”</span></>
       } else {
         // sub === 'entity'
         if (!isSourceField) observerId = parts[2]
@@ -656,38 +657,38 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
     if (sourceContributor) {
       if (sourceContributor.kind === 'relationship') {
         const rel = (useProjectStore.getState().relationships || []).find((r) => r.id === sourceContributor.relationship_id)
-        leftLabel = <RelationshipLabelChip name={rel?.name?.trim() || 'relationship'} />
+        leftLabel = <RelationshipLabelChip name={rel?.name?.trim() || '关系'} />
       } else if (sourceContributor.kind === 'attribute') {
         const carrier = entityMap?.get(sourceContributor.entity_id)
         const attr = (carrier?.attributes || []).find((a) => a.id === sourceContributor.attribute_id)
         leftBadge = <EntityAlertImage entityId={sourceContributor.entity_id} nodeId={alertNodeId} nodes={nodes} edges={edges} entityMap={entityMap} />
         leftLabel = (
           <>
-            <span className="font-medium">{carrier?.name || 'Entity'}'s</span>
-            <span>{attr?.name || 'attribute'}</span>
+            <span className="font-medium">{carrier?.name || '实体'} 的</span>
+            <span>{attr?.name || '属性'}</span>
           </>
         )
       }
     } else {
       const observerEntity = observerId ? entityMap?.get(observerId) : null
-      const observerName = observerEntity?.name || 'Observer'
+      const observerName = observerEntity?.name || '观察者'
       leftBadge = observerId
         ? <EntityAlertImage entityId={observerId} nodeId={alertNodeId} nodes={nodes} edges={edges} entityMap={entityMap} />
         : null
-      leftLabel = <span className="font-medium flex-shrink-0">{observerName}'s</span>
+      leftLabel = <span className="font-medium flex-shrink-0">{observerName}</span>
     }
     awarenessFieldHeader = (
       <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
         {leftBadge && <span className="flex-shrink-0 inline-flex">{leftBadge}</span>}
         <span className="flex-shrink-0 inline-flex items-center gap-1">{leftLabel}</span>
-        <span className="text-zinc-400 flex-shrink-0">awareness of</span>
+        <span className="text-zinc-400 flex-shrink-0">对</span>
         {!targetIsRelationship && (
           <span className="flex-shrink-0 inline-flex">
             <EntityAlertImage entityId={entityId} nodeId={alertNodeId} nodes={nodes} edges={edges} entityMap={entityMap} />
           </span>
         )}
         <span className="text-zinc-300 flex-shrink-0 inline-flex items-center gap-1">{targetRefNode}</span>
-        <span className="text-zinc-500 flex-shrink-0">in</span>
+        <span className="text-zinc-400 flex-shrink-0">的认知，位于</span>
         <span className="flex-shrink-0">{alertBadge}</span>
       </div>
     )
@@ -698,14 +699,14 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
       <span className="flex-shrink-0 inline-flex">
         <EntityAlertImage entityId={entityId} nodeId={alertNodeId} nodes={nodes} edges={edges} entityMap={entityMap} />
       </span>
-      <span className="font-medium flex-shrink-0">{entityName}'s</span>
+      <span className="font-medium flex-shrink-0">{entityName} 的</span>
       <span className="text-zinc-400 flex-shrink-0">{fieldDisplay}</span>
-      <span className="text-zinc-500 flex-shrink-0">in</span>
+      <span className="text-zinc-500 flex-shrink-0">位于</span>
       <span className="flex-shrink-0">{alertBadge}</span>
     </div>
   )
 
-  const helpText = <div className="text-zinc-600 italic">Is that still correct? (Update if needed or approve to clear this alert)</div>
+  const helpText = <div className="text-zinc-600 italic">这是否仍然正确？（如需修改请更新，或确认以清除此提醒）</div>
 
   // Check key existence (not value) — values like null are valid for fields like profile_image
   const hasInput = 'sourceInputValue' in d
@@ -730,12 +731,12 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
         {fieldHeader}
         <div className="text-[10px] text-zinc-500 mt-1 leading-snug flex flex-col gap-1">
           <div className="flex items-center gap-1 flex-wrap">
-            {source} <span>added</span> {aliasChips}
+            {source} <span>添加了</span> {aliasChips}
           </div>
           <div className="flex items-center gap-1 flex-wrap">
-            {alertBadge}<span>'s add of</span> {aliasChips} <span>is redundant and was removed.</span>
+            {alertBadge}<span>添加的</span> {aliasChips} <span>已冗余并被自动移除。</span>
           </div>
-          <div className="text-zinc-600 italic">Accept to keep it removed, or Revert to restore your modification.</div>
+          <div className="text-zinc-600 italic">点击“接受”以保持移除状态，或点击“还原”以恢复你的修改。</div>
         </div>
       </>
     )
@@ -747,7 +748,7 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
       <>
         {fieldHeader}
         <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-1">
-          <span>changed in</span> {source}
+          <span>在</span> {source} <span>中已变更</span>
         </div>
         {helpText}
       </>
@@ -761,8 +762,8 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
     const colonIdx2 = d.field.indexOf(':', colonIdx1 + 1)
     const listAction = d.field.slice(0, colonIdx1)  // 'list_add' or 'list_remove'
     const listItem = d.field.slice(colonIdx2 + 1)
-    const upstreamVerb = listAction === 'list_add' ? 'added' : 'removed'
-    const downstreamVerb = d.downstreamValue === 'list_add' ? 'add' : d.downstreamValue === 'list_remove' ? 'remove' : null
+    const upstreamVerb = listAction === 'list_add' ? '添加了' : '移除了'
+    const downstreamVerb = d.downstreamValue === 'list_add' ? '添加' : d.downstreamValue === 'list_remove' ? '移除' : null
     const isCancelled = d.cancelled === true
     const isDangling  = d.dangling === true
     const itemChip = <ListItemChip item={listItem} entityMap={entityMap} nodes={nodes} edges={edges} atNodeId={alertNodeId} />
@@ -774,31 +775,31 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
           {isCancelled ? (
             <div className="flex items-center gap-1 flex-wrap">
               {source} <span>{upstreamVerb}</span> {itemChip}
-              <span className="text-amber-400">— your {upstreamVerb} was automatically cancelled since it is now {upstreamVerb} upstream</span>
+              <span className="text-amber-400">— 由于上游已执行相同操作，你的本次操作已自动取消</span>
             </div>
           ) : isDangling ? (
             <div className="flex items-center gap-1 flex-wrap">
               {itemChip}
-              <span className="text-amber-400">is no longer added upstream — this removal is now a no-op.</span>
+              <span className="text-amber-400">上游已不再添加此项 — 该移除操作已无效果。</span>
             </div>
           ) : (
             <>
               <div className="flex items-center gap-1 flex-wrap">
-                {source} <span>also</span>
+                {source} <span>也</span>
                 <span className={listAction === 'list_add' ? 'text-green-400' : 'text-red-400'}>{upstreamVerb}</span>
                 {itemChip}
               </div>
               {downstreamVerb && (
                 <div className="flex items-center gap-1 flex-wrap">
-                  <span>This node also</span>
-                  <span className={listAction === 'list_add' ? 'text-green-400' : 'text-red-400'}>{downstreamVerb}s</span>
-                  <span>this same item — review to confirm the correct state.</span>
+                  <span>此节点也</span>
+                  <span className={listAction === 'list_add' ? 'text-green-400' : 'text-red-400'}>{downstreamVerb}</span>
+                  <span>了同一项 — 请复核以确认正确状态。</span>
                 </div>
               )}
             </>
           )}
           {isDangling
-            ? <div className="text-zinc-600 italic">Confirm to dismiss (the removal stays, harmlessly), or Undo to remove the op from this node.</div>
+            ? <div className="text-zinc-600 italic">确认以忽略此提醒（保留该无害的移除记录），或点击撤销以从此节点移除该操作。</div>
             : helpText
           }
         </div>
@@ -823,16 +824,16 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
           {hasFullTransition ? (
             <>
               <div>
-                <div className="flex items-center gap-1">{source} <span>Changed:</span></div>
+                <div className="flex items-center gap-1">{source} <span>变更了：</span></div>
                 <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
                   <TransitionBadge from={prev} to={curr} field={displayField} entityType={entityType} entityColour={entityColour} forceTransition />
                 </div>
               </div>
               <div>
-                <div className="flex items-center gap-1">{alertBadge} <span>Therefore Changes:</span></div>
+                <div className="flex items-center gap-1">{alertBadge} <span>的变更随之变为：</span></div>
                 <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
                   <TransitionBadge from={prev} to={down} field={displayField} entityType={entityType} entityColour={entityColour} forceTransition />
-                  <span>to</span>
+                  <span>→</span>
                   <TransitionBadge from={curr} to={down} field={displayField} entityType={entityType} entityColour={entityColour} forceTransition />
                 </div>
               </div>
@@ -841,17 +842,17 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
             <>
               {hasPrev && hasCurr && (
                 <div>
-                  <div className="flex items-center gap-1">{source} <span>Changed:</span></div>
+                  <div className="flex items-center gap-1">{source} <span>变更了：</span></div>
                   <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
                     <TransitionBadge from={prev} to={prev} field={displayField} entityType={entityType} entityColour={entityColour} />
-                    <span>to</span>
+                    <span>→</span>
                     <TransitionBadge from={prev} to={curr} field={displayField} entityType={entityType} entityColour={entityColour} />
                   </div>
                 </div>
               )}
               {hasDown && (
                 <div>
-                  <div className="flex items-center gap-1">{alertBadge} <span>Therefore Changes:</span></div>
+                  <div className="flex items-center gap-1">{alertBadge} <span>的变更随之变为：</span></div>
                   <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
                     {hasCurr && (
                       <>
@@ -860,7 +861,7 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
                     )}
                     {!hasCurr && (
                       <>
-                        <span>sets it to</span>
+                        <span>将其设为</span>
                         <TransitionBadge to={down} field={displayField} entityType={entityType} entityColour={entityColour} />
                       </>
                     )}
@@ -869,8 +870,8 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
               )}
             </>
           )}
-          <div className="text-amber-400 italic">The new inherited value matches your modification, so the modification is now redundant.</div>
-          <div className="text-zinc-600 italic">Remove the modification (no longer needed) or keep it as-is.</div>
+          <div className="text-amber-400 italic">新的继承值与你的修改相同，因此该修改现已冗余。</div>
+          <div className="text-zinc-600 italic">你可以移除此修改（不再需要），或保持原样。</div>
         </div>
       </>
     )
@@ -883,16 +884,16 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
         {fieldHeader}
         <div className="text-[10px] text-zinc-500 mt-1 leading-snug flex flex-col gap-1">
           <div>
-            <div className="flex items-center gap-1">{source} <span>Changed:</span></div>
+            <div className="flex items-center gap-1">{source} <span>变更了：</span></div>
             <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
               <TransitionBadge from={prev} to={curr} field={displayField} entityType={entityType} entityColour={entityColour} forceTransition />
             </div>
           </div>
           <div>
-            <div className="flex items-center gap-1">{alertBadge} <span>Therefore Changes:</span></div>
+            <div className="flex items-center gap-1">{alertBadge} <span>的变更随之变为：</span></div>
             <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
               <TransitionBadge from={prev} to={down} field={displayField} entityType={entityType} entityColour={entityColour} forceTransition />
-              <span>to</span>
+              <span>→</span>
               <TransitionBadge from={curr} to={down} field={displayField} entityType={entityType} entityColour={entityColour} forceTransition />
             </div>
           </div>
@@ -909,29 +910,28 @@ function ReviewAlertContent({ detail, nodes, edges, entityMap, entityId, entityN
       <div className="text-[10px] text-zinc-500 mt-1 leading-snug flex flex-col gap-1">
         {hasPrev && hasCurr ? (
           <div>
-            <div className="flex items-center gap-1">{source} <span>Changed:</span></div>
+            <div className="flex items-center gap-1">{source} <span>变更了：</span></div>
             <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
               <TransitionBadge from={prev} to={prev} field={displayField} entityType={entityType} entityColour={entityColour} />
-              <span>to</span>
+              <span>→</span>
               <TransitionBadge from={prev} to={curr} field={displayField} entityType={entityType} entityColour={entityColour} />
             </div>
           </div>
         ) : hasCurr ? (
           <div className="flex items-center gap-1">
-            <span>was set to</span>
+            <span>在</span> {source} <span>中被设为</span>
             <TransitionBadge to={curr} field={displayField} entityType={entityType} entityColour={entityColour} />
-            <span>in</span> {source}
           </div>
         ) : (
           <div className="flex items-center gap-1">
-            <span>was changed in</span> {source}
+            <span>在</span> {source} <span>中已变更</span>
           </div>
         )}
         {hasDown && (
           <div>
-            <div className="flex items-center gap-1">{alertBadge} <span>Therefore Changes:</span></div>
+            <div className="flex items-center gap-1">{alertBadge} <span>的变更随之变为：</span></div>
             <div className="pl-3 mt-0.5 flex items-center gap-1 flex-wrap">
-              <span>sets it to</span>
+              <span>将其设为</span>
               <TransitionBadge to={down} field={displayField} entityType={entityType} entityColour={entityColour} />
             </div>
           </div>
@@ -1002,7 +1002,7 @@ function AlertsPanel() {
               : 'bg-zinc-700 hover:bg-zinc-600 text-zinc-400'
         }`}
         data-help-region="menu-bar:alerts"
-        title={count > 0 ? `${count} alert${count !== 1 ? 's' : ''}` : 'No alerts'}
+        title={count > 0 ? `${count} 条提醒` : '暂无提醒'}
       >
         ⚠
         {count > 0 && (
@@ -1444,11 +1444,11 @@ function AlertsPanelBody() {
       return s?.name || ent.name || null
     } : null
     const result = await confirm({
-      title: 'Delete relationship',
+      title: '删除关系',
       message: buildDeleteRelationshipMessage({ rel, getEntity: (id) => entityMap.get(id), resolveName: resolveNameAtAlert }),
       buttons: [
-        { label: 'Delete', value: 'delete', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '删除', value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result !== 'delete') return
@@ -1460,7 +1460,7 @@ function AlertsPanelBody() {
     if (!alert.endNodeId) return handleDeleteSoloRelationship(alert, e)
     const rel = useProjectStore.getState().relationships.find((r) => r.id === alert.relationshipId)
     const result = await confirm({
-      title: 'End relationship',
+      title: '结束关系',
       message: buildEndRelationshipMessage({
         rel,
         getEntity: (id) => entityMap.get(id),
@@ -1475,8 +1475,8 @@ function AlertsPanelBody() {
         },
       }),
       buttons: [
-        { label: 'End here', value: 'end', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '在此结束', value: 'end', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result !== 'end') return
@@ -1493,11 +1493,11 @@ function AlertsPanelBody() {
     const totalAlerts = reviewAlerts.length + uninstantiatedAlerts.length
     if (totalAlerts === 0) return
     const result = await confirm({
-      title: 'Clear all alerts',
-      message: `Clear all ${totalAlerts} alert${totalAlerts !== 1 ? 's' : ''}?`,
+      title: '清除所有提醒',
+      message: `确定清除全部 ${totalAlerts} 条提醒吗？`,
       buttons: [
-        { label: 'Clear',  value: 'clear',  style: 'primary' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '清除', value: 'clear', style: 'primary' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result !== 'clear') return
@@ -1554,13 +1554,13 @@ function AlertsPanelBody() {
   return (
     <div data-help-region="alerts:panel" className="absolute right-0 top-full mt-1 w-96 max-h-96 overflow-y-auto bg-zinc-800 border border-zinc-600 rounded-lg shadow-xl z-[55]" style={{ zoom: 1.5 }}>
           <div data-help-region="alerts:header" className="px-3 py-2 border-b border-zinc-700 text-xs font-semibold text-zinc-300 flex items-center justify-between">
-            <span>Alerts {count > 0 && <span className="text-zinc-500">({count})</span>}</span>
+            <span>提醒 {count > 0 && <span className="text-zinc-500">({count})</span>}</span>
             {visibleAlerts.some((a) => a.type === 'review' || a.type === 'uninstantiated') && (
               <button
                 onClick={handleClearAllAlerts}
                 data-help-region="alerts:clear_all"
                 className="w-7 h-7 flex items-center justify-center text-zinc-600 text-[10px] rounded border border-zinc-600 bg-transparent hover:bg-zinc-600 hover:border-sky-400 hover:text-sky-400 transition-colors"
-                title="Clear all alerts"
+                title="清除所有提醒"
               >
                 ✓✓
               </button>
@@ -1569,7 +1569,7 @@ function AlertsPanelBody() {
 
           {count === 0 ? (
             <div data-help-region="alerts:empty_state" className="px-3 py-6 text-xs text-zinc-500 text-center">
-              No active alerts
+              暂无活跃提醒
             </div>
           ) : (
             <div className="py-1">
@@ -1580,7 +1580,7 @@ function AlertsPanelBody() {
                     data-help-region={i === 0 ? 'alerts:alert_row' : undefined}
                     className="flex items-start gap-2 px-3 py-2 hover:bg-zinc-700/50 cursor-pointer group"
                     onClick={() => handleAlertClick(alert)}
-                    title="Click to navigate to this node"
+                    title="点击跳转到此节点"
                   >
                     {/* Icon */}
                     <span className="flex-shrink-0 text-sm mt-0.5">
@@ -1629,24 +1629,24 @@ function AlertsPanelBody() {
                             <span className="font-medium flex-shrink-0">{alert.entityName}</span>
                           </div>
                           <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-1">
-                            No
+                            画布上尚无
                             <span className={`inline-flex items-center gap-1 px-1.5 py-0 rounded text-[10px] uppercase tracking-wide font-semibold ${BADGE_STYLES.origin.bgCls.split(' ')[0]}`}>
-                              <span className={BADGE_STYLES.origin.labelCls}>{BADGE_STYLES.origin.label} : {(alert.entityType || '').toUpperCase()}</span>
+                              <span className={BADGE_STYLES.origin.labelCls}>{BADGE_STYLES.origin.label} : {labelEntityType(alert.entityType)}</span>
                             </span>
-                            node on canvas
+                            节点
                           </div>
                         </>
                       ) : alert.type === 'knowledge_uninstantiated' ? (
                         <>
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
-                            <KnowledgeLabelChip name={alert.knowledgeName || '(unnamed)'} />
+                            <KnowledgeLabelChip name={alert.knowledgeName || '（未命名）'} />
                           </div>
                           <div className="text-[10px] text-zinc-500 mt-0.5">
-                            No creation anchor on canvas. Add an origin point at a scene (drag from library onto a scene) or as a Knowledge origin node (drag onto empty canvas).
+                            画布上尚无创建锚点。请从项目库拖放到场景中添加初始点，或拖放到空白画布创建知识初始节点。
                           </div>
                           {alert.proposedOriginNodeId && (
                             <div className="text-[10px] mt-1 flex items-center gap-1 flex-wrap" style={{ color: KNOWLEDGE_COLOUR }}>
-                              <span>Suggested:</span>
+                              <span>建议：</span>
                               <NodeBadge
                                 nodeId={alert.proposedOriginNodeId}
                                 nodes={nodes}
@@ -1658,15 +1658,15 @@ function AlertsPanelBody() {
                                 onClick={async (e) => {
                                   e.stopPropagation()
                                   const ok = await confirm({
-                                    title: 'Set as Knowledge origin',
+                                    title: '设为知识初始节点',
                                     message: (
                                       <span>
-                                        Set this scene as the creation point of <KnowledgeLabelChip name={alert.knowledgeName || '(unnamed)'} />? The Knowledge will start to exist here; downstream chain entries continue forward as before.
+                                        确定将此场景设为 <KnowledgeLabelChip name={alert.knowledgeName || '（未命名）'} /> 的创建点吗？该知识将从此场景开始存在，下游链路条目将照常延续。
                                       </span>
                                     ),
                                     buttons: [
-                                      { label: 'Set as origin', value: 'ok', style: 'primary' },
-                                      { label: 'Cancel', value: 'cancel', style: 'neutral' },
+                                      { label: '设为初始点', value: 'ok', style: 'primary' },
+                                      { label: '取消', value: 'cancel', style: 'neutral' },
                                     ],
                                   })
                                   if (ok === 'ok') {
@@ -1679,8 +1679,8 @@ function AlertsPanelBody() {
                                   color: KNOWLEDGE_COLOUR,
                                   backgroundColor: `${KNOWLEDGE_COLOUR}22`,
                                 }}
-                                title="Set this scene as the Knowledge's creation point"
-                              >Set as origin</button>
+                                title="将此场景设为该知识的创建点"
+                              >设为初始点</button>
                             </div>
                           )}
                         </>
@@ -1688,62 +1688,62 @@ function AlertsPanelBody() {
                         <>
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
                             <PovStartGlyph />
-                            <span className="font-medium">No POV Start Node</span>
+                            <span className="font-medium">缺少 POV 起点节点</span>
                           </div>
                           <div className="text-[10px] mt-0.5" style={{ color: povColor }}>
-                            Click to add a POV start node to the canvas.
+                            点击向画布添加一个 POV 起点节点。
                           </div>
                         </>
                       ) : alert.type === 'pov_no_character' ? (
                         <>
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
                             <PovStartGlyph />
-                            <span className="text-zinc-500 flex-shrink-0">in</span>
+                            <span className="text-zinc-500 flex-shrink-0">位于</span>
                             <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
                           </div>
                           <div className="text-[10px] mt-0.5" style={{ color: povColor }}>
                             {alert.sceneHasNoCharacters
-                              ? 'No character in this scene. Add a character entity to assign the POV.'
-                              : 'POV is not attached to any character in this scene. Drag the POV badge to a character chip to attach it.'}
+                              ? '此场景中没有角色。请添加一个角色实体以指定 POV。'
+                              : 'POV 尚未关联到此场景中的任何角色。请将 POV 徽章拖动到角色卡上进行关联。'}
                           </div>
                         </>
                       ) : alert.type === 'pov_disconnected' ? (
                         <>
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
                             <PovStartGlyph />
-                            <span className="text-zinc-500 flex-shrink-0">in</span>
+                            <span className="text-zinc-500 flex-shrink-0">位于</span>
                             <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
                           </div>
                           <div className="text-[10px] mt-0.5" style={{ color: povColor }}>
-                            No path to POV start node. Wire the POV chain to connect this scene.
+                            无法连接到 POV 起点节点。请连接 POV 链以接入此场景。
                           </div>
                         </>
                       ) : alert.type === 'flashback_no_parent' ? (
                         <>
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
                             <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded text-[10px] uppercase tracking-wide font-semibold bg-purple-900/30">
-                              <span className="text-purple-400">SCENE : FLASHBACK</span>
+                              <span className="text-purple-400">场景 : 闪回</span>
                               <span className="text-zinc-100 normal-case tracking-normal font-semibold">{alert.nodeSummary}</span>
                             </span>
                           </div>
                           <div className="text-[10px] text-amber-500 mt-0.5">
-                            No parent scene. Wire a scene's output into this flashback to establish its state reference.
+                            缺少父场景。请将某个场景的输出连线至此闪回场景，以建立其状态参考。
                           </div>
                         </>
                       ) : alert.type === 'pov_chapter_order' ? (
                         <>
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
-                            <span className="text-zinc-500 flex-shrink-0">in</span>
+                            <span className="text-zinc-500 flex-shrink-0">位于</span>
                             <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
                           </div>
                           <div className="text-[10px] text-amber-500 mt-0.5 flex items-center gap-1 flex-wrap">
-                            <span>POV chain regresses: this scene sits in</span>
+                            <span>POV 链顺序倒退：此场景位于</span>
                             <span className="font-semibold text-zinc-200">{alert.currentChapterTitle}</span>
-                            <span>but the previous POV scene</span>
+                            <span>，但上一个 POV 场景</span>
                             <NodeBadge nodeId={alert.previousNodeId} nodes={nodes} entityMap={entityMap} onClick={(id) => focusNode?.(id)} />
-                            <span>was in</span>
+                            <span>位于</span>
                             <span className="font-semibold text-zinc-200">{alert.previousChapterTitle}</span>
-                            <span>.</span>
+                            <span>。</span>
                           </div>
                         </>
                       ) : alert.type === 'uncategorized_custom' ? (
@@ -1753,7 +1753,7 @@ function AlertsPanelBody() {
                             <span className="font-medium flex-shrink-0">{alert.entityName}</span>
                           </div>
                           <div className="text-[10px] text-amber-400 mt-0.5">
-                            This custom entity has no valid category. Assign a new category or delete the entity to clear this alert.
+                            此自定义实体没有有效分类。请为其指定新分类或删除该实体以清除此提醒。
                           </div>
                         </>
                       ) : alert.type === 'orphaned_perspective_target' ? (
@@ -1761,12 +1761,12 @@ function AlertsPanelBody() {
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
                             <EntityAlertImage entityId={alert.entityId} nodeId={null} nodes={nodes} edges={edges} entityMap={entityMap} />
                             <span className="font-medium flex-shrink-0">{alert.entityName}</span>
-                            <span className="text-zinc-500 flex-shrink-0">'s</span>
-                            <span className="font-medium flex-shrink-0 text-amber-300">Perspective</span>
-                            <span className="text-zinc-500 flex-shrink-0">lost its target</span>
+                            <span className="text-zinc-500 flex-shrink-0">的</span>
+                            <span className="font-medium flex-shrink-0 text-amber-300">看法</span>
+                            <span className="text-zinc-500 flex-shrink-0">丢失了目标</span>
                             {alert.nodeId && (
                               <>
-                                <span className="text-zinc-500 flex-shrink-0">at</span>
+                                <span className="text-zinc-500 flex-shrink-0">，位于</span>
                                 <span className="flex-shrink-0">
                                   <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
                                 </span>
@@ -1775,32 +1775,33 @@ function AlertsPanelBody() {
                           </div>
                           {alert.perspectiveDescription && (
                             <div className="text-[10px] text-zinc-400 italic mt-0.5 truncate">
-                              "{alert.perspectiveDescription}"
+                              “{alert.perspectiveDescription}”
                             </div>
                           )}
                           <div className="text-[10px] text-amber-400 mt-0.5">
-                            The target was deleted. Click to open the host's detail panel — rewire the target or delete the perspective entry.
+                            目标已被删除。点击打开宿主实体的详情面板 — 请重新指定目标或删除该看法条目。
                           </div>
                         </>
                       ) : alert.type === 'relationship_solo' ? (
                         alert.actionType === 'end_here' ? (
                           <>
                             <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
-                              <span className="font-medium flex-shrink-0">{alert.leaverEntityName || 'A participant'}</span>
-                              {alert.leaverAlias && <span className="text-zinc-500 italic flex-shrink-0">as {alert.leaverAlias}</span>}
-                              <span className="text-zinc-500 flex-shrink-0">removed from</span>
+                              <span className="font-medium flex-shrink-0">{alert.leaverEntityName || '某参与者'}</span>
+                              {alert.leaverAlias && <span className="text-zinc-500 italic flex-shrink-0">（别名 {alert.leaverAlias}）</span>}
+                              <span className="text-zinc-500 flex-shrink-0">已从</span>
                               <span className="flex-shrink-0"><RelationshipLabelChip name={alert.relationshipName} /></span>
+                              <span className="text-zinc-500 flex-shrink-0">移除</span>
                               {alert.nodeId && (
                                 <>
-                                  <span className="text-zinc-500 flex-shrink-0">at</span>
+                                  <span className="text-zinc-500 flex-shrink-0">，位于</span>
                                   <span className="flex-shrink-0"><NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} /></span>
                                 </>
                               )}
                             </div>
                             <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-1 flex-wrap">
                               <span className="text-zinc-300 font-medium">{alert.entityName}</span>
-                              {alert.entityAlias && <span className="text-zinc-500 italic">as {alert.entityAlias}</span>}
-                              is the only remaining participant.
+                              {alert.entityAlias && <span className="text-zinc-500 italic">（别名 {alert.entityAlias}）</span>}
+                              是唯一剩余的参与者。
                             </div>
                           </>
                         ) : (
@@ -1809,16 +1810,16 @@ function AlertsPanelBody() {
                               <RelationshipLabelChip name={alert.relationshipName} />
                               {alert.nodeId && (
                                 <>
-                                  <span className="text-zinc-500 flex-shrink-0">from</span>
+                                  <span className="text-zinc-500 flex-shrink-0">自</span>
                                   <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
                                 </>
                               )}
                             </div>
                             <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-1 flex-wrap">
-                              Only
+                              仅剩
                               <span className="text-zinc-300 font-medium">{alert.entityName}</span>
-                              {alert.entityAlias && <span className="text-zinc-500 italic">as {alert.entityAlias}</span>}
-                              remains as a participant.
+                              {alert.entityAlias && <span className="text-zinc-500 italic">（别名 {alert.entityAlias}）</span>}
+                              作为参与者。
                             </div>
                           </>
                         )
@@ -1827,14 +1828,15 @@ function AlertsPanelBody() {
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
                             <span className="flex-shrink-0"><RelationshipLabelChip name={alert.relationshipName} /></span>
                             <span className="text-zinc-500 flex-shrink-0">
-                              {alert.matchKind === 'exact' ? 'overlaps with' : 'is contained in'}
+                              {alert.matchKind === 'exact' ? '与' : '被包含于'}
                             </span>
                             <span className="flex-shrink-0"><RelationshipLabelChip name={alert.conflictRelationshipName} /></span>
+                            {alert.matchKind === 'exact' && <span className="text-zinc-500 flex-shrink-0">重叠</span>}
                           </div>
                           <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-1 flex-wrap">
-                            <span>starting at</span>
+                            <span>起始于</span>
                             <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
-                            <span>— confirm you want to keep both.</span>
+                            <span>— 请确认是否要同时保留两者。</span>
                           </div>
                         </>
                       ) : alert.type === 'awareness_membership_change' ? (
@@ -1845,14 +1847,14 @@ function AlertsPanelBody() {
                             </span>
                             <span className="font-medium flex-shrink-0">{alert.leavingEntityName}</span>
                             <span className="text-zinc-500 flex-shrink-0">
-                              {alert.eventKind === 'relationship_leave' ? 'left' : 'was removed from'}
+                              {alert.eventKind === 'relationship_leave' ? '离开了' : '被移出了'}
                             </span>
                             {alert.eventKind === 'relationship_leave' ? (
                               <span className="flex-shrink-0"><RelationshipLabelChip name={alert.sourceLabel} /></span>
                             ) : (
                               <span className="text-zinc-300 truncate flex-shrink-0">{alert.sourceLabel}</span>
                             )}
-                            <span className="text-zinc-500 flex-shrink-0">at</span>
+                            <span className="text-zinc-500 flex-shrink-0">，位于</span>
                             <span className="flex-shrink-0"><NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} /></span>
                           </div>
                           {/* Two-line "Was / Will now have" body. Identity
@@ -1882,8 +1884,8 @@ function AlertsPanelBody() {
                                     <EntityAvatar entity={ent} size={14} />
                                     <span className="text-[10px]" style={{ color: ent.colour || '#888888' }}>{ent.name}</span>
                                     <span className="text-[9px] text-zinc-500">·</span>
-                                    <span className="text-[10px] text-zinc-300">Name</span>
-                                    <span className="text-[10px] text-zinc-400 italic">"{ent.name}"</span>
+                                    <span className="text-[10px] text-zinc-300">名称</span>
+                                    <span className="text-[10px] text-zinc-400 italic">“{ent.name}”</span>
                                   </span>
                                 )
                               }
@@ -1895,8 +1897,8 @@ function AlertsPanelBody() {
                                     <EntityAvatar entity={ent} size={14} />
                                     <span className="text-[10px]" style={{ color: ent.colour || '#888888' }}>{ent.name}</span>
                                     <span className="text-[9px] text-zinc-500">·</span>
-                                    <span className="text-[10px] text-zinc-300">Alias</span>
-                                    <span className="text-[10px] text-zinc-400 italic">"{c.surfaceId}"</span>
+                                    <span className="text-[10px] text-zinc-300">别名</span>
+                                    <span className="text-[10px] text-zinc-400 italic">“{c.surfaceId}”</span>
                                   </span>
                                 )
                               }
@@ -1909,7 +1911,7 @@ function AlertsPanelBody() {
                                     <EntityAvatar entity={ent} size={14} />
                                     <span className="text-[10px]" style={{ color: ent.colour || '#888888' }}>{ent.name}</span>
                                     <span className="text-[9px] text-zinc-500">·</span>
-                                    <span className="text-[10px] text-zinc-300">{attr?.name || 'Attribute'}</span>
+                                    <span className="text-[10px] text-zinc-300">{attr?.name || '属性'}</span>
                                   </span>
                                 )
                               }
@@ -1943,27 +1945,26 @@ function AlertsPanelBody() {
                               <div className="text-[10px] text-zinc-500 mt-1 leading-snug flex flex-col gap-1">
                                 <div className="flex items-center gap-1 flex-wrap">
                                   {sourceBadge}
-                                  <span>gave</span>
+                                  <span>曾赋予</span>
                                   <span className="font-medium text-zinc-300">{alert.leavingEntityName}</span>
-                                  <span>awareness</span>
-                                  {alert.beforeLevel != null && <AwarenessBadge level={alert.beforeLevel} size={11} />}
-                                  <span>of</span>
+                                  <span>对</span>
                                   {consumerBadge}
+                                  <span>的认知</span>
+                                  {alert.beforeLevel != null && <AwarenessBadge level={alert.beforeLevel} size={11} />}
                                 </div>
                                 <div className="flex items-center gap-1 flex-wrap">
                                   <span className="font-medium text-zinc-300">{alert.leavingEntityName}</span>
-                                  <span>will now have</span>
                                   {alert.flavour === 'full_removal' ? (
                                     <>
-                                      <span>no awareness of</span>
+                                      <span>现在将不再知晓</span>
                                       {consumerBadge}
                                     </>
                                   ) : (
                                     <>
-                                      <span>awareness</span>
-                                      <AwarenessBadge level={alert.afterLevel} size={11} />
-                                      <span>of</span>
+                                      <span>现在对</span>
                                       {consumerBadge}
+                                      <span>的认知将变为</span>
+                                      <AwarenessBadge level={alert.afterLevel} size={11} />
                                     </>
                                   )}
                                 </div>
@@ -1971,11 +1972,11 @@ function AlertsPanelBody() {
                             )
                           })()}
                           <div className="text-[10px] text-zinc-600 italic mt-1 flex items-center gap-1 flex-wrap">
-                            <span>Manually edit, Add</span>
+                            <span>可手动编辑、单独为</span>
                             <span>{alert.leavingEntityName}</span>
-                            <span>awareness</span>
+                            <span>添加认知</span>
                             {alert.beforeLevel != null && <AwarenessBadge level={alert.beforeLevel} size={11} />}
-                            <span>individually, or confirm to clear.</span>
+                            <span>，或确认以清除此提醒。</span>
                           </div>
                         </>
                       ) : alert.type === 'awareness_alias_entity_inconsistency' ? (
@@ -1992,7 +1993,7 @@ function AlertsPanelBody() {
                                 <span className="font-medium flex-shrink-0">{alert.observerName}</span>
                               )
                             })()}
-                            <span className="text-zinc-500 flex-shrink-0">at</span>
+                            <span className="text-zinc-500 flex-shrink-0">位于</span>
                             <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
                           </div>
                           <div className="text-[10px] text-zinc-500 mt-1 leading-snug flex flex-col gap-1">
@@ -2012,23 +2013,24 @@ function AlertsPanelBody() {
                               return (
                                 <>
                                   <div className="flex items-center gap-1 flex-wrap">
-                                    <span>knows</span>
+                                    <span>知晓</span>
                                     {aliasChips}
-                                    <span>is a pseudonym for</span>
+                                    <span>是</span>
                                     {targetBadge}
+                                    <span>的化名</span>
                                     <AwarenessBadge level={3} size={11} />
                                   </div>
                                   <div className="flex items-center gap-1 flex-wrap">
-                                    <span>but is explicitly unaware of</span>
+                                    <span>但明确未知晓</span>
                                     {targetBadge}
-                                    <span>existing</span>
+                                    <span>的存在</span>
                                     <AwarenessBadge level={0} size={11} />
                                   </div>
                                 </>
                               )
                             })()}
                             <div className="text-zinc-600 italic">
-                              Raise existence awareness to match, downgrade {(alert.aliasValues || []).length === 1 ? 'the alias' : 'aliases'} to level 2 (knows it's a pseudonym, not whose), or leave as is.
+                              可提高存在认知以保持一致、将{(alert.aliasValues || []).length === 1 ? '该别名' : '这些别名'}降级为等级 2（知道是化名，但不知是谁的），或保持原样。
                             </div>
                           </div>
                         </>
@@ -2037,11 +2039,11 @@ function AlertsPanelBody() {
                           <div className="text-xs text-zinc-200 flex items-center gap-1 min-w-0">
                             <EntityAlertImage entityId={alert.entityId} nodeId={alert.nodeId} nodes={nodes} edges={edges} entityMap={entityMap} />
                             <span className="font-medium flex-shrink-0">{alert.entityName}</span>
-                            <span className="text-zinc-500 flex-shrink-0">in</span>
+                            <span className="text-zinc-500 flex-shrink-0">位于</span>
                             <NodeBadge nodeId={alert.nodeId} nodes={nodes} entityMap={entityMap} />
                           </div>
                           <div className="text-[10px] text-zinc-500 mt-0.5">
-                            Orphaned: no incoming narrative-flow wire
+                            孤立节点：缺少传入的叙事流连线
                           </div>
                         </>
                       )}
@@ -2052,7 +2054,7 @@ function AlertsPanelBody() {
                       <button
                         onClick={(e) => handleUndoCancelledListOp(alert, e)}
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-amber-400 hover:!text-amber-400 transition-colors"
-                        title="Undo: remove the upstream addition and restore this downstream one"
+                        title="撤销：移除上游的添加操作并恢复此下游操作"
                       >
                         ↩
                       </button>
@@ -2062,7 +2064,7 @@ function AlertsPanelBody() {
                       <button
                         onClick={(e) => handleUndoDanglingListRemove(alert, e)}
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-amber-400 hover:!text-amber-400 transition-colors"
-                        title="Undo: remove the now-pointless removal op from this node"
+                        title="撤销：从此节点移除已无作用的移除操作"
                       >
                         ↩
                       </button>
@@ -2072,7 +2074,7 @@ function AlertsPanelBody() {
                       <button
                         onClick={(e) => handleRevertAutoResolved(alert, e)}
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-amber-400 hover:!text-amber-400 transition-colors"
-                        title="Revert: restore your modification at this scene"
+                        title="还原：恢复你在此场景的修改"
                       >
                         ↩
                       </button>
@@ -2085,7 +2087,7 @@ function AlertsPanelBody() {
                       <button
                         onClick={(e) => handleRemoveRedundantOverride(alert, e)}
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-base font-bold rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-red-400 hover:!text-red-400 transition-colors"
-                        title="Remove the now-redundant modification at this scene"
+                        title="移除此场景中已冗余的修改"
                       >
                         −
                       </button>
@@ -2101,8 +2103,8 @@ function AlertsPanelBody() {
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-amber-400 hover:!text-amber-400 transition-colors"
                         title={
                           alert.detail?.kind === 'extension_on_shifted_floor'
-                            ? 'Adjust extension: open the Time Modal'
-                            : 'Manually review: open the Time Modal'
+                            ? '调整顺延：打开时间设置弹窗'
+                            : '手动复核：打开时间设置弹窗'
                         }
                       >
                         ✎
@@ -2115,7 +2117,7 @@ function AlertsPanelBody() {
                       <button
                         onClick={(e) => handleScenetimeClearExtension(alert, e)}
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-base font-bold rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-red-400 hover:!text-red-400 transition-colors"
-                        title="Clear extension: drop the override and use the new floor"
+                        title="清除顺延：丢弃覆盖并使用新的最早开始时间"
                       >
                         −
                       </button>
@@ -2126,10 +2128,10 @@ function AlertsPanelBody() {
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-sky-400 hover:!text-sky-400 transition-colors"
                         title={
                           alert.field === 'time_since_last_scene' && !alert.entityId
-                            ? 'Accept the new gap'
-                            : alert.detail?.autoResolved ? 'Accept: leave the modification removed'
-                          : alert.detail?.redundant ? 'Keep the modification as-is'
-                          : 'Confirm: this modification is still correct'
+                            ? '接受新间隔'
+                            : alert.detail?.autoResolved ? '接受：保持修改已移除状态'
+                          : alert.detail?.redundant ? '保持修改原样'
+                          : '确认：此修改仍然正确'
                         }
                       >
                         ✓
@@ -2139,7 +2141,7 @@ function AlertsPanelBody() {
                       <button
                         onClick={(e) => { e.stopPropagation(); dismissUninstantiatedAlert(alert.entityId) }}
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-sky-400 hover:!text-sky-400 transition-colors"
-                        title="Dismiss this alert"
+                        title="忽略此提醒"
                       >
                         ✓
                       </button>
@@ -2148,7 +2150,7 @@ function AlertsPanelBody() {
                       <button
                         onClick={(e) => { e.stopPropagation(); dismissDownstreamOverlapAlert(alert.pairKey) }}
                         className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-sky-400 hover:!text-sky-400 transition-colors"
-                        title="Dismiss: this overlap is intentional"
+                        title="忽略：此重叠是有意保留的"
                       >
                         ✓
                       </button>
@@ -2160,7 +2162,7 @@ function AlertsPanelBody() {
                         <button
                           onClick={(e) => handleMembershipManualAdjust(alert, e)}
                           className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-amber-400 hover:!text-amber-400 transition-colors"
-                          title="Manually adjust awareness for this surface"
+                          title="手动调整此处的认知"
                         >
                           ✎
                         </button>
@@ -2170,7 +2172,7 @@ function AlertsPanelBody() {
                         <button
                           onClick={(e) => handleMembershipPreserve(alert, e)}
                           className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-violet-400 hover:!text-violet-400 transition-colors"
-                          title={`Add ${alert.leavingEntityName} as an individual awareness entry at the pre-leave level`}
+                          title={`将 ${alert.leavingEntityName} 添加为离开前等级的独立认知条目`}
                         >
                           ✚
                         </button>
@@ -2180,8 +2182,8 @@ function AlertsPanelBody() {
                           onClick={(e) => handleMembershipConfirm(alert, e)}
                           className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-sky-400 hover:!text-sky-400 transition-colors"
                           title={alert.flavour === 'full_removal'
-                            ? `Confirm: ${alert.leavingEntityName} is no longer aware`
-                            : `Confirm new level: ${alert.afterLevel}`}
+                            ? `确认：${alert.leavingEntityName} 不再知晓`
+                            : `确认新等级：${alert.afterLevel}`}
                         >
                           ✓
                         </button>
@@ -2194,7 +2196,7 @@ function AlertsPanelBody() {
                         <button
                           onClick={(e) => handleDowngradeAliases(alert, e)}
                           className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-amber-400 hover:!text-amber-400 transition-colors"
-                          title={`Downgrade ${(alert.aliasValues || []).length === 1 ? 'this alias' : 'these aliases'} to level 2 (knows it's a pseudonym, not whose)`}
+                          title={`将${(alert.aliasValues || []).length === 1 ? '此别名' : '这些别名'}降级为等级 2（知道是化名，但不知是谁的）`}
                         >
                           <span className="inline-flex items-center gap-0.5">
                             <span className="text-[10px] leading-none">↓</span>
@@ -2206,7 +2208,7 @@ function AlertsPanelBody() {
                         <button
                           onClick={(e) => handleRaiseEntityAwareness(alert, e)}
                           className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-violet-400 hover:!text-violet-400 transition-colors"
-                          title={`Raise ${alert.entityName}'s existence awareness to fully aware to match the linkage`}
+                          title={`将 ${alert.entityName} 的存在认知提高至“完全知晓”以匹配关联`}
                         >
                           <span className="inline-flex items-center gap-0.5">
                             <span className="text-[10px] leading-none">↑</span>
@@ -2217,7 +2219,7 @@ function AlertsPanelBody() {
                         <button
                           onClick={(e) => handleDismissInconsistency(alert, e)}
                           className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-sky-400 hover:!text-sky-400 transition-colors"
-                          title="Leave as is: keep both stored values"
+                          title="保持原样：保留两项已存储的值"
                         >
                           ✓
                         </button>
@@ -2228,7 +2230,7 @@ function AlertsPanelBody() {
                         <button
                           onClick={(e) => { e.stopPropagation(); dismissSoloRelAlert(alert.relationshipId) }}
                           className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-sky-400 hover:!text-sky-400 transition-colors"
-                          title="Leave this relationship as-is with one member"
+                          title="保持此关系仅有一名成员"
                         >
                           ✓
                         </button>
@@ -2236,15 +2238,15 @@ function AlertsPanelBody() {
                           <button
                             onClick={(e) => handleEndSoloRelationship(alert, e)}
                             className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-[10px] font-semibold rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-red-400 hover:!text-red-400 transition-colors"
-                            title="End this relationship at its last active scene"
+                            title="在最后一个活跃场景处结束此关系"
                           >
-                            End
+                            结束
                           </button>
                         ) : (
                           <button
                             onClick={(e) => handleDeleteSoloRelationship(alert, e)}
                             className="flex-shrink-0 self-center w-7 h-7 flex items-center justify-center text-zinc-600 text-sm rounded border border-zinc-600 bg-transparent group-hover:bg-zinc-700 group-hover:border-zinc-500 hover:!bg-zinc-600 hover:!border-red-400 hover:!text-red-400 transition-colors"
-                            title="Delete this relationship"
+                            title="删除此关系"
                           >
                             ✕
                           </button>

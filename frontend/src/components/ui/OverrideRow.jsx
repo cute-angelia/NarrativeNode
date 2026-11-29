@@ -99,11 +99,11 @@ export default function OverrideRow({ label, inheritedValue, overrideValue, onCh
         labelExtra={hasOverride ? (
           <span className="flex items-center gap-1">
             <ChangeBadge action="modify" />
-            <button onClick={onClear} className="text-[11px] font-bold text-zinc-600 hover:text-red-400 leading-none" title="Clear override">−</button>
+            <button onClick={onClear} className="text-[11px] font-bold text-zinc-600 hover:text-red-400 leading-none" title="清除覆盖">−</button>
           </span>
         ) : null}
         belowLabel={(!hasOverride && inheritedValue) ? (
-          <div className="text-[10px] text-zinc-600 italic mb-1 truncate" title="Inherited — click field to override">
+          <div className="text-[10px] text-zinc-600 italic mb-1 truncate" title="继承自上游 — 点击字段可覆盖">
             ↳ {inheritedValue}
           </div>
         ) : null}
@@ -117,7 +117,7 @@ export default function OverrideRow({ label, inheritedValue, overrideValue, onCh
         <span className="text-[10px] text-zinc-500 uppercase tracking-wider flex-1">{label}</span>
         {hasOverride && <ChangeBadge action="modify" />}
         {hasOverride && (
-          <button onClick={onClear} className="text-[9px] text-zinc-600 hover:text-red-400" title="Clear override">✕</button>
+          <button onClick={onClear} className="text-[9px] text-zinc-600 hover:text-red-400" title="清除覆盖">✕</button>
         )}
       </div>
 
@@ -125,7 +125,7 @@ export default function OverrideRow({ label, inheritedValue, overrideValue, onCh
           and skipped when the inherited value is empty (a literal `↳ none`
           adds no information over the empty input below). */}
       {!hasOverride && type !== 'color' && inheritedValue && (
-        <div className="text-[10px] text-zinc-600 italic mb-1 truncate" title="Inherited — click field to override">
+        <div className="text-[10px] text-zinc-600 italic mb-1 truncate" title="继承自上游 — 点击字段可覆盖">
           ↳ {inheritedValue}
         </div>
       )}
@@ -138,7 +138,7 @@ export default function OverrideRow({ label, inheritedValue, overrideValue, onCh
             onClick={() => setColourPickerOpen((o) => !o)}
             className="w-8 h-6 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
             style={{ background: hasOverride ? String(overrideValue) : (inheritedValue || '#888888') }}
-            aria-label={`Colour: ${hasOverride ? String(overrideValue) : inheritedValue}. Click to open picker.`}
+            aria-label={`颜色：${hasOverride ? String(overrideValue) : inheritedValue}。点击打开取色器。`}
           />
           <EntityColorPicker
             value={hasOverride ? String(overrideValue) : (inheritedValue || '#888888')}
@@ -148,7 +148,7 @@ export default function OverrideRow({ label, inheritedValue, overrideValue, onCh
             onClose={() => setColourPickerOpen(false)}
           />
           <span className="text-xs text-zinc-400">{hasOverride ? String(overrideValue) : inheritedValue}</span>
-          {!hasOverride && <span className="text-[9px] text-zinc-600 italic">(inherited)</span>}
+          {!hasOverride && <span className="text-[9px] text-zinc-600 italic">（继承）</span>}
         </div>
       ) : (
         <input

@@ -21,7 +21,17 @@
  */
 import { useCallback, useEffect, useRef } from 'react'
 import { useAccentColor } from '../../utils/povConstants'
+import { ENTITY_TYPE_PLURAL_LABELS } from '../../utils/zhLabels'
 import ChainRangeSelector from './ChainRangeSelector'
+
+const _ANCHOR_KIND_LABELS = {
+  ...ENTITY_TYPE_PLURAL_LABELS,
+  entity: '实体',
+  cue: '上下文线索',
+  reference: '参考资料',
+  concept: '概念',
+  section: '分节',
+}
 
 
 export default function ChainRangeSelectorModal({
@@ -67,15 +77,15 @@ export default function ChainRangeSelectorModal({
       >
         <div className="px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-xs text-zinc-300 font-semibold truncate">Choose context anchor</div>
+            <div className="text-xs text-zinc-300 font-semibold truncate">选择上下文锚点</div>
             <div className="text-[10px] text-zinc-500 truncate">
-              {item.kind ? item.kind.charAt(0).toUpperCase() + item.kind.slice(1) : 'Item'}
+              {item.kind ? (_ANCHOR_KIND_LABELS[item.kind] || item.kind) : '项目'}
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close anchor picker"
+            aria-label="关闭锚点选择器"
             className="text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded w-6 h-6 flex items-center justify-center"
           >
             ✕
@@ -100,7 +110,7 @@ export default function ChainRangeSelectorModal({
             onClick={onClose}
             className="text-[11px] px-2.5 py-1 rounded border border-zinc-700 bg-zinc-800/40 text-zinc-300 hover:bg-zinc-700/60"
           >
-            Cancel
+            取消
           </button>
           <button
             type="button"
@@ -109,7 +119,7 @@ export default function ChainRangeSelectorModal({
             className="text-[11px] px-2.5 py-1 rounded text-zinc-900 font-semibold"
             style={{ backgroundColor: accent }}
           >
-            Confirm
+            确认
           </button>
         </div>
       </div>

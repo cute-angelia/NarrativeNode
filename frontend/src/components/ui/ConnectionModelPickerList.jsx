@@ -39,7 +39,7 @@ export default function ConnectionModelPickerList({
   defaultModel,
   onPick,
   onSetDefault,
-  emptyMessage = 'No connections configured with selected models.',
+  emptyMessage = '未配置包含所选模型的连接。',
   hideSettingsLink = false,
   controlledOpenKey,
   onOpenKeyChange,
@@ -105,7 +105,7 @@ export default function ConnectionModelPickerList({
             onClick={() => useUiStore.getState().requestSettingsOpen('mcpApi')}
             className="not-italic text-accent-300 hover:text-accent-200 underline"
           >
-            Open MCP &amp; API Connections in Settings to configure a connection.
+            前往“设置 → MCP 与 API 连接”配置连接。
           </button>
         )}
       </div>
@@ -122,7 +122,7 @@ export default function ConnectionModelPickerList({
             type="search"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter…"
+            placeholder="筛选…"
             className="w-full text-[11px] px-1.5 py-0.5 rounded border border-zinc-700 bg-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
             onClick={(e) => e.stopPropagation()}
             data-help-region="connection-model-picker:filter"
@@ -130,7 +130,7 @@ export default function ConnectionModelPickerList({
         </div>
       )}
       {filtered.length === 0 ? (
-        <div className="px-2.5 py-2 text-zinc-500 italic">No matches.</div>
+        <div className="px-2.5 py-2 text-zinc-500 italic">无匹配结果。</div>
       ) : (
         filtered.map(({ profile, models }) => {
           // Filter-active mode forces every matching group open so
@@ -142,7 +142,7 @@ export default function ConnectionModelPickerList({
                 type="button"
                 onClick={() => toggleGroup(profile.id)}
                 className="w-full flex items-center gap-1.5 px-2.5 py-0.5 text-left hover:bg-zinc-800/60 transition-colors"
-                title={expanded ? 'Collapse' : 'Expand'}
+                title={expanded ? '收起' : '展开'}
               >
                 <span className="text-zinc-400 text-[9px] w-3 flex-shrink-0">{expanded ? '▾' : '▸'}</span>
                 <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider flex-1 min-w-0 truncate">
@@ -162,7 +162,7 @@ export default function ConnectionModelPickerList({
                         : 'text-zinc-200 hover:bg-zinc-800'
                     }`}
                     onClick={() => onPick(profile.id, modelId)}
-                    title={`Switch to ${modelId} on connection ${profile.name}.`}
+                    title={`切换为连接 ${profile.name} 的 ${modelId}。`}
                     data-help-region="connection-model-picker:model_row"
                   >
                     <span className="text-[10px] flex-shrink-0 w-3 text-center">{isActive ? '●' : ''}</span>
@@ -176,9 +176,9 @@ export default function ConnectionModelPickerList({
                           onSetDefault(isDefault ? null : profile.id, isDefault ? null : modelId, e)
                         }}
                         title={isDefault
-                          ? 'Default model for this surface. Click to clear.'
-                          : 'Set as the default model for this surface.'}
-                        aria-label={isDefault ? 'Clear default model' : 'Set as default model'}
+                          ? '当前区域的默认模型。点击清除。'
+                          : '设为当前区域的默认模型。'}
+                        aria-label={isDefault ? '清除默认模型' : '设为默认模型'}
                         className={`flex-shrink-0 text-[12px] leading-none w-4 h-4 flex items-center justify-center rounded hover:bg-zinc-700 ${
                           isDefault ? 'text-amber-300' : 'text-zinc-600 hover:text-amber-300'
                         }`}

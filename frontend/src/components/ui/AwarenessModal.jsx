@@ -71,7 +71,7 @@ export default function AwarenessModal({
           <button
             onClick={onClose}
             className="text-zinc-500 hover:text-zinc-200 text-sm leading-none flex-shrink-0 ml-2"
-            title="Close panel (discards unsaved changes)"
+            title="关闭面板（放弃未保存的更改）"
           >✕</button>
         </div>
 
@@ -84,7 +84,7 @@ export default function AwarenessModal({
             <div data-help-region="awareness:item_list" className="w-[180px] border-r border-zinc-700 flex-shrink-0 overflow-y-auto bg-zinc-950/40">
               {items.length === 0 ? (
                 <div className="p-3 text-[10px] text-zinc-600 italic">
-                  {emptyMessage || 'No items'}
+                  {emptyMessage || '暂无条目'}
                 </div>
               ) : (
                 <div className="py-1">
@@ -100,11 +100,11 @@ export default function AwarenessModal({
                             : 'border-transparent hover:bg-zinc-800/60 text-zinc-400 hover:text-zinc-200'
                         }`}
                         style={isSelected && item.color ? { color: item.color } : undefined}
-                        title={item.label || '(empty)'}
+                        title={item.label || '（空）'}
                       >
                         {item.leadingNode}
                         <span className={`flex-1 truncate ${item.italic ? 'italic' : ''}`}>
-                          {item.label || '(empty)'}
+                          {item.label || '（空）'}
                         </span>
                       </button>
                     )
@@ -127,14 +127,14 @@ export default function AwarenessModal({
             disabled={saving}
             className="px-3 py-1.5 text-xs rounded border bg-accent-700 hover:bg-accent-600 text-white border-accent-600 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'OK'}
+            {saving ? '保存中…' : '确定'}
           </button>
           <button
             onClick={onClose}
             disabled={saving}
             className="px-3 py-1.5 text-xs rounded border text-zinc-300 hover:text-zinc-100 border-zinc-600 hover:border-zinc-500 disabled:opacity-50"
           >
-            Cancel
+            取消
           </button>
         </div>
       </div>

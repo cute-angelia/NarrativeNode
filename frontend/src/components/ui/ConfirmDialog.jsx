@@ -106,8 +106,8 @@ export default function ConfirmDialog() {
             <button
               onClick={() => resolveDialog(dialog.cancelValue)}
               className="text-zinc-400 hover:text-zinc-200 text-sm leading-none -mt-0.5"
-              title="Cancel"
-              aria-label="Close dialog"
+              title="取消"
+              aria-label="关闭弹窗"
             >
               ✕
             </button>

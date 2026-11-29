@@ -145,10 +145,10 @@ export default function ReasoningButton({
   )
 
   const title = !supported
-    ? 'This model does not support reasoning.'
+    ? '当前模型不支持推理功能。'
     : enabled
-      ? 'Reasoning is on for the next send. Click to turn off; hover for level options.'
-      : 'Reasoning is off. Click to turn on; hover for level options.'
+      ? '下次发送将开启推理。点击关闭；悬停可调整推理强度选项。'
+      : '推理已关闭。点击开启；悬停可调整推理强度选项。'
 
   // Visual style mirrors `SceneContextButton`'s three-state pattern
   // for consistency: greyed-disabled for unsupported, filled-accent
@@ -177,9 +177,9 @@ export default function ReasoningButton({
     ? { '--reasoning-hint-accent': _accentRgba(accent, 0.85) }
     : undefined
   const hintTipText = hint === 'on'
-    ? 'This model suggests turning thinking on.'
+    ? '该模型建议开启思考模式。'
     : hint === 'off'
-      ? 'This model suggests turning thinking off.'
+      ? '该模型建议关闭思考模式。'
       : null
 
   return (

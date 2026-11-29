@@ -94,7 +94,7 @@ export default function CircumstanceMotivatorSubChip({
   const [expanded, setExpanded] = useState(false)
   const isChangeEvent = !!action
   const TypeBadge = attributeType === 'motivator' ? MotivatorTypeBadge : CircumstanceTypeBadge
-  const typeLabel = attributeType === 'motivator' ? 'Motivator' : 'Circumstance'
+  const typeLabel = attributeType === 'motivator' ? '动机' : '处境'
 
   // Choose what to show as the row's primary label.
   // Motivator rows always have a name (validator-enforced); circumstance
@@ -105,7 +105,7 @@ export default function CircumstanceMotivatorSubChip({
   const labelText = hasName
     ? trimmedName
     : (trimmedDesc.length > 26 ? trimmedDesc.slice(0, 26) + '…' : trimmedDesc)
-  const fallbackPlaceholder = !labelText ? '(unnamed)' : null
+  const fallbackPlaceholder = !labelText ? '(未命名)' : null
 
   // Intensity-only modify transition (no name / description change).
   const isIntensityOnlyModify = action === 'modify'
@@ -184,13 +184,13 @@ export default function CircumstanceMotivatorSubChip({
     <div className="space-y-0.5">
       {oldStr != null && (
         <div>
-          <span className="text-zinc-500">Was:</span>{' '}
+          <span className="text-zinc-500">原：</span>{' '}
           <span className="text-zinc-400 line-through">"{oldStr}"</span>
         </div>
       )}
       {newStr != null && (
         <div>
-          <span className="text-zinc-500">Now:</span>{' '}
+          <span className="text-zinc-500">现：</span>{' '}
           <span className="text-zinc-200">"{newStr}"</span>
         </div>
       )}
@@ -266,7 +266,7 @@ export default function CircumstanceMotivatorSubChip({
               onClick={handleChevronClick}
               className="nodrag flex-shrink-0 text-zinc-500 hover:text-zinc-300 leading-none"
               style={{ fontSize: 10 }}
-              title={expanded ? 'Hide description' : 'Show description'}
+              title={expanded ? '收起描述' : '展开描述'}
             >
               {expanded ? '▾' : '▸'}
             </button>

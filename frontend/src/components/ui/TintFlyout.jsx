@@ -96,7 +96,7 @@ export default function TintFlyout({
               colour={colour}
               size={hexSize}
               onClick={() => onPick(colour)}
-              ariaLabel={`Tint ${colour}`}
+              ariaLabel={`色阶微调 ${colour}`}
               dataHelpRegion="colour-picker:tint"
             />
           </div>

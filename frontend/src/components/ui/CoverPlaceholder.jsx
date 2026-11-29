@@ -18,7 +18,7 @@ export default function CoverPlaceholder({ className = '', title }) {
       className={className}
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label={title || 'No cover image'}
+      aria-label={title || '暂无封面图片'}
     >
       <rect x="0" y="0" width="200" height="300" fill="#27272a" />
       <rect x="0.5" y="0.5" width="199" height="299" fill="none" stroke="#3f3f46" />
@@ -38,7 +38,7 @@ export default function CoverPlaceholder({ className = '', title }) {
         fill="#52525b"
         fontFamily="system-ui, sans-serif"
       >
-        No cover
+        暂无封面
       </text>
     </svg>
   )

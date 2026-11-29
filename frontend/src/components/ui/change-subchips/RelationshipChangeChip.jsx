@@ -21,7 +21,7 @@ export default function RelationshipChangeChip({ chip, allEntities, onClick, onD
   const colour = partner?.colour || chip.partnerFallbackColour || '#888888'
   const profileRef = partner?.profile_image_ref || null
   const assetName = profileRef ? profileRef.replace(/^assets\//, '') : null
-  const name = partner?.name || chip.field || 'Unknown'
+  const name = partner?.name || chip.field || '未知'
 
   // Truncation thresholds: name uses CSS truncate (variable, hard to
   // detect), so use a 24-char rule of thumb. The inline old → new
@@ -36,19 +36,19 @@ export default function RelationshipChangeChip({ chip, allEntities, onClick, onD
     <div className="space-y-0.5">
       {isLongName && (
         <div>
-          <span className="text-zinc-500">Partner:</span>{' '}
+          <span className="text-zinc-500">对方：</span>{' '}
           <span style={{ color: colour }}>{name}</span>
         </div>
       )}
       {chip.action === 'modify' && oldStr && (
         <div>
-          <span className="text-zinc-500">Was:</span>{' '}
+          <span className="text-zinc-500">原：</span>{' '}
           <span className="text-zinc-400 line-through">{oldStr}</span>
         </div>
       )}
       {chip.action === 'modify' && newStr && (
         <div>
-          <span className="text-zinc-500">Now:</span>{' '}
+          <span className="text-zinc-500">现：</span>{' '}
           <span className="text-zinc-200">{newStr}</span>
         </div>
       )}

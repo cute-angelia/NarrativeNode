@@ -140,10 +140,10 @@ function McpRequestModal() {
                 id="mcp-request-modal-title"
                 className="text-sm font-semibold text-zinc-100"
               >
-                MCP control requested
+                请求 MCP 控制权
               </h2>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                An MCP client is asking permission to make changes in this project.
+                一个 MCP 客户端正在请求修改此项目的权限。
               </p>
             </div>
           </div>
@@ -152,20 +152,20 @@ function McpRequestModal() {
               to do. Renders prominently so the user sees it before
               acting. */}
           <div className="bg-zinc-900/60 border border-zinc-700 rounded p-3">
-            <div className="text-[10px] uppercase tracking-wide text-zinc-500 mb-1">Purpose</div>
+            <div className="text-[10px] uppercase tracking-wide text-zinc-500 mb-1">用途</div>
             <div className="text-xs text-zinc-200 whitespace-pre-line">
-              {request.purpose || <span className="italic text-zinc-500">(no purpose given)</span>}
+              {request.purpose || <span className="italic text-zinc-500">（未提供用途说明）</span>}
             </div>
           </div>
 
           <div className="text-[11px] text-zinc-500 leading-relaxed">
-            Granting lets the client write changes for one session. You can end the session at any time from the toolbar button.
+            授权后，客户端可在当前会话期间写入更改。您可以随时通过工具栏按钮结束会话。
           </div>
 
           {inMultiRow && (
             <div className="flex items-start gap-2 rounded border border-amber-800/60 bg-amber-950/40 p-2.5 text-[11px] leading-relaxed text-amber-200/90">
               <span aria-hidden="true" className="mt-px">⚠</span>
-              <span>The canvas will switch to single-row while the session runs, then return to multi-row automatically when it ends.</span>
+              <span>会话运行期间画布将切换为单行模式，会话结束后会自动恢复为多行模式。</span>
             </div>
           )}
 
@@ -175,15 +175,15 @@ function McpRequestModal() {
               disabled={loading}
               className="px-3 py-1.5 rounded border border-zinc-600 text-zinc-300 text-xs hover:bg-zinc-700 disabled:opacity-50 transition-colors"
             >
-              Deny
+              拒绝
             </button>
             <button
               onClick={stopAsking}
               disabled={loading}
               className="px-3 py-1.5 rounded text-zinc-400 text-xs hover:text-zinc-200 disabled:opacity-50 transition-colors"
-              title="Suppress this modal for the rest of this session. Future requests will still update the toolbar badge."
+              title="本次使用期间不再弹出此窗口。后续请求仍会更新工具栏徽章计数。"
             >
-              Stop asking
+              不再询问
             </button>
             <div className="flex-1" />
             <button
@@ -191,7 +191,7 @@ function McpRequestModal() {
               disabled={loading}
               className="px-4 py-1.5 rounded bg-accent-700 hover:bg-accent-600 text-white text-xs font-semibold disabled:opacity-50 transition-colors"
             >
-              Grant control
+              授予控制权
             </button>
           </div>
         </div>
@@ -229,22 +229,22 @@ function ReviewPanel() {
   return (
     <div data-help-region="mcp-control:session_review" className="px-3 py-3 space-y-2 border-t border-zinc-700">
       <div className="text-[10px] uppercase tracking-wide text-accent-400 font-semibold">
-        Session ended · review
+        会话已结束 · 摘要复核
       </div>
 
       <div className="bg-zinc-900/60 border border-zinc-700 rounded p-2 space-y-1">
         {review.purpose && (
           <>
-            <div className="text-[10px] uppercase tracking-wide text-zinc-500">Purpose</div>
+            <div className="text-[10px] uppercase tracking-wide text-zinc-500">用途</div>
             <div className="text-xs text-zinc-200 break-words">{review.purpose}</div>
           </>
         )}
-        <div className="text-[10px] uppercase tracking-wide text-zinc-500 mt-2">Summary</div>
+        <div className="text-[10px] uppercase tracking-wide text-zinc-500 mt-2">摘要</div>
         <div className="text-xs text-zinc-200 whitespace-pre-line break-words max-h-48 overflow-y-auto">
-          {review.summary || <span className="italic text-zinc-500">(no summary given)</span>}
+          {review.summary || <span className="italic text-zinc-500">（未提供摘要）</span>}
         </div>
         <div className="text-[10px] text-zinc-500 mt-2">
-          {started}–{ended} · {review.tool_call_count ?? 0} tool call{review.tool_call_count === 1 ? '' : 's'}
+          {started}–{ended} · 共 {review.tool_call_count ?? 0} 次工具调用
         </div>
       </div>
 
@@ -253,7 +253,7 @@ function ReviewPanel() {
         disabled={loading}
         className="w-full px-3 py-1.5 rounded bg-accent-700 hover:bg-accent-600 text-white text-xs font-medium disabled:opacity-50 transition-colors"
       >
-        Done
+        完成
       </button>
     </div>
   )
@@ -287,16 +287,16 @@ function ActiveSessionPanel() {
           aria-hidden="true"
         />
         <div className="text-[10px] uppercase tracking-wide text-accent-400 font-semibold">
-          Session active
+          会话进行中
         </div>
       </div>
 
       <div className="bg-zinc-900/60 border border-zinc-700 rounded p-2 space-y-1">
         <div className="text-xs text-zinc-200 break-words">
-          {activeSession.purpose || <span className="italic text-zinc-500">(no purpose given)</span>}
+          {activeSession.purpose || <span className="italic text-zinc-500">（未提供用途说明）</span>}
         </div>
         <div className="text-[10px] text-zinc-500">
-          Started {started} · {activeSession.tool_call_count ?? 0} tool call{activeSession.tool_call_count === 1 ? '' : 's'}
+          开始于 {started} · {activeSession.tool_call_count ?? 0} 次工具调用
         </div>
       </div>
 
@@ -304,9 +304,9 @@ function ActiveSessionPanel() {
         onClick={endActiveSession}
         disabled={loading}
         className="w-full px-3 py-1.5 rounded border border-zinc-600 hover:bg-zinc-700 text-zinc-300 text-xs font-medium disabled:opacity-50 transition-colors"
-        title="End this MCP session immediately. The MCP client will get a write-block error on any further write calls until they request a new session."
+        title="立即结束此 MCP 会话。在此客户端请求新会话之前，其后续写入调用将收到写入受阻错误。"
       >
-        End session
+        结束会话
       </button>
     </div>
   )
@@ -335,16 +335,16 @@ function PendingRequestsList() {
     <div data-help-region="mcp-control:pending_requests" className="px-3 py-3 space-y-2 border-t border-zinc-700">
       <div className="flex items-center justify-between">
         <div className="text-[10px] uppercase tracking-wide text-zinc-400">
-          Pending requests ({pendingRequestCount})
+          待处理请求 ({pendingRequestCount})
         </div>
         {pendingRequestCount > 1 && (
           <button
             onClick={denyAllRequests}
             disabled={loading}
             className="text-[10px] text-zinc-500 hover:text-zinc-300 disabled:opacity-50"
-            title="Deny every pending request"
+            title="拒绝所有待处理请求"
           >
-            Dismiss all
+            全部拒绝
           </button>
         )}
       </div>
@@ -355,7 +355,7 @@ function PendingRequestsList() {
             className="bg-zinc-900/60 border border-zinc-700 rounded p-2 space-y-1.5"
           >
             <div className="text-xs text-zinc-200 break-words">
-              {r.purpose || <span className="italic text-zinc-500">(no purpose given)</span>}
+              {r.purpose || <span className="italic text-zinc-500">（未提供用途说明）</span>}
             </div>
             <div className="flex items-center gap-1.5">
               <button
@@ -363,7 +363,7 @@ function PendingRequestsList() {
                 disabled={loading}
                 className="px-2 py-0.5 text-[10px] rounded border border-zinc-600 text-zinc-300 hover:bg-zinc-700 disabled:opacity-50"
               >
-                Deny
+                拒绝
               </button>
               <div className="flex-1" />
               <button
@@ -371,7 +371,7 @@ function PendingRequestsList() {
                 disabled={loading}
                 className="px-2 py-0.5 text-[10px] rounded bg-accent-700 hover:bg-accent-600 text-white font-medium disabled:opacity-50"
               >
-                Grant
+                授权
               </button>
             </div>
           </div>
@@ -469,19 +469,19 @@ function McpControlButton() {
     bgColour = 'bg-zinc-700 hover:bg-zinc-600'
   }
 
-  const overrideTag = serverRunning !== autoStartPref ? ' (override)' : ''
+  const overrideTag = serverRunning !== autoStartPref ? '（临时覆盖）' : ''
 
-  let title = 'MCP server: Off'
+  let title = 'MCP 服务：已关闭'
   if (sessionState === 'active') {
-    title = 'MCP session active'
+    title = 'MCP 会话进行中'
   } else if (sessionState === 'review') {
-    title = 'MCP session ended — review pending'
+    title = 'MCP 会话已结束 — 待复核'
   } else if (serverRunning) {
     title = hasPending
-      ? `${pendingRequestCount} pending MCP request${pendingRequestCount !== 1 ? 's' : ''}`
-      : 'MCP server: On'
+      ? `${pendingRequestCount} 个待处理的 MCP 请求`
+      : 'MCP 服务：已开启'
   } else if (hasPending) {
-    title = `${pendingRequestCount} pending MCP request${pendingRequestCount !== 1 ? 's' : ''}`
+    title = `${pendingRequestCount} 个待处理的 MCP 请求`
   }
 
   return (
@@ -542,7 +542,7 @@ function McpControlButton() {
                 // footprint; 1.5 lands in the middle.
                 border: `1.5px solid ${accentColour}`,
               }}
-              title={`${activeSession?.tool_call_count ?? 0} tool call${activeSession?.tool_call_count === 1 ? '' : 's'} in this session`}
+              title={`本次会话共 ${activeSession?.tool_call_count ?? 0} 次工具调用`}
             >
               {activeSession?.tool_call_count ?? 0}
             </span>
@@ -566,20 +566,20 @@ function McpControlButton() {
           <div data-help-region="mcp-control:popover" className="absolute right-0 top-full mt-1 w-80 bg-zinc-800 border border-zinc-600 rounded-lg shadow-xl z-[55] text-xs" style={{ zoom: 1.5 }}>
             <div data-help-region="mcp-control:status" className="px-3 py-2 border-b border-zinc-700 flex items-center justify-between">
               <span className="font-semibold text-zinc-200">
-                MCP server
+                MCP 服务
                 {serverRunning ? (
-                  <span className="ml-2 text-accent-400 font-normal">On</span>
+                  <span className="ml-2 text-accent-400 font-normal">已开启</span>
                 ) : (
-                  <span className="ml-2 text-zinc-500 font-normal">Off</span>
+                  <span className="ml-2 text-zinc-500 font-normal">已关闭</span>
                 )}
               </span>
-              {loading && <span className="text-zinc-500 text-[10px]">working…</span>}
+              {loading && <span className="text-zinc-500 text-[10px]">处理中…</span>}
             </div>
 
             {!serverRunning && (
               <div className="px-3 py-3 space-y-2">
                 <p className="text-zinc-400 leading-relaxed">
-                  External MCP clients can't connect right now. Tool use from inside the NarrativeNode chat still works regardless; this only affects outside clients. Turn the server on for this session if you want to grant an external client control.
+                  外部 MCP 客户端当前无法连接。NarrativeNode 内置对话中的工具调用仍可正常使用；此开关仅影响外部客户端。如需向外部客户端授予控制权，请在本次使用期间开启该服务。
                 </p>
                 <button
                   onClick={startServer}
@@ -587,7 +587,7 @@ function McpControlButton() {
                   data-help-region="mcp-control:turn_on"
                   className="w-full px-3 py-1.5 rounded bg-accent-700 hover:bg-accent-600 text-white text-xs font-medium disabled:opacity-50 transition-colors"
                 >
-                  Turn on
+                  开启服务
                 </button>
               </div>
             )}
@@ -595,7 +595,7 @@ function McpControlButton() {
             {serverRunning && (
               <div className="px-3 py-3 space-y-3">
                 <div data-help-region="mcp-control:listening_url">
-                  <div className="text-[10px] uppercase tracking-wide text-zinc-500 mb-1">Listening at</div>
+                  <div className="text-[10px] uppercase tracking-wide text-zinc-500 mb-1">监听地址</div>
                   <div className="flex items-center gap-1.5">
                     <code className="flex-1 px-2 py-1 bg-zinc-900 border border-zinc-700 rounded text-zinc-200 font-mono text-[10px] truncate" title={url}>
                       {url}
@@ -604,13 +604,13 @@ function McpControlButton() {
                       onClick={copyUrl}
                       data-help-region="mcp-control:copy_url"
                       className="px-2 py-1 text-[10px] rounded bg-zinc-700 hover:bg-zinc-600 text-zinc-200"
-                      title="Copy URL"
+                      title="复制 URL"
                     >
-                      {copyFlash ? '✓' : 'Copy'}
+                      {copyFlash ? '✓' : '复制'}
                     </button>
                   </div>
                   <div className="mt-1 text-[10px] text-zinc-500">
-                    Port {port}. Add this URL to your MCP client's config (e.g. Claude Desktop's <code className="text-zinc-400">mcp-remote</code> shim).
+                    端口 {port}。将此 URL 添加到您的 MCP 客户端配置中（例如 Claude Desktop 的 <code className="text-zinc-400">mcp-remote</code> 桥接配置）。
                   </div>
                 </div>
 
@@ -628,7 +628,7 @@ function McpControlButton() {
                     data-help-region="mcp-control:turn_off"
                     className="w-full px-3 py-1.5 rounded border border-zinc-600 hover:bg-zinc-700 text-zinc-300 text-xs font-medium disabled:opacity-50 transition-colors"
                   >
-                    Turn off
+                    关闭服务
                   </button>
                 )}
               </div>
@@ -665,23 +665,23 @@ function McpControlButton() {
             <div data-help-region="mcp-control:pre_approve" className="px-3 py-2 border-t border-zinc-700 grid grid-cols-2 gap-2">
               <div data-help-region="mcp-control:pre_approve_connections" className="flex items-center gap-1.5">
                 <span className="text-[10px] text-zinc-300 leading-tight">
-                  Pre-approve<br />connections
+                  预批准<br />连接请求
                 </span>
                 <ToggleInput
                   value={preApproveConnections}
                   onCommit={togglePreApproveConnections}
-                  title="When on, MCP session-grant requests bypass the modal and are granted immediately. Resets to off on NN restart."
+                  title="开启后，MCP 会话授权请求将跳过确认弹窗并立即授予控制权。重启 NarrativeNode 后恢复关闭。"
                 />
               </div>
               <div data-help-region="mcp-control:pre_approve_destructive" className="flex items-center gap-1.5">
                 <span className="text-[10px] text-zinc-300 leading-tight">
-                  Pre-approve<br />destructive
+                  预批准<br />破坏性操作
                 </span>
                 <ToggleInput
                   value={preApproveDestructive}
                   onCommit={togglePreApproveDestructive}
                   onColor="#dc2626"
-                  title="When on, every destructive MCP action (entity / scene / relationship / etc. deletes) is auto-approved without the red confirmation modal. Resets to off on NN restart."
+                  title="开启后，所有破坏性 MCP 操作（如删除实体、场景、关系等）将跳过红色确认弹窗自动批准。重启 NarrativeNode 后恢复关闭。"
                 />
               </div>
             </div>
@@ -692,7 +692,7 @@ function McpControlButton() {
                 noise. */}
             {suppressModal && pendingRequestCount > 0 && (
               <div className="px-3 py-2 border-t border-zinc-700 text-[10px] text-zinc-500 leading-relaxed">
-                Quiet mode is on. The modal won't pop for new requests until you grant one.
+                已开启静默模式。在您手动批准某个请求前，新请求将不再弹出确认窗口。
               </div>
             )}
 
@@ -703,10 +703,10 @@ function McpControlButton() {
             )}
 
             <div className="px-3 py-2 border-t border-zinc-700 text-[10px] text-zinc-500">
-              Auto-start on launch:{' '}
-              <span className="text-zinc-400">{autoStartPref ? 'On' : 'Off'}</span>
+              启动时自动开启：{' '}
+              <span className="text-zinc-400">{autoStartPref ? '开启' : '关闭'}</span>
               <span className="text-zinc-600">{overrideTag}</span>
-              {' — '}change in <span className="text-zinc-400">Program Settings</span>.
+              {' — '}可在 <span className="text-zinc-400">程序设置</span> 中修改。
             </div>
           </div>
         )}

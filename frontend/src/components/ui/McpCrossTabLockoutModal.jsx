@@ -139,20 +139,16 @@ export default function McpCrossTabLockoutModal() {
             className="text-sm font-semibold"
             style={{ color: accentColour }}
           >
-            MCP Control is active in another tab
+            MCP 控制权正在另一标签页中使用
           </h2>
         </div>
 
         <p className="text-xs text-zinc-300 leading-relaxed">
-          An MCP session is currently running in another browser tab or
-          window. To prevent two tabs from competing for control while
-          the AI is driving the canvas, this tab is locked out for the
-          duration of the session.
+          另一个浏览器标签页或窗口正在运行 MCP 会话。为防止 AI 操作画布时多个标签页同时争抢控制权，当前标签页在会话期间已暂时锁定。
         </p>
 
         <p className="text-xs text-zinc-400 leading-relaxed">
-          Switch to the other tab to continue watching the session, or
-          end the session from here to regain control of this tab.
+          您可以切换回该标签页以继续查看会话进展，或在此处结束会话以重新取回本标签页的控制权。
         </p>
 
         <div className="flex justify-end pt-2">
@@ -160,9 +156,9 @@ export default function McpCrossTabLockoutModal() {
             onClick={handleEndSession}
             disabled={loading}
             className="px-4 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-100 text-xs font-medium disabled:opacity-50 transition-colors"
-            title="End the running MCP session and re-enable edits in this tab."
+            title="结束正在运行的 MCP 会话，并重新启用本标签页的编辑功能。"
           >
-            End MCP session now
+            立即结束 MCP 会话
           </button>
         </div>
       </div>

@@ -176,12 +176,13 @@ export function createSection(editor) {
  * Section is `Section (3)`.
  */
 export function computeNextSectionName(editor) {
-  if (!editor || !editor.state) return 'Section (1)'
+  if (!editor || !editor.state) return '分节 (1)'
   let maxN = 0
   editor.state.doc.descendants((node) => {
     if (node.type && node.type.name === 'section') {
       const name = node.attrs.name || ''
-      const m = name.match(/^Section\s*\((\d+)\)\s*$/)
+      const m = name.match(/^分节\s*\((\d+)\)\s*$/)
+        || name.match(/^Section\s*\((\d+)\)\s*$/)
         || name.match(/^Untitled Section\s*\((\d+)\)\s*$/)
       if (m) {
         const n = parseInt(m[1], 10)
@@ -190,7 +191,7 @@ export function computeNextSectionName(editor) {
     }
     return true
   })
-  return `Section (${maxN + 1})`
+  return `分节 (${maxN + 1})`
 }
 
 export const SectionExtension = Node.create({

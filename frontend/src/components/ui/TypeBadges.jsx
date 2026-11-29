@@ -104,13 +104,13 @@ function PentagonLetterBadge({ letter, colour, size, title, temporary, temporary
   )
 }
 
-export function CircumstanceTypeBadge({ size = 16, title = 'Circumstance', temporary = false, temporaryColour = null }) {
-  const fullTitle = temporary ? `Temporary ${title}` : title
+export function CircumstanceTypeBadge({ size = 16, title = '处境', temporary = false, temporaryColour = null }) {
+  const fullTitle = temporary ? `临时${title}` : title
   return <PentagonLetterBadge letter="C" colour={CIRCUMSTANCE_COLOUR} size={size} title={fullTitle} temporary={temporary} temporaryColour={temporaryColour} dataHelpRegion="badge:circumstance_type" />
 }
 
-export function MotivatorTypeBadge({ size = 16, title = 'Motivator', temporary = false, temporaryColour = null }) {
-  const fullTitle = temporary ? `Temporary ${title}` : title
+export function MotivatorTypeBadge({ size = 16, title = '动机', temporary = false, temporaryColour = null }) {
+  const fullTitle = temporary ? `临时${title}` : title
   return <PentagonLetterBadge letter="M" colour={MOTIVATOR_COLOUR} size={size} title={fullTitle} temporary={temporary} temporaryColour={temporaryColour} dataHelpRegion="badge:motivator_type" />
 }
 
@@ -173,7 +173,7 @@ function RoundedDiamondLetterBadge({ letter, colour, size, title, dataHelpRegion
   )
 }
 
-export function PerspectiveTypeBadge({ size = 16, title = 'Perspective' }) {
+export function PerspectiveTypeBadge({ size = 16, title = '看法' }) {
   return <RoundedDiamondLetterBadge letter="P" colour={PERSPECTIVE_COLOUR} size={size} title={title} dataHelpRegion="badge:perspective_type" />
 }
 

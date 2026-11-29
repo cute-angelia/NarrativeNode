@@ -78,7 +78,7 @@ export default function FindReplacePanel({ open, onClose, editor }) {
       scenes.push({
         sceneId: n.id,
         html: n.data?.main_content || '',
-        title: n.data?.title || 'Untitled Scene',
+        title: n.data?.title || '未命名场景',
       })
     }
     // Append any unreached scenes (defensive — story order should
@@ -88,7 +88,7 @@ export default function FindReplacePanel({ open, onClose, editor }) {
         scenes.push({
           sceneId: n.id,
           html: n.data?.main_content || '',
-          title: n.data?.title || 'Untitled Scene',
+          title: n.data?.title || '未命名场景',
         })
       }
     }
@@ -399,11 +399,11 @@ export default function FindReplacePanel({ open, onClose, editor }) {
       const replaced = result?.replacedCount || 0
       const sceneCount = result?.affectedSceneCount || 0
       await confirm({
-        title: 'Replace all',
+        title: '全部替换',
         message: replaced === 0
-          ? 'No matches were replaced.'
-          : `Replaced ${replaced} occurrence${replaced === 1 ? '' : 's'} across ${sceneCount} scene${sceneCount === 1 ? '' : 's'}.`,
-        buttons: [{ label: 'OK', value: 'ok', style: 'primary' }],
+          ? '未替换任何匹配项。'
+          : `已在 ${sceneCount} 个场景中替换 ${replaced} 处匹配项。`,
+        buttons: [{ label: '确定', value: 'ok', style: 'primary' }],
       })
       return
     }
@@ -471,15 +471,15 @@ export default function FindReplacePanel({ open, onClose, editor }) {
       if (sceneIdxInIter > 0) {
         for (let i = 0; i < sceneIdxInIter; i++) cumulative += (perScene[i]?.count || 0)
       }
-      const sceneTitle = (sceneIdxInIter >= 0 ? perScene[sceneIdxInIter]?.title : null) || 'Untitled Scene'
-      positionLabel = `Match ${cumulative} of ${total} · ${sceneTitle}`
+      const sceneTitle = (sceneIdxInIter >= 0 ? perScene[sceneIdxInIter]?.title : null) || '未命名场景'
+      positionLabel = `第 ${cumulative} / ${total} 处 · ${sceneTitle}`
     } else {
-      positionLabel = `${total} match${total === 1 ? '' : 'es'} across ${sceneCount} scene${sceneCount === 1 ? '' : 's'}`
+      positionLabel = `在 ${sceneCount} 个场景中共 ${total} 处匹配`
     }
   } else if (currentIdx >= 0 && hasMatches) {
-    positionLabel = `${currentIdx + 1} of ${matchCount}`
+    positionLabel = `${currentIdx + 1} / ${matchCount}`
   } else {
-    positionLabel = `${matchCount} match${matchCount === 1 ? '' : 'es'}`
+    positionLabel = `${matchCount} 处匹配`
   }
 
   return (
@@ -489,18 +489,18 @@ export default function FindReplacePanel({ open, onClose, editor }) {
       data-help-region="find-replace:panel"
     >
       <div className="flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-widest font-semibold text-accent-400">Find &amp; Replace</span>
+        <span className="text-[10px] uppercase tracking-widest font-semibold text-accent-400">查找与替换</span>
         <div className="flex items-center gap-2">
           {hasQuery && (
             <span className={hasMatches ? 'text-zinc-400' : 'text-zinc-600 italic'}>
-              {hasMatches ? positionLabel : 'No matches'}
+              {hasMatches ? positionLabel : '无匹配项'}
             </span>
           )}
           <button
             type="button"
             onClick={onClose}
-            title="Close find/replace (Esc)"
-            aria-label="Close find/replace"
+            title="关闭查找与替换 (Esc)"
+            aria-label="关闭查找与替换"
             className="text-zinc-500 hover:text-zinc-200 leading-none px-1"
           >
             ×
@@ -509,7 +509,7 @@ export default function FindReplacePanel({ open, onClose, editor }) {
       </div>
 
       <div className="flex items-center gap-2">
-        <label className="text-zinc-400 w-14 flex-shrink-0">Find:</label>
+        <label className="text-zinc-400 w-14 flex-shrink-0">查找：</label>
         <input
           ref={findInputRef}
           type="text"
@@ -521,7 +521,7 @@ export default function FindReplacePanel({ open, onClose, editor }) {
       </div>
 
       <div className="flex items-center gap-2">
-        <label className="text-zinc-400 w-14 flex-shrink-0">Replace:</label>
+        <label className="text-zinc-400 w-14 flex-shrink-0">替换：</label>
         <input
           type="text"
           value={replaceQuery}
@@ -532,23 +532,23 @@ export default function FindReplacePanel({ open, onClose, editor }) {
       </div>
 
       <div className="flex items-center gap-3 flex-wrap pt-0.5" data-help-region="find-replace:options">
-        <span className="text-zinc-500">Scope:</span>
+        <span className="text-zinc-500">范围：</span>
         <label className="inline-flex items-center gap-1 cursor-pointer">
           <input type="radio" name="fr-scope" checked={scope === 'this-scene'} onChange={() => setScope('this-scene')} />
-          <span>This Scene</span>
+          <span>当前场景</span>
         </label>
         <label className="inline-flex items-center gap-1 cursor-pointer">
           <input type="radio" name="fr-scope" checked={scope === 'all-scenes'} onChange={() => setScope('all-scenes')} />
-          <span>All Scenes</span>
+          <span>全部场景</span>
         </label>
         <span className="inline-block w-px h-3 bg-zinc-700 mx-1" aria-hidden />
         <label className="inline-flex items-center gap-1 cursor-pointer">
           <input type="checkbox" checked={matchCase} onChange={(e) => setMatchCase(e.target.checked)} />
-          <span>Match case</span>
+          <span>区分大小写</span>
         </label>
         <label className="inline-flex items-center gap-1 cursor-pointer">
           <input type="checkbox" checked={wholeWord} onChange={(e) => setWholeWord(e.target.checked)} />
-          <span>Whole word</span>
+          <span>全词匹配</span>
         </label>
       </div>
 
@@ -558,44 +558,44 @@ export default function FindReplacePanel({ open, onClose, editor }) {
           onClick={handlePrevious}
           disabled={!hasMatches}
           title={isAllScenes
-            ? 'Step backwards through matches across every scene in story order.'
-            : 'Step backwards to the previous match in this scene.'}
+            ? '按故事顺序在所有场景中向后定位上一个匹配项。'
+            : '定位到此场景中的上一个匹配项。'}
           className="px-2 py-0.5 rounded bg-accent-700/30 border border-accent-700/40 text-accent-200 hover:bg-accent-700/50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Previous
+          上一个
         </button>
         <button
           type="button"
           onClick={handleFindNext}
           disabled={!hasMatches}
           title={isAllScenes
-            ? 'Step through matches across every scene in story order.'
-            : 'Highlight the next match in this scene.'}
+            ? '按故事顺序在所有场景中逐个定位匹配项。'
+            : '高亮此场景中的下一个匹配项。'}
           className="px-2 py-0.5 rounded bg-accent-700/30 border border-accent-700/40 text-accent-200 hover:bg-accent-700/50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Next
+          下一个
         </button>
         <button
           type="button"
           onClick={handleReplaceAndNext}
           disabled={!hasMatches}
           title={isAllScenes
-            ? 'Replace the current match and advance to the next one (across scenes).'
-            : 'Replace the current match and advance to the next one.'}
+            ? '替换当前匹配项并跳至下一个匹配项（跨场景）。'
+            : '替换当前匹配项并跳至下一个匹配项。'}
           className="px-2 py-0.5 rounded bg-accent-700/30 border border-accent-700/40 text-accent-200 hover:bg-accent-700/50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Replace
+          替换
         </button>
         <button
           type="button"
           onClick={handleReplaceAll}
           disabled={!hasMatches}
           title={isAllScenes
-            ? `Replace every match across all ${allScenesSummary?.sceneCount || 0} affected scene${(allScenesSummary?.sceneCount || 0) === 1 ? '' : 's'} in one undo step.`
-            : `Replace all ${matchCount} matches in this scene.`}
+            ? `在单次撤销步骤中替换全部 ${allScenesSummary?.sceneCount || 0} 个受影响场景中的所有匹配项。`
+            : `替换此场景中的全部 ${matchCount} 处匹配项。`}
           className="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Replace all{hasMatches ? ` (${isAllScenes ? (allScenesSummary?.totalMatches || 0) : matchCount})` : ''}
+          全部替换{hasMatches ? ` (${isAllScenes ? (allScenesSummary?.totalMatches || 0) : matchCount})` : ''}
         </button>
       </div>
     </div>

@@ -100,13 +100,13 @@ export function ActionGlyphBadge({ action }) {
 /** Pre-prepped action pills for the common generic verbs. Use these
  *  when the chip's leading badge should read as the action itself
  *  rather than a specific event kind. */
-export function ActionAddedBadge() { return <ActionEventBadge action="add"    label="ADDED" /> }
-export function ActionRemovedBadge() { return <ActionEventBadge action="remove" label="REMOVED" /> }
-export function ActionModifiedBadge() { return <ActionEventBadge action="modify" label="MODIFIED" /> }
-export function ActionJoinedBadge() { return <ActionEventBadge action="add"    label="JOINED" /> }
-export function ActionLeftBadge()   { return <ActionEventBadge action="remove" label="LEFT" /> }
-export function ActionStartedBadge() { return <ActionEventBadge action="add"    label="STARTED" /> }
-export function ActionEndedBadge()   { return <ActionEventBadge action="remove" label="ENDED" /> }
+export function ActionAddedBadge() { return <ActionEventBadge action="add"    label="已添加" /> }
+export function ActionRemovedBadge() { return <ActionEventBadge action="remove" label="已移除" /> }
+export function ActionModifiedBadge() { return <ActionEventBadge action="modify" label="已修改" /> }
+export function ActionJoinedBadge() { return <ActionEventBadge action="add"    label="加入" /> }
+export function ActionLeftBadge()   { return <ActionEventBadge action="remove" label="离开" /> }
+export function ActionStartedBadge() { return <ActionEventBadge action="add"    label="开始" /> }
+export function ActionEndedBadge()   { return <ActionEventBadge action="remove" label="结束" /> }
 
 /**
  * FallbackSubChip — visually-loud default sub-chip for unhandled
@@ -141,7 +141,7 @@ export function ActionEndedBadge()   { return <ActionEventBadge action="remove" 
 const _LOGGED_FALLBACK_SIGNATURES = new Set()
 
 export function FallbackSubChip({ kind, reason, payload }) {
-  const message = reason || `kind=${kind ?? 'unknown'} renderer not implemented`
+  const message = reason || `未实现 kind=${kind ?? '未知'} 的渲染器`
   let payloadStr = null
   if (payload) {
     try {
@@ -174,10 +174,10 @@ export function FallbackSubChip({ kind, reason, payload }) {
         border: '1.5px solid #ef4444',
         color: '#fef2f2',
       }}
-      title={`Sub-chip dispatch fallback: ${message}${payloadStr ? `  payload: ${payloadStr}` : ''}`}
+      title={`子卡分发回退：${message}${payloadStr ? `  数据：${payloadStr}` : ''}`}
     >
       <span style={{ color: '#fbbf24' }}>⚠</span>
-      <span>TODO: {message}</span>
+      <span>待实现：{message}</span>
     </span>
   )
 }

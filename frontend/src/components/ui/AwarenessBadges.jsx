@@ -44,31 +44,31 @@
 export const SCALE_BINARY = {
   levels: [0, 3],
   labels: {
-    0: 'Explicitly unaware',
-    3: 'Aware',
+    0: '明确未知晓',
+    3: '知晓',
   },
   shortLabels: {
-    0: 'Unaware',
+    0: '未知晓',
     // Binary mode has no gradation to contrast against — "Aware" reads
     // cleaner than "Fully aware" here. The graduated (alias) scale still
     // uses "Fully aware" at level 3 to distinguish from "Partially aware".
-    3: 'Aware',
+    3: '知晓',
   },
 }
 
 export const SCALE_ALIAS = {
   levels: [0, 1, 2, 3],
   labels: {
-    0: 'Explicitly unaware',
-    1: 'Knows the name',
-    2: 'Knows it’s a pseudonym, but not whose',
-    3: 'Knows the alias and whose it is',
+    0: '明确未知晓',
+    1: '仅知晓该名称',
+    2: '知晓这是化名，但不知是谁的',
+    3: '知晓该别名及其归属者',
   },
   shortLabels: {
-    0: 'Unaware',
-    1: 'Nominally aware',
-    2: 'Partially aware',
-    3: 'Fully aware',
+    0: '未知晓',
+    1: '略有耳闻',
+    2: '部分知晓',
+    3: '完全知晓',
   },
 }
 

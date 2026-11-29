@@ -34,7 +34,7 @@
  * pre-check.
  */
 
-export default function ChangesAtThisPointSection({ groups = [], sectionTitle = 'Changes at this point' }) {
+export default function ChangesAtThisPointSection({ groups = [], sectionTitle = '此处变更' }) {
   const nonEmpty = (groups || []).filter((g) => Array.isArray(g?.rows) && g.rows.length > 0)
   if (nonEmpty.length === 0) return null
   const showHeaders = nonEmpty.length > 1

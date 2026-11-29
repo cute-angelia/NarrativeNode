@@ -142,7 +142,7 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
     }
   }, [renaming])
 
-  const displayName = name || 'Section'
+  const displayName = name || '分节'
 
   // Section History (Phase 2.9a item 8). Step back / Step forward
   // buttons read enabled state from the snapshot store via selectors
@@ -249,11 +249,11 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
   const handleDelete = useCallback(async () => {
     if (!deleteNode) return
     const result = await confirm({
-      title: 'Delete Section?',
-      message: `Delete "${displayName}" and all of its contents? You can press Ctrl+Z to undo.`,
+      title: '删除分节？',
+      message: `确定要删除“${displayName}”及其所有内容吗？你可以按 Ctrl+Z 撤销。`,
       buttons: [
-        { label: 'Delete', value: 'delete', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '删除', value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result === 'delete') {
@@ -571,11 +571,11 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
             if (pendingWrite) { clearTimeout(pendingWrite); pendingWrite = null }
             flushWrite()
           } else if (evt.type === 'error') {
-            errored = evt.detail || 'AI request failed'
+            errored = evt.detail || 'AI 请求失败'
           }
         }
       } catch (e) {
-        if (e?.name !== 'AbortError') errored = e?.message || 'AI request failed'
+        if (e?.name !== 'AbortError') errored = e?.message || 'AI 请求失败'
       }
       // Ensure any pending throttled write lands before the post-snapshot
       if (pendingWrite) { clearTimeout(pendingWrite); pendingWrite = null }
@@ -629,8 +629,8 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
         <span
           className={`nn-section-drag-handle${isStreaming ? ' nn-section-drag-handle-locked' : ''}`}
           {...(isStreaming ? {} : { 'data-drag-handle': true })}
-          aria-label={isStreaming ? 'Drag disabled while AI response is streaming' : 'Drag Section'}
-          title={isStreaming ? 'Drag disabled while AI response is streaming' : 'Drag to move Section'}
+          aria-label={isStreaming ? 'AI 正在生成响应，暂无法拖动' : '拖动分节'}
+          title={isStreaming ? 'AI 正在生成响应，暂无法拖动' : '拖动以移动分节'}
         >
           ⋮⋮
         </span>
@@ -651,14 +651,14 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
               }
             }}
             className="nn-section-name-input"
-            placeholder="Section name"
+            placeholder="分节名称"
           />
         ) : (
           <button
             type="button"
             className="nn-section-name"
             onClick={startRename}
-            title="Click to rename Section"
+            title="点击重命名分节"
           >
             {displayName}
           </button>
@@ -709,8 +709,8 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
           className="nn-section-action nn-section-action-icon"
           onClick={handleStepBack}
           disabled={!canStepBack}
-          title="Step back — Section History"
-          aria-label="Step back"
+          title="后退一步 — 分节历史"
+          aria-label="后退一步"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 4 L2 7 L5 10" />
@@ -722,8 +722,8 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
           className="nn-section-action nn-section-action-icon"
           onClick={handleStepForward}
           disabled={!canStepForward}
-          title="Step forward — Section History"
-          aria-label="Step forward"
+          title="前进一步 — 分节历史"
+          aria-label="前进一步"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 4 L12 7 L9 10" />
@@ -744,9 +744,9 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
             onClick={handleAttachToChat}
             disabled={!editorSurface}
             title={editorSurface
-              ? 'Attach this Section as live context on the open chat conversation'
-              : 'Attach to Chat unavailable in this editor surface'}
-            aria-label="Attach to Chat"
+              ? '将此分节作为实时上下文附加到当前打开的对话'
+              : '当前编辑器视图不支持附加到对话'}
+            aria-label="附加到对话"
           >
             <AttachToChatGlyph size={14} mode="add" />
           </button>
@@ -763,9 +763,9 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
           className="nn-section-action"
           onClick={handleDissolve}
           style={{ marginLeft: 'auto' }}
-          title="Dissolve this Section — strips the boundary, keeps the prose in place (Ctrl+Z to restore)"
+          title="解散此分节 — 移除分节边界，保留正文内容（Ctrl+Z 可恢复）"
         >
-          Dissolve
+          解散
         </button>
         {/* Delete — destructive: removes the Section AND all its
             contents in a single ProseMirror transaction. One Ctrl+Z
@@ -779,8 +779,8 @@ export default function SectionView({ node, updateAttributes, deleteNode, editor
           type="button"
           className="nn-section-action nn-section-action-icon nn-section-action-destructive"
           onClick={handleDelete}
-          title="Delete this Section and all of its contents (Ctrl+Z to undo)"
-          aria-label="Delete Section"
+          title="删除此分节及其所有内容（Ctrl+Z 可撤销）"
+          aria-label="删除分节"
         >
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 4.5h10" />

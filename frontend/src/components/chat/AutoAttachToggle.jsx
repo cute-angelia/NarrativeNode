@@ -22,6 +22,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useUiStore } from '../../store/uiStore'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_PLURAL_LABELS } from '../../utils/zhLabels'
 import { RelationshipIcon, CueIcon, KnowledgeIcon } from '../ui/IdentityBadges'
 
 
@@ -37,14 +38,14 @@ const VIVID = { ent: '#f97316', cue: '#10b981', know: '#f59e0b', rel: '#8b5cf6' 
 // A writer scanning the flyout sees the same kinds in the same
 // order as the library tabs they navigate every day.
 const DEFAULT_TYPE_ROWS = [
-  { kind: 'character',    label: 'Characters'    },
-  { kind: 'location',     label: 'Locations'     },
-  { kind: 'item',         label: 'Items'         },
-  { kind: 'faction',      label: 'Factions'      },
-  { kind: 'custom',       label: 'Custom'        },
-  { kind: 'knowledge',    label: 'Knowledge'     },
-  { kind: 'relationship', label: 'Relationships' },
-  { kind: 'cue',          label: 'Context Cues'  },
+  { kind: 'character',    label: ENTITY_TYPE_PLURAL_LABELS.character    },
+  { kind: 'location',     label: ENTITY_TYPE_PLURAL_LABELS.location     },
+  { kind: 'item',         label: ENTITY_TYPE_PLURAL_LABELS.item         },
+  { kind: 'faction',      label: ENTITY_TYPE_PLURAL_LABELS.faction      },
+  { kind: 'custom',       label: ENTITY_TYPE_PLURAL_LABELS.custom       },
+  { kind: 'knowledge',    label: ENTITY_TYPE_PLURAL_LABELS.knowledge    },
+  { kind: 'relationship', label: ENTITY_TYPE_PLURAL_LABELS.relationship },
+  { kind: 'cue',          label: '上下文线索'                             },
 ]
 
 
@@ -195,7 +196,7 @@ function NameDetectFlyout({
   subtoggleLabel,
   subtoggleDisabled,
   subtoggleDisabledHint,
-  heading = 'Detect names of',
+  heading = '检测以下类型的名称',
   typeRows = DEFAULT_TYPE_ROWS,
   direction = 'down',
 }) {
@@ -319,8 +320,8 @@ export function NameDetectToggle({
   subtoggleLabel,
   subtoggleDisabled,
   subtoggleDisabledHint,
-  toggleTooltipOn = 'Name detection: ON. Click to disable; click ▾ to pick kinds.',
-  toggleTooltipOff = 'Name detection: OFF. Click to enable; click ▾ to pick kinds.',
+  toggleTooltipOn = '名称检测：已开启。点击关闭；点击 ▾ 选择检测类型。',
+  toggleTooltipOff = '名称检测：已关闭。点击开启；点击 ▾ 选择检测类型。',
   flyoutHeading,
   typeRows,
   // `flyoutDirection` controls which way the flyout opens relative
@@ -396,7 +397,7 @@ export function NameDetectToggle({
       <button
         type="button"
         onClick={() => setFlyoutOpen((v) => !v)}
-        title="Pick which kinds of names to detect"
+        title="选择要检测的名称类型"
         className={`px-0.5 text-[9px] rounded-r border-l flex items-center text-inherit transition-colors ${
           enabled
             ? 'border-accent-600 bg-accent-700/80 hover:bg-accent-600'
@@ -453,9 +454,9 @@ export default function AutoAttachToggle() {
       // with its own chevron flyout. Keeping a second control inside
       // this flyout would have driven the same state from two places
       // for no UX benefit.
-      toggleTooltipOn="Highlight detected names in colour: ON. Click to disable; click ▾ to pick kinds."
-      toggleTooltipOff="Highlight detected names in colour: OFF. Click to enable; click ▾ to pick kinds."
-      flyoutHeading="Detect names of"
+      toggleTooltipOn="彩色高亮检测到的名称：已开启。点击关闭；点击 ▾ 选择类型。"
+      toggleTooltipOff="彩色高亮检测到的名称：已关闭。点击开启；点击 ▾ 选择类型。"
+      flyoutHeading="检测以下类型的名称"
       flyoutDirection="up"
       dataHelpRegion="conversation:composer_highlight_names"
     />
@@ -495,9 +496,9 @@ export function ChatAutoAttachStandaloneButton() {
       onToggle={setEnabled}
       selectedTypes={types}
       onToggleType={setType}
-      toggleTooltipOn="Auto-attach detected names: ON. Names you type in the chat input auto-pin as context. Click to disable; click ▾ to pick kinds."
-      toggleTooltipOff="Auto-attach detected names: OFF. Click to enable; click ▾ to pick kinds."
-      flyoutHeading="Auto-attach kinds"
+      toggleTooltipOn="自动附加检测到的名称：已开启。输入框中键入的名称会自动固定为上下文。点击关闭；点击 ▾ 选择类型。"
+      toggleTooltipOff="自动附加检测到的名称：已关闭。点击开启；点击 ▾ 选择类型。"
+      flyoutHeading="自动附加类型"
       flyoutDirection="up"
       renderIcon={({ on, size }) => <AutoAttachReticleIcon on={on} size={size} />}
       iconSize={16}

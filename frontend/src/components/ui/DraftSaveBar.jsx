@@ -51,14 +51,14 @@ export default function DraftSaveBar({ isDirty, onSave, onDiscard }) {
         disabled={saving}
         className="flex-1 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-3 py-1.5 disabled:opacity-50"
       >
-        Discard
+        放弃
       </button>
       <button
         onClick={handleSaveClick}
         disabled={saving}
         className="flex-1 text-xs bg-accent-600 hover:bg-accent-500 text-white rounded px-3 py-1.5 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {saving ? <BouncingDots /> : 'Confirm'}
+        {saving ? <BouncingDots /> : '确认'}
       </button>
     </div>
   )

@@ -31,15 +31,15 @@ import { useProjectStore } from '../../../store/projectStore'
  */
 
 function relationshipLabel(rel, getEntityById) {
-  if (!rel) return '(missing)'
+  if (!rel) return '(缺失)'
   if (rel.title && rel.title.trim()) return rel.title.trim()
   const joins = (rel.history?.participant_changes || [])
     .filter((c) => c.action === 'join')
     .map((c) => c.entity_id)
   const uniq = Array.from(new Set(joins))
-  if (uniq.length === 0) return '(empty relationship)'
+  if (uniq.length === 0) return '(空关系)'
   const names = uniq.slice(0, 2).map((id) => getEntityById(id)?.name || '?')
-  return uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + ${uniq.length - 2} more`
+  return uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + 另有 ${uniq.length - 2} 个`
 }
 
 function TargetChip({ kind, id }) {
@@ -51,18 +51,18 @@ function TargetChip({ kind, id }) {
   const knowledges    = useProjectStore((s) => s.knowledges)
   const relationships = useProjectStore((s) => s.relationships)
   if (!kind || !id) {
-    return <span className="text-[10px] text-zinc-500 italic">(deleted target)</span>
+    return <span className="text-[10px] text-zinc-500 italic">(目标已删除)</span>
   }
   if (kind === 'knowledge') {
     const kn = (knowledges || []).find((x) => x.id === id)
-    return <KnowledgeLabelChip name={kn?.name || '(missing)'} />
+    return <KnowledgeLabelChip name={kn?.name || '(缺失)'} />
   }
   if (kind === 'relationship') {
     const r = (relationships || []).find((x) => x.id === id)
     return <RelationshipLabelChip name={relationshipLabel(r, getEntityById)} />
   }
   const e = getEntityById(id)
-  return e ? <EntityLabelChip entity={e} /> : <span className="text-[10px] text-zinc-500 italic">(deleted target)</span>
+  return e ? <EntityLabelChip entity={e} /> : <span className="text-[10px] text-zinc-500 italic">(目标已删除)</span>
 }
 
 export default function PerspectiveSubChip({
@@ -103,7 +103,7 @@ export default function PerspectiveSubChip({
     <div className="space-y-1">
       {targetChanged && (
         <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-zinc-500">Target:</span>
+          <span className="text-zinc-500">目标：</span>
           <TargetChip kind={oldPerspectiveTargetKind} id={oldPerspectiveTargetId} />
           <span className="text-zinc-500">→</span>
           <TargetChip kind={perspectiveTargetKind} id={perspectiveTargetId} />
@@ -111,8 +111,8 @@ export default function PerspectiveSubChip({
       )}
       {descChanged && (
         <div className="space-y-0.5">
-          <div><span className="text-zinc-500">Was:</span>{' '}<span className="text-zinc-400 line-through">"{oldDescription || ''}"</span></div>
-          <div><span className="text-zinc-500">Now:</span>{' '}<span className="text-zinc-200">"{description || ''}"</span></div>
+          <div><span className="text-zinc-500">原：</span>{' '}<span className="text-zinc-400 line-through">"{oldDescription || ''}"</span></div>
+          <div><span className="text-zinc-500">现：</span>{' '}<span className="text-zinc-200">"{description || ''}"</span></div>
         </div>
       )}
     </div>
@@ -123,7 +123,7 @@ export default function PerspectiveSubChip({
     setExpanded((v) => !v)
   }
 
-  const titleAttr = trimmedDesc ? `Perspective · "${trimmedDesc}"` : 'Perspective'
+  const titleAttr = trimmedDesc ? `看法 · "${trimmedDesc}"` : '看法'
 
   return (
     <div className="select-none" title={titleAttr}>
@@ -159,7 +159,7 @@ export default function PerspectiveSubChip({
               onClick={handleChevronClick}
               className="nodrag flex-shrink-0 text-zinc-500 hover:text-zinc-300 leading-none"
               style={{ fontSize: 10 }}
-              title={expanded ? 'Hide full description' : 'Show full description'}
+              title={expanded ? '收起完整描述' : '显示完整描述'}
             >
               {expanded ? '▾' : '▸'}
             </button>

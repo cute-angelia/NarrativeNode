@@ -36,8 +36,8 @@ export default function CapabilityBadges({ capabilities, size = 'sm' }) {
     <span className="inline-flex items-center gap-0.5 flex-shrink-0" data-help-region="badge:capabilities">
       {hasVision && (
         <span
-          title="Vision: this model accepts image inputs."
-          aria-label="Vision capable"
+          title="视觉能力：此模型支持图像输入。"
+          aria-label="支持视觉"
           className={`inline-flex items-center justify-center ${wrap} rounded border border-amber-700/50 bg-amber-900/20 text-amber-300`}
         >
           <svg viewBox="0 0 24 24" width={dim} height={dim} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -48,8 +48,8 @@ export default function CapabilityBadges({ capabilities, size = 'sm' }) {
       )}
       {hasTools && (
         <span
-          title="Tool use: this model was trained for function / tool calling."
-          aria-label="Tool use capable"
+          title="工具调用：此模型支持函数/工具调用。"
+          aria-label="支持工具调用"
           className={`inline-flex items-center justify-center ${wrap} rounded border border-sky-700/50 bg-sky-900/20 text-sky-300`}
         >
           <svg viewBox="0 0 24 24" width={dim} height={dim} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -59,8 +59,8 @@ export default function CapabilityBadges({ capabilities, size = 'sm' }) {
       )}
       {hasReason && (
         <span
-          title="Reasoning: this model supports an explicit reasoning / thinking mode."
-          aria-label="Reasoning capable"
+          title="推理能力：此模型支持显式推理/思考模式。"
+          aria-label="支持推理"
           className={`inline-flex items-center justify-center ${wrap} rounded border border-emerald-700/50 bg-emerald-900/20 text-emerald-300`}
         >
           <svg viewBox="0 0 24 24" width={dim} height={dim} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

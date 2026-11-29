@@ -89,7 +89,7 @@ export default function RelationshipKnownBySection({
   const canExpand = isTracking
   const effectivelyExpanded = canExpand && isExpanded
 
-  const labelName = relationship.name?.trim() || 'this relationship'
+  const labelName = relationship.name?.trim() || '此关系'
 
   // Per-relationship awareness scale (binary {0,3} vs full {0,1,2,3}).
   // Baseline-only field, settable from any anchor since it's a
@@ -98,7 +98,7 @@ export default function RelationshipKnownBySection({
   const isFull = currentScale === 'full'
   const extraTrackingRow = (
     <div className="flex items-center gap-2">
-      <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">Precision</label>
+      <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">精度</label>
       <div className="inline-flex rounded border border-zinc-700 overflow-hidden">
         {[
           { key: 'binary', levels: [0, 3] },
@@ -113,7 +113,7 @@ export default function RelationshipKnownBySection({
                 if (currentScale === opt.key) return
                 updateRelationship(relationship.id, { ...relationship, awareness_scale: opt.key })
               }}
-              title={opt.key === 'binary' ? 'Binary: known / not known' : 'Graduated: four awareness levels'}
+              title={opt.key === 'binary' ? '二元：知晓 / 未知晓' : '分级：四个认知等级'}
               className={`inline-flex items-center gap-0.5 px-1.5 py-1 transition-colors ${
                 active
                   ? 'bg-zinc-700 ring-2 ring-inset ring-accent-500'
@@ -140,10 +140,10 @@ export default function RelationshipKnownBySection({
         className={`flex items-center justify-between gap-2 px-1 py-1.5 ${canExpand ? 'cursor-pointer hover:bg-zinc-800/30' : 'cursor-default'} transition-colors`}
         onClick={canExpand && onToggleExpand ? onToggleExpand : undefined}
       >
-        <span className="text-[10px] text-zinc-400 uppercase tracking-wider whitespace-nowrap flex-shrink-0">Known by…</span>
+        <span className="text-[10px] text-zinc-400 uppercase tracking-wider whitespace-nowrap flex-shrink-0">知晓者…</span>
         <div className="flex items-center gap-1 flex-shrink-0 min-w-0">
           <span className="flex flex-col items-end text-[7px] text-zinc-500 select-none leading-tight">
-            <span className="whitespace-nowrap">Track who knows</span>
+            <span className="whitespace-nowrap">追踪谁知晓</span>
             <span className="whitespace-nowrap">{labelName}</span>
           </span>
           <span onClick={(e) => e.stopPropagation()} className="flex-shrink-0">

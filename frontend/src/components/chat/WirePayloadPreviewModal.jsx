@@ -11,10 +11,10 @@ import { createPortal } from 'react-dom'
 import WirePayloadPreview from './WirePayloadPreview'
 
 const SURFACE_LABELS = {
-  chat: 'Chat composer',
-  'section-pbh': 'Section prompt block',
-  'ipb': 'Inline prompt block',
-  'scene-desc-pbh': 'Scene description prompt block',
+  chat: '对话输入框',
+  'section-pbh': '分节提示块',
+  'ipb': '行内提示块',
+  'scene-desc-pbh': '场景描述提示块',
 }
 
 export default function WirePayloadPreviewModal({
@@ -49,7 +49,7 @@ export default function WirePayloadPreviewModal({
         {/* Header */}
         <div className="flex-shrink-0 flex items-center gap-3 border-b border-zinc-700 px-3 py-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-sm font-semibold text-zinc-100">Preview Message</span>
+            <span className="text-sm font-semibold text-zinc-100">预览消息</span>
             <span className="text-[11px] text-zinc-500 truncate">
               · {SURFACE_LABELS[surface] || surface}
             </span>
@@ -58,8 +58,8 @@ export default function WirePayloadPreviewModal({
             type="button"
             onClick={onClose}
             className="ml-auto text-zinc-500 hover:text-zinc-200 text-sm leading-none flex-shrink-0"
-            title="Close"
-            aria-label="Close"
+            title="关闭"
+            aria-label="关闭"
           >
             ✕
           </button>

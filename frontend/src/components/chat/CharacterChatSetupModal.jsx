@@ -316,12 +316,12 @@ export default function CharacterChatSetupModal({
       >
         {/* Header */}
         <div className="px-4 py-2.5 border-b border-zinc-700 flex items-center gap-2 flex-shrink-0">
-          <span className="text-sm text-zinc-100 font-semibold">🎭 Set up Character Chat</span>
+          <span className="text-sm text-zinc-100 font-semibold">🎭 设置角色对话</span>
           <span className="flex-1" />
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close setup"
+            aria-label="关闭设置"
             className="text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded w-6 h-6 flex items-center justify-center"
           >
             ✕
@@ -358,10 +358,10 @@ export default function CharacterChatSetupModal({
           <div className="grid grid-cols-2 gap-3">
             <div data-help-region="character-chat-setup:persona_prompt">
             <PopoverSectionRow
-              label="Persona system prompt"
+              label="人设系统提示词"
               value={(() => {
                 const p = (personaPrompts || []).find((x) => x.id === selectedPromptId)
-                return p?.name || '(pick a Persona prompt)'
+                return p?.name || '（选择人设提示词）'
               })()}
               isOpen={openPicker === 'prompt'}
               onEnter={() => setOpenPicker('prompt')}
@@ -378,15 +378,15 @@ export default function CharacterChatSetupModal({
                 defaultPromptId={surfaceDefaultPromptId}
                 onPick={(id) => { setSelectedPromptId(id); setOpenPicker(null) }}
                 showNoPromptOption={false}
-                emptyMessage="No Persona-flagged prompts available. Flag one in Settings → System Prompts."
+                emptyMessage="暂无已标记为人设的提示词。请在 设置 → 系统提示词 中标记一个。"
               />
             </PopoverSectionRow>
             </div>
 
             <div data-help-region="character-chat-setup:model">
             <PopoverSectionRow
-              label="Model"
-              value={selectedModel?.model || '(pick a model)'}
+              label="模型"
+              value={selectedModel?.model || '（选择模型）'}
               secondary={selectedModel
                 ? (modelTree.find((t) => t.profile.id === selectedModel.profile_id)?.profile?.name || null)
                 : null}
@@ -423,7 +423,7 @@ export default function CharacterChatSetupModal({
               below the list when "+ Add" is clicked or above the
               edited entry when one is opened for edit. */}
           <div className="grid grid-cols-2 gap-3">
-            <Section title="Temporary Circumstances (conversation-scoped)">
+            <Section title="临时处境（仅限当前会话）">
               <div data-help-region="character-chat-setup:temp_circumstances">
               <TempCMList
                 attributeType="circumstance"
@@ -440,7 +440,7 @@ export default function CharacterChatSetupModal({
               </div>
             </Section>
 
-            <Section title="Temporary Motivators (conversation-scoped)">
+            <Section title="临时动机（仅限当前会话）">
               <div data-help-region="character-chat-setup:temp_motivators">
               <TempCMList
                 attributeType="motivator"
@@ -458,16 +458,16 @@ export default function CharacterChatSetupModal({
             </Section>
           </div>
 
-          <Section title="Custom Instructions (conversation-scoped)">
+          <Section title="自定义指令（仅限当前会话）">
             <textarea
               value={customInstructions}
               onChange={(e) => setCustomInstructions(e.target.value)}
-              placeholder={`e.g. "Be unusually terse in this chat; the writer is workshopping pacing."`}
+              placeholder={`例如：“在这次对话中保持格外简练；我正在打磨叙事节奏。”`}
               rows={3}
               data-help-region="character-chat-setup:custom_instructions"
               className="w-full bg-zinc-800 border border-zinc-700 rounded text-[11px] text-zinc-100 px-2 py-1 resize-y focus:outline-none focus:border-accent-500"
             />
-            <div className="text-[10px] text-zinc-500 mt-1">Layered on top of the Persona prompt as its own block at send time. Never modifies the Persona prompt on disk.</div>
+            <div className="text-[10px] text-zinc-500 mt-1">发送时将作为独立区块叠加在人设提示词之上，不会修改磁盘上的原有人设提示词。</div>
           </Section>
         </div>
 
@@ -475,7 +475,7 @@ export default function CharacterChatSetupModal({
         <div className="px-4 py-2.5 border-t border-zinc-700 flex items-center justify-end gap-2 flex-shrink-0">
           {!canConfirm && (
             <span className="text-[10px] text-zinc-500 mr-2">
-              {!selectedCharacterId ? 'Pick a character.' : 'Pick a Persona system prompt.'}
+              {!selectedCharacterId ? '请选择一个角色。' : '请选择人设系统提示词。'}
             </span>
           )}
           <button
@@ -483,19 +483,19 @@ export default function CharacterChatSetupModal({
             onClick={onClose}
             className="text-[11px] px-2.5 py-1 rounded border border-zinc-700 bg-zinc-800/40 text-zinc-300 hover:bg-zinc-700/60"
           >
-            Cancel
+            取消
           </button>
           {showAddSecondButton && (
             <button
               type="button"
               onClick={handleAddSecond}
               disabled={!canConfirm}
-              title="Set up a second character to chat with this one through the AI. Opens a second setup window for Character 2."
+              title="设置第二个角色，让 AI 驱动两个角色互相对话。将打开角色 2 的设置窗口。"
               data-help-region="character-chat-setup:add_second"
               className="text-[11px] px-3 py-1 rounded border font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ borderColor: accent, color: accent, backgroundColor: 'transparent' }}
             >
-              🎭⇆🎭 Add 2nd Character: AI to AI Chat
+              🎭⇆🎭 添加第二个角色：双角色 AI 对话
             </button>
           )}
           <button
@@ -506,7 +506,7 @@ export default function CharacterChatSetupModal({
             className="text-[11px] px-3 py-1 rounded text-zinc-900 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ backgroundColor: accent }}
           >
-            {applyToExisting ? 'Apply to Chat' : 'Start Chat'}
+            {applyToExisting ? '应用到对话' : '开始对话'}
           </button>
         </div>
       </div>
@@ -608,7 +608,7 @@ const CharacterPreviewBlock = memo(function CharacterPreviewBlock({
       />
 
       {selectedCharacter && (
-        <Section title="Anchor to scene(s)">
+        <Section title="锚定到场景">
           <div className="border border-zinc-700 rounded bg-zinc-900/40 flex flex-col" data-help-region="character-chat-setup:anchor">
             <ChainRangeSelector
               ref={selectorRef}
@@ -629,17 +629,17 @@ const CharacterPreviewBlock = memo(function CharacterPreviewBlock({
 
       {selectedCharacter && (
         <>
-          <Section title="Character Description">
+          <Section title="角色描述">
             {characterDescription ? (
               <div className="text-[11px] text-zinc-300 leading-relaxed whitespace-pre-wrap">
                 {characterDescription}
               </div>
             ) : (
-              <div className="text-[11px] text-zinc-500 italic">(No description set on this character.)</div>
+              <div className="text-[11px] text-zinc-500 italic">（该角色暂未设置描述。）</div>
             )}
           </Section>
 
-          <Section title="Personality attribute">
+          <Section title="性格属性">
             {personalityHit ? (
               <div className="text-[11px] text-zinc-300">
                 <span className="font-semibold text-accent-200">{personalityHit.name}:</span>{' '}
@@ -648,16 +648,16 @@ const CharacterPreviewBlock = memo(function CharacterPreviewBlock({
             ) : (
               <div className="text-[11px] text-zinc-500 leading-snug space-y-1.5">
                 <div>
-                  This character has no <code className="text-[10px] bg-zinc-800 px-1 rounded">Personality</code> attribute yet. Add one, a text attribute named Personality describing how they think, talk, and behave, so the chat can stay in character. (Also recognised: {PERSONALITY_ATTR_SYNONYMS.join(', ')}.)
+                  该角色尚未添加 <code className="text-[10px] bg-zinc-800 px-1 rounded">Personality</code> 属性。请添加一个名为 Personality 的文本属性，描述其思维、说话与行为方式，以便 AI 保持角色人设。（同时支持：{PERSONALITY_ATTR_SYNONYMS.join(', ')}。）
                 </div>
                 {onAddPersonality && (
                   <button
                     type="button"
                     onClick={onAddPersonality}
-                    title="Closes this setup and opens the character at its origin on the Attributes tab, ready to add a Personality attribute."
+                    title="关闭此设置，并在初始状态的属性标签页打开该角色，以便添加 Personality 属性。"
                     className="text-[11px] px-2 py-1 rounded bg-accent-700 hover:bg-accent-600 text-white font-semibold transition-colors"
                   >
-                    + Add Personality at Origin
+                    + 在初始状态添加性格属性
                   </button>
                 )}
               </div>
@@ -785,18 +785,18 @@ function CharacterHeader({
         {/* Name area */}
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           <div className="text-[10px] uppercase tracking-wide text-zinc-500 font-semibold mb-1">
-            Character
+            角色
           </div>
           {isSelected ? (
             <div
               className="text-base font-semibold truncate"
               style={{ color: displayColour }}
             >
-              {displayName || 'Untitled'}
+              {displayName || '未命名'}
             </div>
           ) : (
             <div className="text-base font-medium text-zinc-400 italic">
-              Click to Select a Character
+              点击选择角色
             </div>
           )}
         </div>
@@ -858,8 +858,8 @@ function TempCMList({
   setError,
   accent,
 }) {
-  const addLabel = attributeType === 'motivator' ? '+ Add Temporary Motivator' : '+ Add Temporary Circumstance'
-  const INTENSITY_LABELS = ['Faint', 'Mild', 'Moderate', 'Strong', 'Intense']
+  const addLabel = attributeType === 'motivator' ? '+ 添加临时动机' : '+ 添加临时处境'
+  const INTENSITY_LABELS = ['微弱', '轻微', '中等', '强烈', '极强']
   const isEditing = typeof formIdx === 'number' && formIdx >= 0
   const isAdding = formIdx === -1
   const showForm = isEditing || isAdding
@@ -871,7 +871,7 @@ function TempCMList({
       intensity: draft.intensity ?? null,
     }
     if (!next.name && !next.description && next.intensity == null) {
-      setError('Add a name, description, or intensity.')
+      setError('请至少填写名称、描述或强度中的一项。')
       return
     }
     if (isEditing) {
@@ -927,8 +927,8 @@ function TempCMList({
                 setError={setError}
                 onConfirm={commitFromDraft}
                 onCancel={cancelForm}
-                confirmLabel="Save"
-                headerLabel={`Edit Temporary ${attributeType === 'motivator' ? 'Motivator' : 'Circumstance'}`}
+                confirmLabel="保存"
+                headerLabel={`编辑临时${attributeType === 'motivator' ? '动机' : '处境'}`}
               />
             </div>
           )
@@ -936,9 +936,9 @@ function TempCMList({
         const displayName = entry.name?.trim()
           || (entry.description
             ? (entry.description.length > 28 ? entry.description.slice(0, 28) + '…' : entry.description)
-            : '(unnamed)')
+            : '（未命名）')
         const TypeBadge = attributeType === 'motivator' ? MotivatorTypeBadge : CircumstanceTypeBadge
-        const typeLabel = attributeType === 'motivator' ? 'Motivator' : 'Circumstance'
+        const typeLabel = attributeType === 'motivator' ? '动机' : '处境'
         return (
           <div
             key={idx}
@@ -949,7 +949,7 @@ function TempCMList({
               <span
                 className="text-[10px] flex-1 truncate text-zinc-300 cursor-text hover:text-zinc-100"
                 onClick={() => startEdit(idx)}
-                title={`Click to edit this Temporary ${typeLabel}`}
+                title={`点击编辑此临时${typeLabel}`}
               >
                 {displayName}
               </span>
@@ -958,7 +958,7 @@ function TempCMList({
                 type="button"
                 onClick={() => removeEntry(idx)}
                 className="text-[9px] text-zinc-700 hover:text-red-400 leading-none"
-                title={`Remove this Temporary ${typeLabel}`}
+                title={`移除此临时${typeLabel}`}
               >
                 −
               </button>
@@ -966,7 +966,7 @@ function TempCMList({
             <div
               className="flex items-start gap-2 text-xs cursor-pointer hover:bg-zinc-800/40 rounded px-1 -mx-1 transition-colors"
               onClick={() => startEdit(idx)}
-              title={`Click to edit this Temporary ${typeLabel}`}
+              title={`点击编辑此临时${typeLabel}`}
             >
               <IntensityBadge level={entry.intensity ?? null} size={20} temporary temporaryColour={accent} />
               <div className="flex-1 min-w-0">
@@ -991,8 +991,8 @@ function TempCMList({
             setError={setError}
             onConfirm={commitFromDraft}
             onCancel={cancelForm}
-            confirmLabel="Add"
-            headerLabel={`New Temporary ${attributeType === 'motivator' ? 'Motivator' : 'Circumstance'}`}
+            confirmLabel="添加"
+            headerLabel={`新建临时${attributeType === 'motivator' ? '动机' : '处境'}`}
           />
         </div>
       )}

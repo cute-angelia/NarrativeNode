@@ -44,13 +44,13 @@ export default function RelChangeChip({ change, getEntity, onDismiss }) {
       <div className="space-y-0.5">
         {oldVal != null && (
           <div>
-            <span className="text-zinc-500">{label} (was):</span>{' '}
+            <span className="text-zinc-500">{label}（原）：</span>{' '}
             <span className={oldCls}>"{oldVal}"</span>
           </div>
         )}
         {newVal != null && (
           <div>
-            <span className="text-zinc-500">{label}:</span>{' '}
+            <span className="text-zinc-500">{label}：</span>{' '}
             <span className={valCls}>"{newVal}"</span>
           </div>
         )}
@@ -103,7 +103,7 @@ export default function RelChangeChip({ change, getEntity, onDismiss }) {
     const ent = getEntity(change.entity_id)
     return (
       <BaseChangeChip action={action} showSymbol={false} onDismiss={onDismiss} dataHelpRegion="change-subchip:relationship_history">
-        <ActionEventBadge action={action} label={change.action === 'join' ? 'JOINED' : 'LEFT'} />
+        <ActionEventBadge action={action} label={change.action === 'join' ? '加入' : '离开'} />
         {entityBadge(ent) || <span className="text-zinc-300 flex-shrink-0">{ent?.name || '?'}</span>}
       </BaseChangeChip>
     )
@@ -111,11 +111,11 @@ export default function RelChangeChip({ change, getEntity, onDismiss }) {
     const ent = getEntity(change.entity_id)
     return (
       <BaseChangeChip action={action} showSymbol={false} onDismiss={onDismiss} dataHelpRegion="change-subchip:relationship_history"
-        expandedBody={buildValueExpand('Perception', change.old_value, change.new_value)}>
+        expandedBody={buildValueExpand('观感', change.old_value, change.new_value)}>
         <ActionGlyphBadge action={action} />
         {entityBadge(ent)}
         <span className="text-zinc-600 flex-shrink-0">·</span>
-        <span className="text-zinc-300 flex-shrink-0">Perception</span>
+        <span className="text-zinc-300 flex-shrink-0">观感</span>
         {transitionParts(change.old_value, change.new_value)}
       </BaseChangeChip>
     )
@@ -123,11 +123,11 @@ export default function RelChangeChip({ change, getEntity, onDismiss }) {
     const ent = getEntity(change.entity_id)
     return (
       <BaseChangeChip action={action} showSymbol={false} onDismiss={onDismiss} dataHelpRegion="change-subchip:relationship_history"
-        expandedBody={buildValueExpand('Alias', change.old_value, change.new_value, true)}>
+        expandedBody={buildValueExpand('别名', change.old_value, change.new_value, true)}>
         <ActionGlyphBadge action={action} />
         {entityBadge(ent)}
         <span className="text-zinc-600 flex-shrink-0">·</span>
-        <span className="text-zinc-300 flex-shrink-0">Alias</span>
+        <span className="text-zinc-300 flex-shrink-0">别名</span>
         {transitionParts(change.old_value, change.new_value, true)}
       </BaseChangeChip>
     )
@@ -135,25 +135,25 @@ export default function RelChangeChip({ change, getEntity, onDismiss }) {
     const ent = getEntity(change.entity_id)
     return (
       <BaseChangeChip action={action} showSymbol={false} onDismiss={onDismiss} dataHelpRegion="change-subchip:relationship_history"
-        expandedBody={buildValueExpand('Role', change.old_value, change.new_value)}>
+        expandedBody={buildValueExpand('职责', change.old_value, change.new_value)}>
         <ActionGlyphBadge action={action} />
         {entityBadge(ent)}
         <span className="text-zinc-600 flex-shrink-0">·</span>
-        <span className="text-zinc-300 flex-shrink-0">Role</span>
+        <span className="text-zinc-300 flex-shrink-0">职责</span>
         {transitionParts(change.old_value, change.new_value)}
       </BaseChangeChip>
     )
   } else if (change.type === 'existence') {
     return (
       <BaseChangeChip action={action} showSymbol={false} onDismiss={onDismiss} dataHelpRegion="change-subchip:relationship_history">
-        <ActionEventBadge action={action} label={change.action === 'activate' ? 'STARTED' : 'ENDED'} />
+        <ActionEventBadge action={action} label={change.action === 'activate' ? '开始' : '结束'} />
       </BaseChangeChip>
     )
   } else if (change.type === 'hierarchy') {
     return (
       <BaseChangeChip action={action} showSymbol={false} onDismiss={onDismiss} dataHelpRegion="change-subchip:relationship_history">
         <ActionGlyphBadge action={action} />
-        <span className="text-zinc-300 flex-shrink-0">Hierarchy</span>
+        <span className="text-zinc-300 flex-shrink-0">层级</span>
       </BaseChangeChip>
     )
   } else if (change.type === 'name') {
@@ -161,9 +161,9 @@ export default function RelChangeChip({ change, getEntity, onDismiss }) {
     const oldVal = change.old_value
     return (
       <BaseChangeChip action={action} showSymbol={false} onDismiss={onDismiss} dataHelpRegion="change-subchip:relationship_history"
-        expandedBody={buildValueExpand('Name', oldVal, newVal)}>
+        expandedBody={buildValueExpand('名称', oldVal, newVal)}>
         <ActionGlyphBadge action={action} />
-        <span className="text-zinc-300 flex-shrink-0">Name</span>
+        <span className="text-zinc-300 flex-shrink-0">名称</span>
         <span className="flex items-center gap-0.5 min-w-0">
           <span className="text-zinc-600 flex-shrink-0">:</span>
           {oldVal != null
