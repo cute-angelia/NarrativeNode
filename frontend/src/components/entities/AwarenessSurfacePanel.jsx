@@ -62,7 +62,7 @@ function PreviewLabel({ children }) {
   return <div className="text-[10px] text-zinc-500 uppercase tracking-wider px-1 mb-1">{children}</div>
 }
 
-function PreviewValueBox({ value, valueColor, emptyText = '(empty)' }) {
+function PreviewValueBox({ value, valueColor, emptyText = '（空）' }) {
   return (
     <div
       className="text-xs px-2 py-1.5 bg-zinc-800/50 border border-zinc-700 rounded"
@@ -85,7 +85,7 @@ function PreviewBlock({ label, value, valueColor, emptyText }) {
 function AwarenessHeader({ blurb }) {
   return (
     <div>
-      <PreviewLabel>Awareness</PreviewLabel>
+      <PreviewLabel>认知</PreviewLabel>
       <div className="text-[10px] text-zinc-500 italic px-1 leading-snug mb-2">{blurb}</div>
     </div>
   )
@@ -100,7 +100,7 @@ function AwarenessHeader({ blurb }) {
 function PrecisionToggle({ currentScale, onChange }) {
   return (
     <div data-help-region="awareness:precision_toggle" className="flex items-center gap-2">
-      <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">Precision</label>
+      <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">精度</label>
       <div className="inline-flex rounded border border-zinc-700 overflow-hidden">
         {[
           { key: 'binary', levels: [0, 3] },
@@ -115,7 +115,7 @@ function PrecisionToggle({ currentScale, onChange }) {
                 if (currentScale === opt.key) return
                 onChange(opt.key)
               }}
-              title={opt.key === 'binary' ? 'Binary: known / not known' : 'Graduated: four awareness levels'}
+              title={opt.key === 'binary' ? '二元：知晓 / 未知晓' : '分级：四级认知等级'}
               className={`inline-flex items-center gap-0.5 px-1.5 py-1 transition-colors ${
                 active ? 'bg-zinc-700 ring-2 ring-inset ring-accent-500' : 'bg-zinc-900 opacity-50 hover:opacity-80 hover:bg-zinc-800'
               }`}
@@ -324,17 +324,17 @@ export default function AwarenessSurfacePanel() {
   let pickerDisabled = false
 
   const kindLabels = {
-    aliases: 'Names & Aliases',
-    attributes: 'Attributes',
-    entity: 'Entity Awareness',
-    relationship: 'Relationship Awareness',
-    knowledge: 'Knowledge Awareness',
+    aliases: '名称与别名',
+    attributes: '属性',
+    entity: '实体认知',
+    relationship: '关系认知',
+    knowledge: '知识认知',
   }
-  badgeLabel = kindLabels[kind] || 'Awareness'
+  badgeLabel = kindLabels[kind] || '认知'
 
   if (kind === 'aliases' && entity && effectiveEntityAtAnchor) {
     sidebarItems = [
-      { id: NAME_ITEM_ID, label: effectiveEntityAtAnchor.name || '(unnamed)', color: effectiveEntityAtAnchor.colour, italic: false },
+      { id: NAME_ITEM_ID, label: effectiveEntityAtAnchor.name || '（未命名）', color: effectiveEntityAtAnchor.colour, italic: false },
       ...effectiveEntityAtAnchor.aliases
         .filter((a) => a && a.value)
         .map((a) => ({ id: a.value, label: a.value, italic: false })),
@@ -345,20 +345,20 @@ export default function AwarenessSurfacePanel() {
     pickerScale = SCALE_ALIAS
     pickerParentEntityId = entity.id
     pickerContext = isNameSelected
-      ? { parentName: effectiveEntityAtAnchor.name || 'this entity', aliasValue: effectiveEntityAtAnchor.name || '' }
-      : { parentName: entity.name || 'this entity', aliasValue: selectedAlias?.value || '' }
+      ? { parentName: effectiveEntityAtAnchor.name || '该实体', aliasValue: effectiveEntityAtAnchor.name || '' }
+      : { parentName: entity.name || '该实体', aliasValue: selectedAlias?.value || '' }
     currentValue = multiDraft[selectedSubId] ?? null
     onPickerChange = (next) => setMultiDraft((d) => ({ ...d, [selectedSubId]: next }))
     rightPaneTopBlocks = (
       <>
         <PreviewBlock
-          label={isNameSelected ? 'Canonical name' : 'Alias'}
+          label={isNameSelected ? '正式名称' : '别名'}
           value={isNameSelected ? effectiveEntityAtAnchor.name : selectedAlias?.value}
           valueColor={isNameSelected ? (effectiveEntityAtAnchor.colour || '#888888') : null}
         />
         <AwarenessHeader blurb={isNameSelected
-          ? <>Tracks who knows the canonical name <span className="text-zinc-300">"{effectiveEntityAtAnchor.name || '…'}"</span> and what they understand about it. Distinct from existence-awareness ("knows the entity exists") — an observer can know one without the other. Uses the 4-level alias scale.</>
-          : <>Tracks who knows the alias <span className="text-zinc-300">"{selectedAlias?.value || '…'}"</span> and what they understand about it. Uses the 4-level alias scale.</>
+          ? <>追踪谁知晓正式名称 <span className="text-zinc-300">“{effectiveEntityAtAnchor.name || '…'}”</span> 以及他们的理解程度。这与存在认知（“知道该实体存在”）不同——观察者可以只知其一。采用四级别名量表。</>
+          : <>追踪谁知晓别名 <span className="text-zinc-300">“{selectedAlias?.value || '…'}”</span> 以及他们的理解程度。采用四级别名量表。</>
         } />
       </>
     )
@@ -366,7 +366,7 @@ export default function AwarenessSurfacePanel() {
   } else if (kind === 'attributes' && entity && effectiveEntityAtAnchor) {
     sidebarItems = effectiveEntityAtAnchor.attributes.map((a) => ({
       id: a.id,
-      label: a.name || '(unnamed)',
+      label: a.name || '（未命名）',
       italic: !a.name,
       leadingNode: a.attribute_type === 'circumstance'
         ? <CircumstanceTypeBadge size={13} />
@@ -380,15 +380,15 @@ export default function AwarenessSurfacePanel() {
     // Falls back to plural `Attributes` when nothing's selected or
     // the selection is a non-C/M attribute type.
     const _selectedForBadge = effectiveEntityAtAnchor.attributes.find((a) => a.id === selectedSubId)
-    if (_selectedForBadge?.attribute_type === 'circumstance') badgeLabel = 'Circumstance'
-    else if (_selectedForBadge?.attribute_type === 'motivator') badgeLabel = 'Motivator'
+    if (_selectedForBadge?.attribute_type === 'circumstance') badgeLabel = '处境'
+    else if (_selectedForBadge?.attribute_type === 'motivator') badgeLabel = '动机'
     const selectedAttr = effectiveEntityAtAnchor.attributes.find((a) => a.id === selectedSubId) || null
     const baseAttr = (entity.attributes || []).find((a) => a.id === selectedSubId)
     const currentScale = baseAttr?.awareness_scale === 'full' ? 'full' : 'binary'
     pickerSurface = 'attribute'
     pickerScale = currentScale === 'full' ? SCALE_ALIAS : SCALE_BINARY
     pickerParentEntityId = entity.id
-    pickerContext = selectedAttr ? { parentName: entity.name || 'this entity', attributeName: selectedAttr.name || 'this attribute' } : null
+    pickerContext = selectedAttr ? { parentName: entity.name || '该实体', attributeName: selectedAttr.name || '该属性' } : null
     currentValue = selectedSubId ? (multiDraft[selectedSubId] ?? null) : null
     onPickerChange = (next) => setMultiDraft((d) => ({ ...d, [selectedSubId]: next }))
     extraTrackingRow = selectedAttr ? (
@@ -435,13 +435,13 @@ export default function AwarenessSurfacePanel() {
           <div className="flex items-end gap-2">
             <div className="flex-1 min-w-0">
               <PreviewBlock
-                label={selectedAttr.attribute_type === 'motivator' ? 'Motivator' : 'Circumstance'}
+                label={selectedAttr.attribute_type === 'motivator' ? '动机' : '处境'}
                 value={selectedAttr.name}
-                emptyText="(unnamed)"
+                emptyText="（未命名）"
               />
             </div>
             <div className="flex-shrink-0">
-              <PreviewLabel>Intensity</PreviewLabel>
+              <PreviewLabel>强度</PreviewLabel>
               <div className="text-xs px-2 py-1.5 bg-zinc-800/50 border border-zinc-700 rounded flex items-center gap-2" style={{ color: '#e4e4e7' }}>
                 {selectedAttr.intensity != null ? (
                   <>
@@ -449,26 +449,26 @@ export default function AwarenessSurfacePanel() {
                     <span>{INTENSITY_LABELS[Math.max(0, Math.min(4, Math.round(selectedAttr.intensity)))]} ({Math.max(0, Math.min(4, Math.round(selectedAttr.intensity))) + 1}/5)</span>
                   </>
                 ) : (
-                  <span className="italic text-zinc-500">(unset)</span>
+                  <span className="italic text-zinc-500">（未设置）</span>
                 )}
               </div>
             </div>
           </div>
           <PreviewBlock
-            label="Description"
+            label="描述"
             value={selectedAttr.description || ''}
-            emptyText="(no description)"
+            emptyText="（无描述）"
           />
           <AwarenessHeader blurb={
-            <>Tracks who knows about <span className="text-zinc-300">"{selectedAttr.name || '…'}"</span>.</>
+            <>追踪谁知晓 <span className="text-zinc-300">“{selectedAttr.name || '…'}”</span>。</>
           } />
         </>
       ) : (
         <>
-          <PreviewBlock label="Attribute" value={selectedAttr.name} emptyText="(unnamed)" />
-          <PreviewBlock label="Value" value={displayValue} />
+          <PreviewBlock label="属性" value={selectedAttr.name} emptyText="（未命名）" />
+          <PreviewBlock label="值" value={displayValue} />
           <AwarenessHeader blurb={
-            <>Tracks who knows the value of <span className="text-zinc-300">"{selectedAttr.name || '…'}"</span>.</>
+            <>追踪谁知晓 <span className="text-zinc-300">“{selectedAttr.name || '…'}”</span> 的值。</>
           } />
         </>
       )
@@ -478,7 +478,7 @@ export default function AwarenessSurfacePanel() {
     const entityScale = entity.awareness_scale === 'full' ? 'full' : 'binary'
     pickerScale = entityScale === 'full' ? SCALE_ALIAS : SCALE_BINARY
     pickerParentEntityId = entity.id
-    pickerContext = { parentName: entity.name || 'this entity' }
+    pickerContext = { parentName: entity.name || '该实体' }
     currentValue = singleDraft
     onPickerChange = (next) => setSingleDraft(next)
     extraTrackingRow = (
@@ -489,7 +489,7 @@ export default function AwarenessSurfacePanel() {
     )
     rightPaneTopBlocks = (
       <AwarenessHeader blurb={
-        <>Tracks who knows that <span className="text-zinc-300">{entity.name || 'this entity'}</span> exists.</>
+        <>追踪谁知晓 <span className="text-zinc-300">{entity.name || '该实体'}</span> 的存在。</>
       } />
     )
   } else if (kind === 'relationship' && relationship) {
@@ -497,7 +497,7 @@ export default function AwarenessSurfacePanel() {
     const relScale = relationship.awareness_scale === 'full' ? 'full' : 'binary'
     pickerScale = relScale === 'full' ? SCALE_ALIAS : SCALE_BINARY
     pickerParentEntityId = null
-    pickerContext = { relationshipName: relationship.name?.trim() || 'this relationship' }
+    pickerContext = { relationshipName: relationship.name?.trim() || '该关系' }
     currentValue = singleDraft
     onPickerChange = (next) => setSingleDraft(next)
     extraTrackingRow = (
@@ -508,14 +508,14 @@ export default function AwarenessSurfacePanel() {
     )
     rightPaneTopBlocks = (
       <AwarenessHeader blurb={
-        <>Tracks who knows about <RelationshipLabelChip name={relationship.name?.trim() || 'this relationship'} />.</>
+        <>追踪谁知晓 <RelationshipLabelChip name={relationship.name?.trim() || '该关系'} />。</>
       } />
     )
   } else if (kind === 'knowledge' && knowledge) {
     pickerSurface = 'knowledge'
     pickerScale = ((knowledge.awareness_scale || 'full') === 'binary') ? SCALE_BINARY : SCALE_ALIAS
     pickerParentEntityId = null
-    pickerContext = { parentName: knowledge.name || 'this knowledge' }
+    pickerContext = { parentName: knowledge.name || '此知识' }
     currentValue = singleDraft
     onPickerChange = (next) => setSingleDraft(next)
     extraTrackingRow = (
@@ -526,7 +526,7 @@ export default function AwarenessSurfacePanel() {
     )
     rightPaneTopBlocks = (
       <AwarenessHeader blurb={
-        <>Tracks who knows about <span className="inline-flex items-center gap-1 align-middle"><KnowledgeIcon size={12} /><span style={{ color: KNOWLEDGE_COLOUR }}>{knowledge.name || 'this knowledge'}</span></span>.</>
+        <>追踪谁知晓 <span className="inline-flex items-center gap-1 align-middle"><KnowledgeIcon size={12} /><span style={{ color: KNOWLEDGE_COLOUR }}>{knowledge.name || '此知识'}</span></span>。</>
       } />
     )
   } else {
@@ -551,7 +551,7 @@ export default function AwarenessSurfacePanel() {
   } else if (kind === 'relationship') {
     contextSlotNode = (
       <>
-        <RelationshipLabelChip name={relationship?.name?.trim() || 'Relationship'} />
+        <RelationshipLabelChip name={relationship?.name?.trim() || '关系'} />
         {!isOriginAnchor && anchor?.nodeId && (
           <NodeBadge nodeId={anchor.nodeId} nodes={projectNodes} entityMap={entityMap} />
         )}
@@ -562,7 +562,7 @@ export default function AwarenessSurfacePanel() {
       <>
         <span className="inline-flex items-center gap-1">
           <KnowledgeIcon size={16} />
-          <span className="text-xs" style={{ color: KNOWLEDGE_COLOUR }}>{knowledge?.name || '(unnamed)'}</span>
+          <span className="text-xs" style={{ color: KNOWLEDGE_COLOUR }}>{knowledge?.name || '（未命名）'}</span>
         </span>
         {!isOriginAnchor && anchor?.nodeId && (
           <NodeBadge nodeId={anchor.nodeId} nodes={projectNodes} entityMap={entityMap} />
@@ -636,7 +636,7 @@ export default function AwarenessSurfacePanel() {
       rightPane={rightPane}
       saving={saving}
       onOk={handleOk}
-      emptyMessage={kind === 'attributes' ? 'No attributes' : kind === 'aliases' ? 'No aliases' : ''}
+      emptyMessage={kind === 'attributes' ? '暂无属性' : kind === 'aliases' ? '暂无别名' : ''}
     />
   )
 }

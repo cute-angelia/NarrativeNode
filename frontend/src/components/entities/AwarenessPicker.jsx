@@ -122,7 +122,7 @@ export default function AwarenessPicker({
   scale: scaleOverride = null,
   parentEntityId = null,
   extraExcludeIds = null,
-  label = 'Known by…',
+  label = '知晓者…',
   context = null,
   disabled = false,
   extraTrackingRow = null,
@@ -131,7 +131,7 @@ export default function AwarenessPicker({
   // Per-surface label for the "Track who knows this" toggle. Defaults to
   // the generic phrasing; surface call sites can pass a personalised
   // variant (e.g. `Track who knows ${entity.name}` for entity-existence).
-  trackToggleLabel = 'Track who knows this',
+  trackToggleLabel = '追踪谁知晓此项',
   // When true, suppress the picker's own toggle row (label + on/off
   // switch). The calling panel renders its own toggle elsewhere — used
   // by `KnownBySection` to host the toggle inside its collapsible
@@ -353,7 +353,7 @@ export default function AwarenessPicker({
           rel,
         )
       }
-      if (!name) name = 'Relationship'
+      if (!name) name = '关系'
       return <RelationshipLabelChip name={name} />
     }
     if (src.kind === 'attribute') {
@@ -364,11 +364,11 @@ export default function AwarenessPicker({
         <span className="inline-flex items-center gap-1">
           <EntityAvatar entity={ent} size={avatarPx} />
           <span className={`${obsTextCls} truncate max-w-[100px]`} style={{ color: colour }}>
-            {ent?.name || '(entity)'}
+            {ent?.name || '（实体）'}
           </span>
           <span className={`${obsSepCls} text-zinc-500`}>·</span>
           <span className={`${obsTextCls} text-zinc-300 truncate max-w-[100px]`}>
-            {attr?.name || '(attribute)'}
+            {attr?.name || '（属性）'}
           </span>
         </span>
       )
@@ -388,15 +388,20 @@ export default function AwarenessPicker({
               // entity / relationship / knowledge names don't get
               // clipped in narrow detail-panel headers — matches the
               // pattern KnownBySection uses for its standalone toggle.
-              const stacked = typeof trackToggleLabel === 'string' && trackToggleLabel.startsWith('Track who knows ')
-                ? trackToggleLabel.slice('Track who knows '.length)
-                : null
+              let stacked = null
+              if (typeof trackToggleLabel === 'string') {
+                if (trackToggleLabel.startsWith('追踪谁知晓 ')) {
+                  stacked = trackToggleLabel.slice('追踪谁知晓 '.length)
+                } else if (trackToggleLabel.startsWith('Track who knows ')) {
+                  stacked = trackToggleLabel.slice('Track who knows '.length)
+                }
+              }
               const baseCls = `text-[9px] select-none ${trackToggleDisabled ? 'text-zinc-600' : 'text-zinc-500'}`
               const titleAttr = trackToggleDisabled && trackToggleDisabledTitle ? trackToggleDisabledTitle : undefined
               if (stacked) {
                 return (
                   <span className={`flex flex-col items-end leading-tight ${baseCls}`} title={titleAttr}>
-                    <span className="whitespace-nowrap">Track who knows</span>
+                    <span className="whitespace-nowrap">追踪谁知晓</span>
                     <span className="whitespace-nowrap">{stacked}</span>
                   </span>
                 )
@@ -468,14 +473,14 @@ export default function AwarenessPicker({
                           type="button"
                           onClick={() => setAddGroupLevel(addOpen ? null : level)}
                           className="inline-flex items-center justify-center w-4 h-4 rounded text-[11px] leading-none bg-white/10 hover:bg-white/20 transition-colors flex-shrink-0"
-                          title={addOpen ? 'Close picker' : 'Add at this level'}
+                          title={addOpen ? '关闭选择器' : '在此等级添加'}
                         >{addOpen ? '✕' : '✚'}</button>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-1 items-center p-1.5 bg-zinc-900/40">
                       {totalCount === 0 && !addOpen && (
                         <span className="text-[9px] italic text-zinc-600 leading-tight">
-                          use ✚ above to add an entity; drag chips between levels to move them
+                          点击上方 ✚ 添加实体；在不同等级之间拖拽标签可调整认知等级
                         </span>
                       )}
                       {observersAtLevel.map((eid) => {
@@ -487,9 +492,9 @@ export default function AwarenessPicker({
                               draggable={!disabled}
                               onDragStart={(e) => handleDragStart(e, eid)}
                               className="inline-flex items-center gap-1 rounded px-1 py-0.5 border border-red-500/40 bg-red-500/10 text-[10px] text-red-300 cursor-grab"
-                              title="Entity no longer exists"
+                              title="该实体已不存在"
                             >
-                              (missing)
+                              （已缺失）
                               {!disabled && (
                                 <button onClick={() => handleRemove(eid)} className="text-zinc-500 hover:text-red-400 leading-none">×</button>
                               )}
@@ -513,7 +518,7 @@ export default function AwarenessPicker({
                               <button
                                 onClick={() => handleRemove(eid)}
                                 className="text-zinc-500 hover:text-red-400 leading-none ml-0.5"
-                                title="Remove from list"
+                                title="从列表中移除"
                               >×</button>
                             )}
                           </span>
@@ -532,7 +537,7 @@ export default function AwarenessPicker({
                             <button
                               onClick={() => handleRemoveSource(idx)}
                               className="text-zinc-500 hover:text-red-400 leading-none ml-0.5"
-                              title="Remove this source"
+                              title="移除此来源"
                             >×</button>
                           )}
                         </span>
@@ -558,7 +563,7 @@ export default function AwarenessPicker({
             <>
               <div className="flex flex-wrap gap-1">
                 {dictKeys.length === 0 && sources.length === 0 && (
-                  <span className="text-[10px] text-zinc-600 italic">No contributors yet.</span>
+                  <span className="text-[10px] text-zinc-600 italic">暂无知晓记录。</span>
                 )}
                 {dictKeys.map((eid) => {
                   const entity = getEntity(eid)
@@ -567,9 +572,9 @@ export default function AwarenessPicker({
                       <span
                         key={eid}
                         className="inline-flex items-center gap-1 rounded px-1 py-0.5 border border-red-500/40 bg-red-500/10 text-[10px] text-red-300"
-                        title="Entity no longer exists"
+                        title="该实体已不存在"
                       >
-                        (missing)
+                        （已缺失）
                         {!disabled && (
                           <button onClick={() => handleRemove(eid)} className="text-zinc-500 hover:text-red-400 leading-none">×</button>
                         )}
@@ -598,7 +603,7 @@ export default function AwarenessPicker({
                         <button
                           onClick={() => handleRemove(eid)}
                           className="text-zinc-500 hover:text-red-400 leading-none ml-0.5"
-                          title="Remove from list"
+                          title="从列表中移除"
                         >×</button>
                       )}
                     </span>
@@ -620,7 +625,7 @@ export default function AwarenessPicker({
                       <button
                         onClick={() => handleRemoveSource(idx)}
                         className="text-zinc-500 hover:text-red-400 leading-none ml-0.5"
-                        title="Remove this source"
+                        title="移除此来源"
                       >×</button>
                     )}
                   </span>
@@ -636,7 +641,7 @@ export default function AwarenessPicker({
                       data-help-region="awareness-picker:add_contributor"
                       className="text-[10px] text-accent-400 hover:text-accent-300"
                     >
-                      + Add…
+                      + 添加…
                     </button>
                   ) : (
                     <ContributorPickerPopover

@@ -106,13 +106,13 @@ export default function RelationshipSummaryHeader({
     if (relationship.membership_of) {
       const parent = getEntity(relationship.membership_of)
       return hasHierarchy
-        ? `${parent?.name || 'Unknown'} hierarchy`
-        : `${parent?.name || 'Unknown'} members`
+        ? `${parent?.name || '未知'} 层级`
+        : `${parent?.name || '未知'} 成员`
     }
     return null
   }, [relationship, getEntity, hasHierarchy])
 
-  const emptyLabel = participants.length === 0 && !resolvedName ? 'Relationship' : null
+  const emptyLabel = participants.length === 0 && !resolvedName ? '关系' : null
 
   const avatarSize = compact ? 16 : 24
 
@@ -138,13 +138,13 @@ export default function RelationshipSummaryHeader({
   const badges = (
     <div className="flex items-center gap-0.5 flex-shrink-0">
       {!isActive && (
-        <span className="text-[9px] text-red-400/70 bg-red-900/20 px-1 py-px rounded">ended</span>
+        <span className="text-[9px] text-red-400/70 bg-red-900/20 px-1 py-px rounded">已结束</span>
       )}
       {hasHierarchy && (
-        <span className="text-[9px] text-amber-400/70 bg-amber-900/20 px-1 py-px rounded">hierarchy</span>
+        <span className="text-[9px] text-amber-400/70 bg-amber-900/20 px-1 py-px rounded">层级</span>
       )}
       {isMembership && !hasHierarchy && (
-        <span className="text-[9px] text-violet-400/70 bg-violet-900/20 px-1 py-px rounded">members</span>
+        <span className="text-[9px] text-violet-400/70 bg-violet-900/20 px-1 py-px rounded">成员</span>
       )}
     </div>
   )

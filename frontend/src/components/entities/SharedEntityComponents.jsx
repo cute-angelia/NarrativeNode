@@ -1,6 +1,18 @@
 import { useState, useRef, useLayoutEffect } from 'react'
 import { ATTR_TYPE_COLOURS, ATTR_TYPE_LABELS, TYPE_ICONS } from '../../utils/entityHelpers'
+import { ATTRIBUTE_TYPE_LABELS, labelEntityType } from '../../utils/zhLabels'
 import ImageHoverPreview from '../ui/ImageHoverPreview'
+
+const ATTR_TYPE_ZH_LABELS = {
+  text: ATTRIBUTE_TYPE_LABELS.text,
+  file: ATTRIBUTE_TYPE_LABELS.media,
+  preset: ATTRIBUTE_TYPE_LABELS.preset,
+  text_list: ATTRIBUTE_TYPE_LABELS.text_list,
+  entity_list: ATTRIBUTE_TYPE_LABELS.entity_list,
+  number: '数值',
+  circumstance: '处境',
+  motivator: '动机',
+}
 
 // ── CollapsibleDescription (Phase 4.2) ──────────────────────────────────────────
 //
@@ -69,8 +81,8 @@ export function CollapsibleDescription({ text, clampLines = 2, footer = null, te
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v) }}
-              title={expanded ? 'Collapse' : 'Show full text'}
-              aria-label={expanded ? 'Collapse description' : 'Expand description'}
+              title={expanded ? '收起' : '显示全文'}
+              aria-label={expanded ? '收起描述' : '展开描述'}
               aria-expanded={expanded}
               className="flex-shrink-0 text-zinc-500 hover:text-zinc-200 transition-colors inline-flex items-center"
             >
@@ -138,8 +150,8 @@ export function ExpandableTextField({
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        title={expanded ? 'Collapse to a single line' : 'Expand to a resizable multi-line field'}
-        aria-label={expanded ? 'Collapse field' : 'Expand field'}
+        title={expanded ? '收起为单行' : '展开为可调整大小的多行文本框'}
+        aria-label={expanded ? '收起输入框' : '展开输入框'}
         aria-expanded={expanded}
         className="mt-0.5 flex-shrink-0 text-zinc-500 hover:text-zinc-200 transition-colors"
       >
@@ -157,12 +169,12 @@ export function ExpandableTextField({
 export function AttrTypeTag({ type, orphaned }) {
   if (type === 'preset' && orphaned) {
     return (
-      <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-red-900/60 text-red-300" title="The preset list this attribute referenced has been deleted. Create a new list with the same name to re-link.">
-        Orphaned Preset ⚠
+      <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-red-900/60 text-red-300" title="此属性引用的预设列表已被删除。请创建一个同名新列表以重新关联。">
+        失效预设 ⚠
       </span>
     )
   }
-  return <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${ATTR_TYPE_COLOURS[type] || ''}`}>{ATTR_TYPE_LABELS[type]}</span>
+  return <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${ATTR_TYPE_COLOURS[type] || ''}`}>{ATTR_TYPE_ZH_LABELS[type] || ATTR_TYPE_LABELS[type] || type}</span>
 }
 
 // ── FileAttrPreview ─────────────────────────────────────────────────────────────
@@ -227,7 +239,7 @@ export function FileAttrInput({ fileRef, onChange, compact, triggerRef }) {
         disabled={uploading}
         className={`text-xs ${compact ? 'text-zinc-500 hover:text-zinc-300' : 'text-accent-400 hover:text-accent-300'}`}
       >
-        {uploading ? 'Uploading…' : fileRef ? (compact ? 'Change…' : 'Change file…') : (compact ? 'Upload…' : 'Upload file…')}
+        {uploading ? '上传中…' : fileRef ? (compact ? '更换…' : '更换文件…') : (compact ? '上传…' : '上传文件…')}
       </button>
     </>
   )
@@ -239,10 +251,10 @@ export function FileAttrInput({ fileRef, onChange, compact, triggerRef }) {
 // in the sidebar where a change at this chain position needs to be indicated.
 
 export function ChangeBadge({ action }) {
-  if (action === 'add')    return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-green-400">✚ADDED</span>
-  if (action === 'remove') return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-red-400">⚊REMOVED</span>
-  if (action === 'modify') return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-amber-400">✱MODIFIED</span>
-  if (action === 'rename') return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-amber-400">✱RENAMED</span>
+  if (action === 'add')    return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-green-400">✚新增</span>
+  if (action === 'remove') return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-red-400">⚊移除</span>
+  if (action === 'modify') return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-amber-400">✱修改</span>
+  if (action === 'rename') return <span data-help-region="badge:change_indicator" className="text-[9px] font-semibold uppercase tracking-wide flex-shrink-0 text-amber-400">✱重命名</span>
   return null
 }
 
@@ -293,7 +305,7 @@ export function RelationshipRow({
               onClick={() => onNavigate?.(relatedEntity.id)}
               disabled={!onNavigate}
               className={`flex-shrink-0 self-stretch flex items-center ${isRemoved ? 'opacity-40' : ''} ${onNavigate ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
-              title={onNavigate ? `Navigate to ${relatedEntity.name}` : relatedEntity.name}
+              title={onNavigate ? `前往「${relatedEntity.name}」` : relatedEntity.name}
             >
               <img
                 src={`/api/project/assets/${assetName}`}
@@ -310,7 +322,7 @@ export function RelationshipRow({
             disabled={!onNavigate}
             className={`rounded-sm flex items-center justify-center flex-shrink-0 self-stretch text-[10px] ${isRemoved ? 'opacity-40' : ''} ${onNavigate ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
             style={{ width: 28, minHeight: 28, backgroundColor: colour + '22', border: `1.5px solid ${colour}` }}
-            title={onNavigate ? `Navigate to ${relatedEntity.name}` : relatedEntity.name}
+            title={onNavigate ? `前往「${relatedEntity.name}」` : relatedEntity.name}
           >
             {TYPE_ICONS[relatedEntity.type] || '?'}
           </button>
@@ -320,13 +332,13 @@ export function RelationshipRow({
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
           {/* Row 1: type label, change badge, undo/remove buttons */}
           <div className="flex items-center gap-1">
-            <span className="text-[9px] text-zinc-600 capitalize">{relatedEntity.type}</span>
+            <span className="text-[9px] text-zinc-600 capitalize">{labelEntityType(relatedEntity.type)}</span>
             {badgeAction && <ChangeBadge action={badgeAction} />}
             {isRemoved && onUndoRemove && (
               <button
                 onClick={onUndoRemove}
                 className="text-[9px] text-amber-500 hover:text-amber-300 flex-shrink-0"
-                title="Undo remove"
+                title="撤销移除"
               >
                 ↩
               </button>
@@ -335,7 +347,7 @@ export function RelationshipRow({
               <button
                 onClick={onRemove}
                 className="text-[11px] font-bold text-zinc-600 hover:text-red-400 opacity-0 group-hover:opacity-100 leading-none"
-                title={changeAction === 'add' ? 'Undo add' : 'Remove relationship'}
+                title={changeAction === 'add' ? '撤销添加' : '移除关系'}
               >
                 −
               </button>
@@ -349,21 +361,21 @@ export function RelationshipRow({
                 value={aliasOverride ?? ''}
                 onChange={(e) => onAliasOverrideChange(e.target.value === '' ? null : e.target.value)}
                 className={`flex-1 min-w-0 bg-zinc-800 border rounded px-1 py-0 text-xs focus:outline-none focus:border-accent-500 ${isStaleAlias ? 'border-amber-500 text-amber-400' : 'border-zinc-600 text-zinc-300'}`}
-                title={isStaleAlias ? `Alias "${aliasOverride}" no longer exists on ${relatedEntity.name}` : `Known as...`}
+                title={isStaleAlias ? `别名“${aliasOverride}”在「${relatedEntity.name}」上已不存在` : '显示为…'}
               >
                 <option value="">{relatedEntity.name}</option>
                 {aliases.map((a) => <option key={a} value={a}>{a}</option>)}
-                {isStaleAlias && <option value={aliasOverride}>{aliasOverride} (removed)</option>}
+                {isStaleAlias && <option value={aliasOverride}>{aliasOverride}（已移除）</option>}
               </select>
               {isStaleAlias && (
-                <span className="text-amber-500 flex-shrink-0 text-xs" title={`Alias "${aliasOverride}" no longer exists`}>⚠</span>
+                <span className="text-amber-500 flex-shrink-0 text-xs" title={`别名“${aliasOverride}”已不存在`}>⚠</span>
               )}
               {onNavigate && (
                 <button
                   type="button"
                   onClick={() => onNavigate(relatedEntity.id)}
                   className="flex-shrink-0 text-zinc-500 hover:text-accent-400 text-xs leading-none"
-                  title={`Navigate to ${relatedEntity.name}`}
+                  title={`前往「${relatedEntity.name}」`}
                 >
                   →
                 </button>
@@ -374,18 +386,18 @@ export function RelationshipRow({
               type="button"
               onClick={() => onNavigate(relatedEntity.id)}
               className={`text-xs text-left leading-tight ${isRemoved ? 'line-through text-zinc-600' : 'text-zinc-300 hover:text-accent-300'}`}
-              title={`Navigate to ${relatedEntity.name}`}
+              title={`前往「${relatedEntity.name}」`}
             >
               <span className="block truncate">{aliasOverride ?? relatedEntity.name}</span>
               {aliasOverride != null && !isRemoved && (
-                <span className="block text-[9px] italic truncate" style={{ color: colour }}>alias of {relatedEntity.name}</span>
+                <span className="block text-[9px] italic truncate" style={{ color: colour }}>「{relatedEntity.name}」的别名</span>
               )}
             </button>
           ) : (
             <span className={`text-xs leading-tight ${isRemoved ? 'line-through text-zinc-600' : 'text-zinc-300'}`}>
               <span className="block truncate">{aliasOverride ?? relatedEntity.name}</span>
               {aliasOverride != null && !isRemoved && (
-                <span className="block text-[9px] italic truncate" style={{ color: colour }}>alias of {relatedEntity.name}</span>
+                <span className="block text-[9px] italic truncate" style={{ color: colour }}>「{relatedEntity.name}」的别名</span>
               )}
             </span>
           )}
@@ -395,7 +407,7 @@ export function RelationshipRow({
         <div className="flex items-center gap-1">
           <input
             className="w-full bg-zinc-800 border border-zinc-600 rounded px-2 py-0.5 text-xs text-zinc-400 focus:outline-none focus:border-accent-500 placeholder:text-zinc-700"
-            placeholder={`${entityName}'s perspective…`}
+            placeholder={`${entityName}对此关系的看法…`}
             value={description}
             onChange={(e) => onDescriptionChange(e.target.value)}
           />
@@ -403,14 +415,14 @@ export function RelationshipRow({
             <button
               onClick={onClearDescOverride}
               className="text-[11px] font-bold text-zinc-600 hover:text-red-400 flex-shrink-0 leading-none"
-              title="Clear description override"
+              title="清除描述覆盖"
             >
               −
             </button>
           )}
         </div>
       )}
-      {isRemoved && <p className="text-[9px] text-red-400 italic">Removed at this scene</p>}
+      {isRemoved && <p className="text-[9px] text-red-400 italic">已在此场景移除</p>}
     </div>
   )
 }

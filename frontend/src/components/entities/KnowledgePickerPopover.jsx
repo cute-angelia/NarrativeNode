@@ -44,12 +44,12 @@ export default function KnowledgePickerPopover({ allKnowledges, excludeIds, onPi
           autoFocus
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search knowledges…"
+          placeholder="搜索知识…"
           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
         />
         <div className="max-h-32 overflow-y-auto space-y-0.5">
           {filtered.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No matches.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">无匹配项。</p>
           )}
           {filtered.map((k) => {
             const colour    = k.colour || '#c9a876'
@@ -59,12 +59,12 @@ export default function KnowledgePickerPopover({ allKnowledges, excludeIds, onPi
             // resolvable without chain context; show "(ref)" as a hint.
             let countLabel
             if (k.awareness && typeof k.awareness === 'object' && 'relationship_id' in k.awareness) {
-              countLabel = '(ref)'
+              countLabel = '(关联)'
             } else if (k.awareness && typeof k.awareness === 'object') {
               const positives = Object.values(k.awareness).filter((v) => typeof v === 'number' && v > 0).length
-              countLabel = `(${positives} known)`
+              countLabel = `(${positives} 人知晓)`
             } else {
-              countLabel = '(0 known)'
+              countLabel = '(0 人知晓)'
             }
             return (
               <button
@@ -87,7 +87,7 @@ export default function KnowledgePickerPopover({ allKnowledges, excludeIds, onPi
                   </span>
                 </ImageHoverPreview>
                 <span className="text-[10px] text-zinc-200 truncate flex-1">
-                  {k.name || <em className="text-zinc-500">(unnamed)</em>}
+                  {k.name || <em className="text-zinc-500">(未命名)</em>}
                 </span>
                 <span className="text-[9px] text-zinc-500 flex-shrink-0">{countLabel}</span>
                 <KnowledgeIcon size={10} />
@@ -101,7 +101,7 @@ export default function KnowledgePickerPopover({ allKnowledges, excludeIds, onPi
           onClick={onClose}
           className="w-full text-[9px] text-zinc-500 hover:text-zinc-300 text-center"
         >
-          Close picker
+          关闭选择器
         </button>
       </div>
     </div>

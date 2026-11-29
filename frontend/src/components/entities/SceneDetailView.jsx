@@ -28,15 +28,16 @@ import { useStoryOrder, storyOrderNodesEqual, storyOrderEdgesEqual } from '../..
 import KnowledgePickerPopover from './KnowledgePickerPopover'
 import { KNOWLEDGE_COLOUR, RelationshipLabelStack, RelationshipIcon } from '../ui/IdentityBadges'
 import { buildDeleteRelationshipMessage } from '../ui/popupMessages'
+import { ENTITY_TYPE_LABELS } from '../../utils/zhLabels'
 
 const EMPTY_CHAPTERS = []
 
 const SCENE_BUCKET_LABELS = {
-  characters: 'Characters',
-  locations: 'Locations',
-  items: 'Items',
-  factions: 'Factions',
-  customs: 'Custom',
+  characters: ENTITY_TYPE_LABELS.character,
+  locations: ENTITY_TYPE_LABELS.location,
+  items: ENTITY_TYPE_LABELS.item,
+  factions: ENTITY_TYPE_LABELS.faction,
+  customs: ENTITY_TYPE_LABELS.custom,
 }
 
 // ── EntityAvatar — small profile image or type icon ───────────────────────────
@@ -135,6 +136,8 @@ function SceneDetailView() {
   // don't render a stray line when the row itself is hidden.
   const timeTrackingEnabledForDivider = useProjectStore((s) => s.story?.time_tracking_enabled === true)
   const storyChapters       = useProjectStore((s) => s.story?.chapters || EMPTY_CHAPTERS)
+  const rawChapterLabel     = useProjectStore((s) => s.story?.chapter_label)
+  const defaultChapterTerm  = (!rawChapterLabel || rawChapterLabel === 'Chapter') ? '章节' : rawChapterLabel
   const chapterMemberOpts   = useChapterMemberOpts()
   const updateNodeData      = useProjectStore((s) => s.updateNodeData)
   const allRelationships     = useProjectStore((s) => s.relationships)
@@ -289,8 +292,8 @@ function SceneDetailView() {
     const idx = storyChapters.findIndex((c) => c.id === chapterId)
     if (idx < 0) return null
     const c = storyChapters[idx]
-    return c.title || `Chapter ${idx + 1}`
-  }, [node, storyChapters, chapterMemberOpts])
+    return c.title || `${defaultChapterTerm} ${idx + 1}`
+  }, [node, storyChapters, chapterMemberOpts, defaultChapterTerm])
 
   const nodeTitle = node?.data?.title || ''
   const nodeDescription = node?.data?.description || ''
@@ -409,7 +412,7 @@ function SceneDetailView() {
     setDescHeight(DEFAULT_DESC_HEIGHT)
   }, [nodeId])
 
-  if (!node) return <div className="p-3 text-xs text-zinc-600 italic">No scene selected.</div>
+  if (!node) return <div className="p-3 text-xs text-zinc-600 italic">未选中场景。</div>
 
   const allRefs = ENTITY_BUCKETS.flatMap((b) => node.data[b] || [])
 
@@ -432,8 +435,8 @@ function SceneDetailView() {
       <DetailPanelNavBar
         contextBadge={
           <span className="flex items-center gap-1 bg-purple-900/30 px-1.5 py-0.5 rounded min-w-0">
-            <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">SCENE</span>
-            <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: {node?.data?.title || 'Scene'}</span>
+            <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">场景</span>
+            <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: {node?.data?.title || '场景'}</span>
           </span>
         }
         chapterLabel={chapterLabel}
@@ -470,13 +473,13 @@ function SceneDetailView() {
            below the identity row, matching the layout in every other
            detail panel. */
         <DetailPanelIdentityHeader
-          typeLabel="SCENE"
+          typeLabel="场景"
           nameSlot={editingTitle ? (
             <input
               ref={titleInputRef}
               className="text-sm font-medium text-zinc-100 leading-tight w-36 bg-transparent border-b border-accent-500 focus:outline-none"
               value={localTitle}
-              placeholder="Untitled"
+              placeholder="未命名"
               onChange={(e) => setLocalTitle(e.target.value)}
               onBlur={(e) => { commitTitle(e.target.value); setEditingTitle(false) }}
               onKeyDown={(e) => {
@@ -488,16 +491,16 @@ function SceneDetailView() {
             <div
               className="text-sm font-medium text-zinc-100 leading-tight truncate min-w-0 cursor-text hover:opacity-75"
               onClick={() => setEditingTitle(true)}
-              title="Click to edit title"
+              title="点击编辑标题"
             >
-              {localTitle || <span className="text-zinc-600 italic">Untitled</span>}
+              {localTitle || <span className="text-zinc-600 italic">未命名</span>}
             </div>
           )}
           cornerAction={
             <AttachToChatButton
               kind="scene"
               id={nodeId}
-              title="Add this scene as context to the open conversation"
+              title="将此场景作为上下文添加到当前打开的会话"
             />
           }
         />
@@ -508,6 +511,7 @@ function SceneDetailView() {
             tabs={SCENE_SUB_TABS}
             active={subTab}
             onChange={setStoreSubTab}
+            labelFor={(t) => ({ details: '详情', circumstances: '处境', changes: '变更' }[t] || t)}
           />
         </div>
       )}
@@ -524,7 +528,7 @@ function SceneDetailView() {
             value={localDescription}
             onChange={setLocalDescription}
             onBlur={(e) => commitDescription(e.target.value)}
-            placeholder="Scene description..."
+            placeholder="场景描述…"
             resize="none"
             textareaStyle={{ height: descHeight }}
             containerClassName=""
@@ -572,7 +576,7 @@ function SceneDetailView() {
         {/* Entity chip list, grouped by type with subtle section headers */}
         <div className="p-2" data-help-region="detail-scene:details_entities">
           {allRefs.length === 0 ? (
-            <div className="text-xs text-zinc-600 italic p-2">No entities in this scene.</div>
+            <div className="text-xs text-zinc-600 italic p-2">此场景暂无实体。</div>
           ) : (
             ENTITY_BUCKETS
               .map((bucket) => [bucket, node.data[bucket] || []])
@@ -593,12 +597,12 @@ function SceneDetailView() {
 
         {/* Relationships section — all relationships whose participants include an entity in this scene */}
         <div className="p-2 border-t border-zinc-800 mt-1" data-help-region="detail-scene:details_relationships">
-          <div className="text-[9px] text-zinc-500 uppercase tracking-wider mb-1">Relationships</div>
+          <div className="text-[9px] text-zinc-500 uppercase tracking-wider mb-1">关系</div>
           {showCreateRel && (
             <div className="mb-2 flex gap-1">
               <input
                 className="flex-1 bg-zinc-800 border border-zinc-600 rounded px-2 py-0.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-accent-500"
-                placeholder="Relationship name (optional)..."
+                placeholder="关系名称（可选）…"
                 value={newRelName}
                 onChange={(e) => setNewRelName(e.target.value)}
                 onKeyDown={(e) => {
@@ -620,7 +624,7 @@ function SceneDetailView() {
             </div>
           )}
           {sceneRelationships.length === 0 && !showCreateRel ? (
-            <div className="text-xs text-zinc-600 italic">No relationships involve entities in this scene. Wire entity chips together or use + Add Relationship below.</div>
+            <div className="text-xs text-zinc-600 italic">暂无与本场景实体相关的关系。可将实体卡相互连线，或点击下方「+ 添加关系」。</div>
           ) : (
             sceneRelationships.map((rel) => {
               // History-only: derive participants from `join` events.
@@ -638,7 +642,7 @@ function SceneDetailView() {
               const relLabel = rel.name
                 || (pts.length > 0
                   ? participantsFallbackLabel(pts, getPanelEntity, 3, rel, resolveNameHere)
-                  : '(no participants)')
+                  : '（无参与者）')
               const hasNoParticipants = pts.length === 0
               const modifiedHere = (relationshipsByScene[nodeId] || new Set()).has(rel.id)
               return (
@@ -650,7 +654,7 @@ function SceneDetailView() {
                   <RelationshipIcon size={11} />
                   <span className="flex-1 min-w-0 text-[10px]" title={relLabel}>
                     {hasNoParticipants
-                      ? (rel.name || '(no participants)')
+                      ? (rel.name || '（无参与者）')
                       : (
                         <RelationshipLabelStack
                           name={rel.name}
@@ -688,17 +692,17 @@ function SceneDetailView() {
                     {pts.length > 4 && <span className="text-[9px] text-zinc-500 pl-0.5">+{pts.length - 4}</span>}
                   </div>
                   {modifiedHere && (
-                    <span className="text-[8px] text-amber-400/70 flex-shrink-0" title="Modified at this scene">✱</span>
+                    <span className="text-[8px] text-amber-400/70 flex-shrink-0" title="在此场景有变更">✱</span>
                   )}
                   {/* Delete button */}
                   <button
                     className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-red-400 text-[10px] flex-shrink-0 transition-opacity nodrag"
-                    title="Delete relationship"
+                    title="删除关系"
                     onClick={async () => {
                       const ok = await confirm({
-                        title: 'Delete relationship',
+                        title: '删除关系',
                         message: buildDeleteRelationshipMessage({ rel, getEntity: getPanelEntity, resolveName: resolveNameHere }),
-                        buttons: [{ label: 'Delete', value: 'delete', style: 'danger' }, { label: 'Cancel', value: 'cancel', style: 'default' }],
+                        buttons: [{ label: '删除', value: 'delete', style: 'danger' }, { label: '取消', value: 'cancel', style: 'default' }],
                       })
                       if (ok === 'delete') deleteObject('relationship', rel.id)
                     }}
@@ -712,7 +716,7 @@ function SceneDetailView() {
               onClick={() => setShowCreateRel(true)}
               className="w-full text-[9px] text-accent-400/70 hover:text-accent-300 py-1 border border-dashed border-zinc-700 hover:border-zinc-500 rounded transition-colors mt-1"
             >
-              + Add Relationship
+              + 添加关系
             </button>
           )}
         </div>
@@ -724,10 +728,10 @@ function SceneDetailView() {
             Knowledge" inline form below that spawns a brand-new
             Knowledge and anchors it here in one action. */}
         <div className="p-2 border-t border-zinc-800 mt-1" data-help-region="detail-scene:details_knowledge">
-          <div className="text-[9px] uppercase tracking-wider mb-1" style={{ color: `${KNOWLEDGE_COLOUR}b3` }}>Knowledge</div>
+          <div className="text-[9px] uppercase tracking-wider mb-1" style={{ color: `${KNOWLEDGE_COLOUR}b3` }}>知识</div>
 
           {sceneKnowledges.length === 0 && !knowledgePickerOpen && !showCreateKnowledge ? (
-            <div className="text-xs text-zinc-600 italic">No knowledges anchored to this scene yet. Use + Add Knowledge below.</div>
+            <div className="text-xs text-zinc-600 italic">此场景暂未关联知识条目。请使用下方「+ 添加知识」。</div>
           ) : (
             sceneKnowledges.map((k) => {
               const colour = k.colour || KNOWLEDGE_COLOUR
@@ -748,12 +752,12 @@ function SceneDetailView() {
                       <span style={{ fontSize: 9, lineHeight: 1 }}>📜</span>
                     )}
                   </span>
-                  <span className="flex-1 min-w-0 text-[10px] truncate" style={{ color: colour }} title={k.name || '(unnamed)'}>
-                    {k.name || <em className="text-zinc-600">(unnamed)</em>}
+                  <span className="flex-1 min-w-0 text-[10px] truncate" style={{ color: colour }} title={k.name || '（未命名）'}>
+                    {k.name || <em className="text-zinc-600">（未命名）</em>}
                   </span>
                   <button
                     className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-red-400 text-[12px] font-bold leading-none flex-shrink-0 transition-opacity nodrag"
-                    title="Remove from this scene (strips manual anchor)"
+                    title="从此场景移除（清除手动锚点）"
                     onClick={(e) => {
                       e.stopPropagation()
                       removeKnowledgeManualAnchor(k.id, nodeId)
@@ -797,7 +801,7 @@ function SceneDetailView() {
               <div className="mt-1 flex gap-1">
                 <input
                   className="flex-1 bg-zinc-800 border border-zinc-600 rounded px-2 py-0.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none"
-                  placeholder="New knowledge name..."
+                  placeholder="新知识名称…"
                   value={newKnowledgeName}
                   onChange={(e) => setNewKnowledgeName(e.target.value)}
                   onKeyDown={(e) => {
@@ -823,15 +827,15 @@ function SceneDetailView() {
                 className="flex-1 text-[9px] py-1 border border-dashed rounded transition-colors"
                 style={{ color: `${KNOWLEDGE_COLOUR}cc`, borderColor: `${KNOWLEDGE_COLOUR}44` }}
               >
-                + Add Knowledge
+                + 添加知识
               </button>
               <button
                 onClick={() => setShowCreateKnowledge(true)}
                 className="flex-1 text-[9px] py-1 border border-dashed rounded transition-colors"
                 style={{ color: `${KNOWLEDGE_COLOUR}cc`, borderColor: `${KNOWLEDGE_COLOUR}44` }}
-                title="Create a new Knowledge and anchor it to this scene"
+                title="创建新知识并锚定到此场景"
               >
-                + New Knowledge
+                + 新建知识
               </button>
             </div>
           )}
@@ -844,7 +848,7 @@ function SceneDetailView() {
             onClick={() => rightSidebarOpen ? closeRightSidebar() : openRightSidebar(nodeId)}
             className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
           >
-            ✎ Scene Content
+            ✎ 场景正文
           </button>
         </div>
         {/* Panel-level draft Save / Discard bar (shared shell-draft hook).

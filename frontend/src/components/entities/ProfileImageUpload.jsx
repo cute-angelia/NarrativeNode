@@ -66,7 +66,7 @@ export default function ProfileImageUpload({ fileRef, entityType, entityColour, 
       setShowCrop(false)
       setRawSrc(null)
     } catch {
-      setError('Upload failed.')
+      setError('上传失败。')
     } finally {
       setUploading(false)
     }
@@ -90,7 +90,7 @@ export default function ProfileImageUpload({ fileRef, entityType, entityColour, 
         {imgSrc ? (
           <img
             src={imgSrc}
-            alt="Profile"
+            alt="头像"
             className={sizeClass}
             style={{ ...sizeStyle, border: `2px solid ${entityColour || '#888888'}` }}
           />
@@ -105,9 +105,9 @@ export default function ProfileImageUpload({ fileRef, entityType, entityColour, 
             onClick={() => fileInputRef.current?.click()}
             className="absolute inset-0 flex items-center justify-center rounded-sm bg-black/50 opacity-0 hover:opacity-100 transition-opacity text-white font-medium"
             style={{ fontSize: Math.max(9, size * 0.17) }}
-            title="Upload profile image"
+            title="上传头像"
           >
-            {imgSrc ? 'Change' : 'Upload'}
+            {imgSrc ? '更换' : '上传'}
           </button>
         )}
       </div>
@@ -115,13 +115,13 @@ export default function ProfileImageUpload({ fileRef, entityType, entityColour, 
       {/* Label + upload button (hidden in compact mode) */}
       {!readOnly && !compact && (
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-zinc-400">Profile Image</span>
+          <span className="text-xs text-zinc-400">头像</span>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             className="text-xs text-accent-400 hover:text-accent-300 text-left"
           >
-            {imgSrc ? 'Change image…' : 'Upload image…'}
+            {imgSrc ? '更换图片…' : '上传图片…'}
           </button>
           {error && <span className="text-xs text-red-400">{error}</span>}
         </div>
@@ -141,7 +141,7 @@ export default function ProfileImageUpload({ fileRef, entityType, entityColour, 
           onConfirm={handleCropConfirm}
           onCancel={handleCancelCrop}
           busy={uploading}
-          title="Crop Profile Image"
+          title="裁剪头像"
         />
       )}
     </div>

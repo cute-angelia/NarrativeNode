@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_PLURAL_LABELS, labelEntityType } from '../../utils/zhLabels'
 import { EntityAvatar } from '../ui/IdentityBadges'
 
 /**
@@ -47,12 +48,12 @@ export default function EntityPickerPopover({ allEntities, excludeIds, onPick, o
   // subtype — it's not selectable here (entity pickers pick Entities only).
   // Use `<KnowledgePickerPopover>` for Knowledge selection surfaces.
   const TYPES = [
-    { key: 'all',       icon: '⊕',                  label: 'All entity types' },
-    { key: 'character', icon: TYPE_ICONS.character, label: 'Characters' },
-    { key: 'location',  icon: TYPE_ICONS.location,  label: 'Locations' },
-    { key: 'item',      icon: TYPE_ICONS.item,      label: 'Items' },
-    { key: 'faction',   icon: TYPE_ICONS.faction,   label: 'Factions' },
-    { key: 'custom',    icon: TYPE_ICONS.custom,    label: 'Custom entities' },
+    { key: 'all',       icon: '⊕',                  label: '全部实体类型' },
+    { key: 'character', icon: TYPE_ICONS.character, label: ENTITY_TYPE_PLURAL_LABELS.character },
+    { key: 'location',  icon: TYPE_ICONS.location,  label: ENTITY_TYPE_PLURAL_LABELS.location },
+    { key: 'item',      icon: TYPE_ICONS.item,      label: ENTITY_TYPE_PLURAL_LABELS.item },
+    { key: 'faction',   icon: TYPE_ICONS.faction,   label: ENTITY_TYPE_PLURAL_LABELS.faction },
+    { key: 'custom',    icon: TYPE_ICONS.custom,    label: ENTITY_TYPE_PLURAL_LABELS.custom },
   ]
 
   return (
@@ -88,12 +89,12 @@ export default function EntityPickerPopover({ allEntities, excludeIds, onPick, o
           autoFocus
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search…"
+          placeholder="搜索…"
           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
         />
         <div className="max-h-32 overflow-y-auto space-y-0.5">
           {filtered.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No matches.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">无匹配项。</p>
           )}
           {filtered.map((e) => (
             <button
@@ -105,7 +106,7 @@ export default function EntityPickerPopover({ allEntities, excludeIds, onPick, o
             >
               <EntityAvatar entity={e} size={16} />
               <span className="text-[10px] text-zinc-200 truncate flex-1">{e.name}</span>
-              <span className="text-[10px] flex-shrink-0" title={e.type}>{TYPE_ICONS[e.type] || '?'}</span>
+              <span className="text-[10px] flex-shrink-0" title={labelEntityType(e.type)}>{TYPE_ICONS[e.type] || '?'}</span>
             </button>
           ))}
         </div>
@@ -115,7 +116,7 @@ export default function EntityPickerPopover({ allEntities, excludeIds, onPick, o
           onClick={onClose}
           className="w-full text-[9px] text-zinc-500 hover:text-zinc-300 text-center"
         >
-          Close picker
+          关闭选择器
         </button>
       </div>
     </div>

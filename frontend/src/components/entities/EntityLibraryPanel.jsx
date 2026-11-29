@@ -31,14 +31,15 @@ import { getOrComputeStoryOrderFromStore } from '../../hooks/useStoryOrder'
 import { nodesStructurallyEqual } from '../../hooks/useAlerts'
 import { useStoreWithEqualityFn } from 'zustand/traditional'
 import useLibraryReorder from '../../hooks/useLibraryReorder'
+import { ENTITY_TYPE_LABELS } from '../../utils/zhLabels'
 
 const ENTITY_TABS = [
-  { key: 'character', label: 'Characters', plural: 'characters' },
-  { key: 'location', label: 'Locations', plural: 'locations' },
-  { key: 'item', label: 'Items', plural: 'items' },
-  { key: 'faction', label: 'Factions', plural: 'factions' },
-  { key: 'custom', label: 'Custom', plural: 'customs' },
-  { key: 'knowledge', label: 'Knowledge', plural: 'knowledges' },
+  { key: 'character', label: '角色', singleLabel: ENTITY_TYPE_LABELS.character, plural: 'characters' },
+  { key: 'location', label: '地点', singleLabel: ENTITY_TYPE_LABELS.location, plural: 'locations' },
+  { key: 'item', label: '物品', singleLabel: ENTITY_TYPE_LABELS.item, plural: 'items' },
+  { key: 'faction', label: '阵营', singleLabel: ENTITY_TYPE_LABELS.faction, plural: 'factions' },
+  { key: 'custom', label: '自定义', singleLabel: '自定义实体', plural: 'customs' },
+  { key: 'knowledge', label: '知识', singleLabel: '知识', plural: 'knowledges' },
 ]
 
 function EntityItem({ entity, nodes, onEdit, onDelete, onLocate, onAddOriginNode, isUninstantiated, onDragStart, onDragOver, onDrop, onDragEnd, isDragOver, isDragOverAtEnd }) {
@@ -115,7 +116,7 @@ function EntityItem({ entity, nodes, onEdit, onDelete, onLocate, onAddOriginNode
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
         onClick={(e) => e.stopPropagation()}
-        title="Drag to reorder"
+        title="拖拽以调整顺序"
         style={{ fontSize: 9 }}
       >⠿</span>
 
@@ -143,7 +144,7 @@ function EntityItem({ entity, nodes, onEdit, onDelete, onLocate, onAddOriginNode
       {isUninstantiated && (
         <span
           className="text-red-400 flex-shrink-0 text-[10px] leading-none"
-          title="No origin node on canvas"
+          title="画布上尚无初始节点"
         >∅</span>
       )}
 
@@ -152,13 +153,13 @@ function EntityItem({ entity, nodes, onEdit, onDelete, onLocate, onAddOriginNode
         <button
           className="text-zinc-600 hover:text-green-400 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] leading-none"
           onClick={(e) => { e.stopPropagation(); onAddOriginNode(entity) }}
-          title="Add origin node to canvas"
+          title="向画布添加初始节点"
         >⊕</button>
       ) : (
         <button
           className="w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded"
           onClick={(e) => { e.stopPropagation(); onLocate(entity.id) }}
-          title="Centre canvas on this node"
+          title="将画布居中定位到此节点"
         >👁</button>
       )}
 
@@ -179,7 +180,7 @@ function EntityItem({ entity, nodes, onEdit, onDelete, onLocate, onAddOriginNode
       <button
         className="w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-red-400 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded"
         onClick={(e) => { e.stopPropagation(); onDelete(entity) }}
-        title="Delete entity"
+        title="删除实体"
       >×</button>
     </div>
   )
@@ -215,7 +216,7 @@ function DividerItem({ divider, onTitleChange, onRemove, onDragStart, onDragOver
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
         style={{ fontSize: 9 }}
-        title="Drag to reorder"
+        title="拖拽以调整顺序"
       >⠿</span>
       <div className="flex-1 border-t border-zinc-600 my-1" />
       {editing ? (
@@ -226,7 +227,7 @@ function DividerItem({ divider, onTitleChange, onRemove, onDragStart, onDragOver
           onBlur={commitTitle}
           onKeyDown={(e) => { if (e.key === 'Enter') commitTitle(); if (e.key === 'Escape') setEditing(false) }}
           className="bg-transparent text-[9px] text-zinc-400 focus:outline-none w-16 text-right"
-          placeholder="Label..."
+          placeholder="标签名称..."
         />
       ) : (
         <span
@@ -234,7 +235,7 @@ function DividerItem({ divider, onTitleChange, onRemove, onDragStart, onDragOver
             divider.title ? 'text-zinc-500' : 'text-zinc-500 opacity-0 group-hover/divider:opacity-100 transition-opacity'
           }`}
           onClick={() => setEditing(true)}
-          title={divider.title || 'Click to add label'}
+          title={divider.title || '点击添加标签名'}
         >
           {divider.title || '...'}
         </span>
@@ -242,7 +243,7 @@ function DividerItem({ divider, onTitleChange, onRemove, onDragStart, onDragOver
       <button
         className="text-zinc-700 hover:text-red-400 opacity-0 group-hover/divider:opacity-100 transition-opacity flex-shrink-0 text-[9px]"
         onClick={onRemove}
-        title="Remove divider"
+        title="移除分隔线"
       >×</button>
     </div>
   )
@@ -407,7 +408,7 @@ function CustomsByCategoryView({
             onClick={() => setShowAddCat(true)}
             className="w-full px-2 py-1.5 text-xs rounded bg-zinc-800/60 hover:bg-zinc-800 border border-zinc-700 hover:border-accent-500/60 text-zinc-300 hover:text-accent-300 transition-colors"
           >
-            + Add Category
+            + 添加分类
           </button>
         ) : (
           <div className="flex flex-col gap-1 border border-zinc-700 rounded bg-zinc-900/40 p-2">
@@ -416,25 +417,25 @@ function CustomsByCategoryView({
               value={addName}
               onChange={e => setAddName(e.target.value)}
               onKeyDown={e => { e.stopPropagation(); if (e.key === 'Enter') handleAddCat() }}
-              placeholder="Category name…"
+              placeholder="分类名称…"
               className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
             />
             <input
               value={addDesc}
               onChange={e => setAddDesc(e.target.value)}
               onKeyDown={e => e.stopPropagation()}
-              placeholder="Description (optional)"
+              placeholder="描述（可选）"
               className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
             />
             <div className="flex items-center gap-1">
-              <span className="text-xs text-zinc-500 whitespace-nowrap">Colour</span>
+              <span className="text-xs text-zinc-500 whitespace-nowrap">颜色</span>
               <button
                 type="button"
                 ref={addColourAnchorRef}
                 onClick={() => setAddColourPickerOpen(o => !o)}
                 className="w-7 h-6 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                 style={{ background: addColour }}
-                aria-label={`Colour: ${addColour}. Click to open picker.`}
+                aria-label={`颜色：${addColour}。点击打开颜色选择器。`}
               />
               <EntityColorPicker
                 value={addColour}
@@ -452,7 +453,7 @@ function CustomsByCategoryView({
               />
             </div>
             <div className="flex gap-1">
-              <button onClick={handleAddCat} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">Add</button>
+              <button onClick={handleAddCat} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">添加</button>
               <button onClick={() => setShowAddCat(false)} className="text-xs text-zinc-400 hover:text-zinc-200 px-2">✕</button>
             </div>
           </div>
@@ -496,18 +497,18 @@ function CustomsByCategoryView({
                   value={editDesc}
                   onChange={e => setEditDesc(e.target.value)}
                   onKeyDown={e => e.stopPropagation()}
-                  placeholder="Description (optional)"
+                  placeholder="描述（可选）"
                   className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                 />
                 <div className="flex items-center gap-1">
-                  <span className="text-xs text-zinc-500 whitespace-nowrap">Colour</span>
+                  <span className="text-xs text-zinc-500 whitespace-nowrap">颜色</span>
                   <button
                     type="button"
                     ref={editColourAnchorRef}
                     onClick={() => setEditColourPickerOpen(o => !o)}
                     className="w-7 h-6 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                     style={{ background: editColour }}
-                    aria-label={`Colour: ${editColour}. Click to open picker.`}
+                    aria-label={`颜色：${editColour}。点击打开颜色选择器。`}
                   />
                   <EntityColorPicker
                     value={editColour}
@@ -525,7 +526,7 @@ function CustomsByCategoryView({
                   />
                 </div>
                 <div className="flex gap-1">
-                  <button onClick={saveEditCat} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">Save</button>
+                  <button onClick={saveEditCat} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">保存</button>
                   <button onClick={() => setEditingCatId(null)} className="text-xs text-zinc-400 hover:text-zinc-200 px-2">✕</button>
                 </div>
               </div>
@@ -577,7 +578,7 @@ function CustomsByCategoryView({
                 <span className="text-zinc-500 text-[10px] flex-shrink-0 w-3 leading-none">{isCollapsed ? '▸' : '▾'}</span>
                 <span
                   className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-[10px] leading-none"
-                  title="Drag to reorder this category"
+                  title="拖拽以调整此分类顺序"
                   {...gripProps}
                   onClick={(e) => e.stopPropagation()}
                 >⋮⋮</span>
@@ -587,12 +588,12 @@ function CustomsByCategoryView({
                 <button
                   onClick={(e) => { e.stopPropagation(); startEditCat(cat) }}
                   className="text-zinc-500 hover:text-zinc-300 text-xs opacity-0 group-hover:opacity-100"
-                  title="Edit category"
+                  title="编辑分类"
                 >✎</button>
                 <button
                   onClick={(e) => { e.stopPropagation(); onDeleteCategory(cat.id) }}
                   className="text-zinc-500 hover:text-red-400 text-xs opacity-0 group-hover:opacity-100"
-                  title="Delete category"
+                  title="删除分类"
                 >✕</button>
               </div>
               {!isCollapsed && (
@@ -627,7 +628,7 @@ function CustomsByCategoryView({
                       />
                     ))
                   ) : (
-                    <p className="pl-2 pr-3 py-1 text-[10px] text-zinc-600 italic">(empty)</p>
+                    <p className="pl-2 pr-3 py-1 text-[10px] text-zinc-600 italic">（空）</p>
                   )}
                 </div>
               )}
@@ -655,7 +656,7 @@ function CustomsByCategoryView({
               <div className="flex items-center gap-1.5 px-3 py-1">
                 <span className="text-zinc-500 text-[10px] flex-shrink-0 w-3 leading-none">▾</span>
                 <span className="w-2 h-2 rounded-full flex-shrink-0 bg-zinc-600" />
-                <span className="flex-1 text-xs text-zinc-500 italic truncate">Uncategorised</span>
+                <span className="flex-1 text-xs text-zinc-500 italic truncate">未分类</span>
                 <span className="text-[10px] text-zinc-500 flex-shrink-0">({grouped.uncategorised.length})</span>
               </div>
               <div className="pl-4 py-0.5 space-y-0.5">
@@ -676,7 +677,7 @@ function CustomsByCategoryView({
           )
         })()}
         {categories.length === 0 && grouped.uncategorised.length === 0 && (
-          <p className="px-3 py-2 text-xs text-zinc-600 italic">No categories yet. Click + Add Category to start.</p>
+          <p className="px-3 py-2 text-xs text-zinc-600 italic">暂无分类。点击“+ 添加分类”开始创建。</p>
         )}
       </div>
     </div>
@@ -726,7 +727,7 @@ function CustomCategoriesSection({ categories, onAdd, onEdit, onDelete, nameFilt
   return (
     <div className="border-t border-zinc-700 mt-1 pt-1">
       <div className="px-3 py-1 flex items-center justify-between">
-        <span className="text-xs text-zinc-500 uppercase tracking-wide">Categories</span>
+        <span className="text-xs text-zinc-500 uppercase tracking-wide">分类</span>
         <button
           onClick={() => setShowAddForm(v => !v)}
           className="text-xs text-accent-400 hover:text-accent-300"
@@ -742,24 +743,24 @@ function CustomCategoriesSection({ categories, onAdd, onEdit, onDelete, nameFilt
             value={addName}
             onChange={e => setAddName(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleAdd()}
-            placeholder="Category name…"
+            placeholder="分类名称…"
             className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
           <input
             value={addDesc}
             onChange={e => setAddDesc(e.target.value)}
-            placeholder="Description (optional)"
+            placeholder="描述（可选）"
             className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
           <div className="flex items-center gap-1">
-            <span className="text-xs text-zinc-500 whitespace-nowrap">Colour</span>
+            <span className="text-xs text-zinc-500 whitespace-nowrap">颜色</span>
             <button
               type="button"
               ref={addColourAnchorRef}
               onClick={() => setAddColourPickerOpen((o) => !o)}
               className="w-7 h-6 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
               style={{ background: addColour }}
-              aria-label={`Colour: ${addColour}. Click to open picker.`}
+              aria-label={`颜色：${addColour}。点击打开颜色选择器。`}
             />
             <EntityColorPicker
               value={addColour}
@@ -773,7 +774,7 @@ function CustomCategoriesSection({ categories, onAdd, onEdit, onDelete, nameFilt
               className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 font-mono" />
           </div>
           <div className="flex gap-1">
-            <button onClick={handleAdd} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">Add</button>
+            <button onClick={handleAdd} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">添加</button>
             <button onClick={() => setShowAddForm(false)} className="text-xs text-zinc-400 hover:text-zinc-200 px-2">✕</button>
           </div>
         </div>
@@ -793,18 +794,18 @@ function CustomCategoriesSection({ categories, onAdd, onEdit, onDelete, nameFilt
               <input
                 value={editDesc}
                 onChange={e => setEditDesc(e.target.value)}
-                placeholder="Description (optional)"
+                placeholder="描述（可选）"
                 className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
               />
               <div className="flex items-center gap-1">
-                <span className="text-xs text-zinc-500 whitespace-nowrap">Colour</span>
+                <span className="text-xs text-zinc-500 whitespace-nowrap">颜色</span>
                 <button
                   type="button"
                   ref={editColourAnchorRef}
                   onClick={() => setEditColourPickerOpen((o) => !o)}
                   className="w-7 h-6 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                   style={{ background: editColour }}
-                  aria-label={`Colour: ${editColour}. Click to open picker.`}
+                  aria-label={`颜色：${editColour}。点击打开颜色选择器。`}
                 />
                 <EntityColorPicker
                   value={editColour}
@@ -818,7 +819,7 @@ function CustomCategoriesSection({ categories, onAdd, onEdit, onDelete, nameFilt
                   className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 font-mono" />
               </div>
               <div className="flex gap-1">
-                <button onClick={saveEdit} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">Save</button>
+                <button onClick={saveEdit} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">保存</button>
                 <button onClick={() => setEditingId(null)} className="text-xs text-zinc-400 hover:text-zinc-200 px-2">✕</button>
               </div>
             </div>
@@ -970,7 +971,7 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
             value={valueInput}
             onChange={e => setValueInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitValue(values, setValues, valueInput, setValueInput) } }}
-            placeholder="Add value, press Enter…"
+            placeholder="输入值，按回车添加…"
             className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
           <button
@@ -988,13 +989,13 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
   // otherwise just the total. Mirrors the cue + entity-bucket
   // section header pattern.
   const presetHeaderCountLabel = nameFilter
-    ? `${filteredLists.length} of ${(presetLists || []).length}`
+    ? `${filteredLists.length} / ${(presetLists || []).length}`
     : `${(presetLists || []).length}`
 
   return (
     <>
     <div className="px-3 py-1 text-xs text-zinc-500 flex-shrink-0 flex items-center justify-between">
-      <span>Preset Lists ({presetHeaderCountLabel})</span>
+      <span>预设列表 ({presetHeaderCountLabel})</span>
     </div>
     <div className="flex-1 overflow-y-auto min-h-0 p-2 space-y-2">
       {showAddForm && (
@@ -1003,7 +1004,7 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
             autoFocus
             value={addName}
             onChange={e => setAddName(e.target.value)}
-            placeholder="List name (e.g. Species)"
+            placeholder="列表名称（例如：种族）"
             className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
           {renderValueEditor(addValues, setAddValues, addValueInput, setAddValueInput)}
@@ -1011,13 +1012,13 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
             onClick={handleAdd}
             className="w-full text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1"
           >
-            Save List
+            保存列表
           </button>
         </div>
       )}
 
       {filteredLists.length === 0 && !showAddForm && (
-        <p className="text-xs text-zinc-600 italic px-1">No preset lists yet.</p>
+        <p className="text-xs text-zinc-600 italic px-1">暂无预设列表。</p>
       )}
 
       {filteredLists.map((pl, idx) => (
@@ -1038,7 +1039,7 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
               />
               {renderValueEditor(editValues, setEditValues, editValueInput, setEditValueInput)}
               <div className="flex gap-1">
-                <button onClick={saveEdit} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">Save</button>
+                <button onClick={saveEdit} className="flex-1 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded py-1">保存</button>
                 <button onClick={() => setEditingId(null)} className="text-xs text-zinc-400 hover:text-zinc-200 px-2">✕</button>
               </div>
             </div>
@@ -1048,7 +1049,7 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
                 <span
                   className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing opacity-0 group-hover/preset:opacity-100 transition-opacity flex-shrink-0 select-none mt-0.5"
                   style={{ fontSize: 9 }}
-                  title="Drag to reorder"
+                  title="拖拽以调整顺序"
                   {...reorder.gripProps(idx)}
                 >⠿</span>
               )}
@@ -1057,7 +1058,7 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
                 <div className="flex flex-wrap gap-1 mt-0.5">
                   {pl.values.length > 0
                     ? pl.values.map(v => <span key={v} className="bg-zinc-700 text-zinc-400 text-[10px] rounded px-1 py-0.5">{v}</span>)
-                    : <span className="text-xs text-zinc-600 italic">(empty)</span>}
+                    : <span className="text-xs text-zinc-600 italic">（空）</span>}
                 </div>
               </div>
               <div className="flex gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100">
@@ -1078,7 +1079,7 @@ function PresetListsSection({ presetLists, onCreate, onUpdate, onDelete, nameFil
         onClick={() => setShowAddForm(v => !v)}
         className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
       >
-        {showAddForm ? '− Cancel' : '+ New List'}
+        {showAddForm ? '− 取消' : '+ 新建列表'}
       </button>
     </div>
 
@@ -1153,28 +1154,28 @@ function ReferencesSection({ nodes, focusNode, onAddReference, nameFilter = '', 
     <>
     <div className="flex-1 overflow-y-auto min-h-0">
       <div className="px-3 py-1 text-xs text-zinc-500 flex-shrink-0">
-        References ({refNodes.length})
+        参考节点 ({refNodes.length})
       </div>
       {refNodes.length === 0 ? (
         <div className="px-3 py-4 text-xs text-zinc-600 text-center">
-          No reference nodes on canvas
+          画布上暂无参考节点
         </div>
       ) : (
         <div className="py-1 px-1 space-y-0.5">
           {refNodes.map((node, idx) => {
             const d = node.data || {}
             const colour = d.colour || '#888888'
-            const title = d.title || (d.sub_type === 'concept' ? 'Untitled concept' : d.sub_type === 'note' ? 'Untitled note' : 'Untitled media')
-            let subType = 'MEDIA'
+            const title = d.title || (d.sub_type === 'concept' ? '未命名概念' : d.sub_type === 'note' ? '未命名笔记' : '未命名媒体')
+            let subType = '媒体'
             if (d.sub_type === 'note') {
-              subType = 'NOTE'
+              subType = '笔记'
             } else if (d.sub_type === 'concept') {
-              subType = 'CONCEPT'
+              subType = '概念'
             } else if (d.file_ref) {
               const ref = d.file_ref.toLowerCase()
-              if (/\.(png|jpe?g|gif|webp|svg)$/.test(ref)) subType = 'MEDIA : IMAGE'
-              else if (/\.(mp4|webm|mov)$/.test(ref)) subType = 'MEDIA : VIDEO'
-              else if (/\.(mp3|wav|ogg|flac)$/.test(ref)) subType = 'MEDIA : AUDIO'
+              if (/\.(png|jpe?g|gif|webp|svg)$/.test(ref)) subType = '媒体 : 图片'
+              else if (/\.(mp4|webm|mov)$/.test(ref)) subType = '媒体 : 视频'
+              else if (/\.(mp3|wav|ogg|flac)$/.test(ref)) subType = '媒体 : 音频'
             }
             return (
               <div
@@ -1187,7 +1188,7 @@ function ReferencesSection({ nodes, focusNode, onAddReference, nameFilter = '', 
                 <span
                   className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 select-none"
                   style={{ fontSize: 9 }}
-                  title="Drag to reorder"
+                  title="拖拽以调整顺序"
                   {...reorder.gripProps(idx)}
                 >⠿</span>
                 <div
@@ -1221,7 +1222,7 @@ function ReferencesSection({ nodes, focusNode, onAddReference, nameFilter = '', 
                 <button
                   className="text-xs text-zinc-600 hover:text-zinc-200 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
                   onClick={() => focusNode && focusNode(node.id)}
-                  title="Locate on canvas"
+                  title="在画布上定位"
                 >
                   {'👁'}
                 </button>
@@ -1240,21 +1241,21 @@ function ReferencesSection({ nodes, focusNode, onAddReference, nameFilter = '', 
         onClick={() => onAddReference('note')}
         className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
       >
-        + New Reference Note
+        + 新建参考笔记
       </button>
       <button
         data-help-region="entity-library:new_reference_media_btn"
         onClick={() => onAddReference('media')}
         className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
       >
-        + New Reference Media
+        + 新建参考媒体
       </button>
       <button
         data-help-region="entity-library:new_reference_concept_btn"
         onClick={() => onAddReference('concept')}
         className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
       >
-        + New Concept
+        + 新建概念
       </button>
     </div>
     </>
@@ -1323,11 +1324,11 @@ function KnowledgeLibrarySection({ knowledges, onCreate, onDelete, onOpen, origi
   return (
     <>
       <div className="px-3 py-1 text-xs text-zinc-500 flex-shrink-0 flex items-center justify-between">
-        <span>Knowledge ({list.length})</span>
+        <span>知识 ({list.length})</span>
       </div>
       <div className="flex-1 overflow-y-auto min-h-0 py-1 px-1 space-y-0.5">
         {list.length === 0 && (
-          <p className="px-3 py-2 text-xs text-zinc-600 italic">None.</p>
+          <p className="px-3 py-2 text-xs text-zinc-600 italic">暂无。</p>
         )}
         {list.map((k, idx) => (
           <KnowledgeLibraryRow
@@ -1355,7 +1356,7 @@ function KnowledgeLibrarySection({ knowledges, onCreate, onDelete, onOpen, origi
           onClick={onCreate}
           className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
         >
-          + New Knowledge
+          + 新建知识
         </button>
       </div>
     </>
@@ -1422,16 +1423,16 @@ function RelationshipsLibrarySection({ relationships, onOpen, nameFilter = '', t
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
       <div className="px-3 py-1 text-xs text-zinc-500 flex-shrink-0">
-        Relationships ({q ? `${visibleRels.length} / ${relationships.length}` : relationships.length})
+        关系 ({q ? `${visibleRels.length} / ${relationships.length}` : relationships.length})
       </div>
       <div className="flex-1 overflow-y-auto min-h-0 py-1 px-1 space-y-0.5">
         {visibleRels.length === 0 && !q && (
           <p className="px-3 py-2 text-xs text-zinc-600 italic">
-            No relationships yet. Create one from an entity&apos;s Relationships tab.
+            暂无关系。可在实体的“关系”标签页中创建。
           </p>
         )}
         {visibleRels.length === 0 && q && (
-          <p className="px-3 py-2 text-xs text-zinc-600 italic">None.</p>
+          <p className="px-3 py-2 text-xs text-zinc-600 italic">暂无。</p>
         )}
         {visibleRels.map((rel, idx) => (
           <div
@@ -1458,7 +1459,7 @@ function RelationshipsLibrarySection({ relationships, onOpen, nameFilter = '', t
               <span
                 className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing opacity-0 group-hover/relrow:opacity-100 transition-opacity flex-shrink-0 select-none"
                 style={{ fontSize: 9 }}
-                title="Drag to reorder"
+                title="拖拽以调整顺序"
                 {...reorder.gripProps(idx)}
               >⠿</span>
             )}
@@ -1501,7 +1502,7 @@ function RelationshipsLibrarySection({ relationships, onOpen, nameFilter = '', t
           onClick={() => addEmptyRelationshipOriginNode(null)}
           className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
         >
-          + New Relationship
+          + 新建关系
         </button>
       </div>
     </div>
@@ -1574,8 +1575,8 @@ function KnowledgeLibraryRow({ knowledge, nodes, onDelete, onOpen, hasOriginNode
       onDragStart={handleRowDragStart}
       onClick={() => onOpen?.(knowledge.id)}
       title={hasOriginNode
-        ? 'Open in Detail Panel — or drag onto a scene to add a manual anchor'
-        : 'No creation anchor on canvas. Add an origin point: drag to empty canvas to spawn a Knowledge origin node, or drag onto a scene to make that scene its creation point.'}
+        ? '在详情面板中打开 — 或拖拽到场景上以添加手动锚点'
+        : '画布上尚无创建锚点。添加初始点：拖拽到空白画布以生成知识初始节点，或拖拽到场景上以将该场景设为创建点。'}
       {...(rowDropProps || {})}
     >
       {/* Reorder grip — visible only on hover when reorder is enabled. */}
@@ -1583,7 +1584,7 @@ function KnowledgeLibraryRow({ knowledge, nodes, onDelete, onOpen, hasOriginNode
         <span
           className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 select-none"
           style={{ fontSize: 9 }}
-          title="Drag to reorder"
+          title="拖拽以调整顺序"
           {...(gripProps || {})}
         >⠿</span>
       )}
@@ -1606,14 +1607,14 @@ function KnowledgeLibraryRow({ knowledge, nodes, onDelete, onOpen, hasOriginNode
       </ImageHoverPreview>
 
       <span className="flex-1 text-xs text-zinc-200 truncate">
-        {knowledge.name || <em className="text-zinc-600">(unnamed)</em>}
+        {knowledge.name || <em className="text-zinc-600">（未命名）</em>}
       </span>
 
       {/* No-origin-node badge */}
       {!hasOriginNode && (
         <span
           className="text-red-400 flex-shrink-0 text-[10px] leading-none"
-          title="No origin node on canvas (pre-story baseline)"
+          title="画布上尚无初始节点（故事前基线）"
         >∅</span>
       )}
 
@@ -1622,13 +1623,13 @@ function KnowledgeLibraryRow({ knowledge, nodes, onDelete, onOpen, hasOriginNode
         <button
           className="w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded"
           onClick={(e) => { e.stopPropagation(); onLocate?.(knowledge.id) }}
-          title="Centre canvas on this knowledge's origin node"
+          title="将画布居中定位到此知识的初始节点"
         >👁</button>
       ) : (
         <button
           className="text-zinc-600 hover:text-green-400 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] leading-none"
           onClick={(e) => { e.stopPropagation(); onAddOriginNode?.(knowledge.id) }}
-          title="Add origin node to canvas"
+          title="向画布添加初始节点"
         >⊕</button>
       )}
 
@@ -1648,7 +1649,7 @@ function KnowledgeLibraryRow({ knowledge, nodes, onDelete, onOpen, hasOriginNode
       <button
         onClick={(e) => { e.stopPropagation(); onDelete(knowledge.id) }}
         className="text-zinc-600 hover:text-red-400 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 px-1 text-[11px] leading-none"
-        title="Delete knowledge"
+        title="删除知识"
       >
         ×
       </button>
@@ -1913,7 +1914,7 @@ export default function EntityLibraryPanel() {
     }
     if (isOvumRedEntity(entity)) {
       payload.extraOption = {
-        label: "Don't let this happen again this session",
+        label: '本次会话中不再触发此效果',
         onChange: (checked) => setOvumRedSessionDisabled(checked),
       }
     }
@@ -1928,12 +1929,12 @@ export default function EntityLibraryPanel() {
   const handleDeleteKnowledge = useCallback(async (knowledgeId) => {
     const k = (knowledgesPS || []).find((x) => x.id === knowledgeId)
     const result = await confirm({
-      title: 'Delete Knowledge',
+      title: '删除知识',
       message: buildDeleteKnowledgeMessage({ knowledge: k }),
       accentColour: k?.colour || null,
       buttons: [
-        { label: 'Delete', value: 'delete', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '删除', value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result !== 'delete') return
@@ -1999,7 +2000,7 @@ export default function EntityLibraryPanel() {
         <button
           onClick={toggleEntityLibrary}
           className="text-zinc-400 hover:text-zinc-200 text-sm"
-          title="Open Entity Library"
+          title="打开实体库"
         >
           ▸
         </button>
@@ -2021,7 +2022,7 @@ export default function EntityLibraryPanel() {
               : 'text-zinc-500 hover:text-zinc-300'
           }`}
         >
-          Library
+          实体库
         </button>
         <button
           data-help-region="entity-library:tab_details_view"
@@ -2032,13 +2033,13 @@ export default function EntityLibraryPanel() {
               : 'text-zinc-500 hover:text-zinc-300'
           }`}
         >
-          Details
+          详情
         </button>
         <button
           data-help-region="entity-library:collapse"
           onClick={toggleEntityLibrary}
           className="px-2 py-1.5 text-zinc-500 hover:text-zinc-300 text-xs flex-shrink-0"
-          title="Collapse"
+          title="收起"
         >
           ◂
         </button>
@@ -2075,7 +2076,7 @@ export default function EntityLibraryPanel() {
                   ? 'text-accent-400 border-b-2 border-accent-400'
                   : 'text-zinc-500 hover:text-zinc-300'
               }`}
-              title="Relationships"
+              title="关系"
             >
               <span
                 className="inline-flex items-center justify-center align-middle"
@@ -2092,7 +2093,7 @@ export default function EntityLibraryPanel() {
                   ? 'text-accent-400 border-b-2 border-accent-400'
                   : 'text-zinc-500 hover:text-zinc-300'
               }`}
-              title="Tags & Lists"
+              title="标签与列表"
             >
               {'🏷️'}
             </button>
@@ -2104,7 +2105,7 @@ export default function EntityLibraryPanel() {
                   ? 'text-accent-400 border-b-2 border-accent-400'
                   : 'text-zinc-500 hover:text-zinc-300'
               }`}
-              title="Context Cues"
+              title="上下文线索"
             >
               🧩
             </button>
@@ -2116,7 +2117,7 @@ export default function EntityLibraryPanel() {
                   ? 'text-accent-400 border-b-2 border-accent-400'
                   : 'text-zinc-500 hover:text-zinc-300'
               }`}
-              title="References"
+              title="参考节点"
             >
               &#x1F4CC;
             </button>
@@ -2150,18 +2151,18 @@ export default function EntityLibraryPanel() {
                   }}
                   placeholder={(() => {
                     const labels = {
-                      character: 'Characters',
-                      location: 'Locations',
-                      item: 'Items',
-                      faction: 'Factions',
-                      custom: 'Customs',
-                      knowledge: 'Knowledge',
-                      relationships: 'Relationships',
-                      references: 'References',
-                      context_cues: 'Context Cues',
-                      tags_and_lists: 'Tags & Lists',
+                      character: '角色',
+                      location: '地点',
+                      item: '物品',
+                      faction: '阵营',
+                      custom: '自定义实体',
+                      knowledge: '知识',
+                      relationships: '关系',
+                      references: '参考节点',
+                      context_cues: '上下文线索',
+                      tags_and_lists: '标签与列表',
                     }
-                    return `Filter ${labels[activeTab] || ''}`
+                    return `筛选${labels[activeTab] || ''}…`
                   })()}
                   className="w-full bg-zinc-800 text-xs text-zinc-100 pl-7 pr-7 py-1 rounded border border-zinc-700 focus:outline-none focus:border-accent-500 placeholder:text-zinc-500"
                 />
@@ -2170,8 +2171,8 @@ export default function EntityLibraryPanel() {
                     type="button"
                     onClick={clearCurrentFilter}
                     className="absolute right-1.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 text-xs leading-none"
-                    title="Clear filter"
-                    aria-label="Clear filter"
+                    title="清除筛选"
+                    aria-label="清除筛选"
                   >×</button>
                 )}
               </div>
@@ -2225,7 +2226,7 @@ export default function EntityLibraryPanel() {
                   <button
                     onClick={() => addLibraryDivider(bucketKey)}
                     className="text-zinc-600 hover:text-zinc-300 text-[10px] px-1"
-                    title="Add divider"
+                    title="添加分隔线"
                   >┄</button>
                 )}
               </div>
@@ -2317,7 +2318,7 @@ export default function EntityLibraryPanel() {
                       )
                     })}
                     {(currentFilter ? visibleItems : orderedItems).length === 0 && (
-                      <p className="px-3 py-2 text-xs text-zinc-600 italic">None.</p>
+                      <p className="px-3 py-2 text-xs text-zinc-600 italic">暂无。</p>
                     )}
                     {/* Invisible trailing hit-area below the last
                         row so drops below the lowest item are
@@ -2343,7 +2344,7 @@ export default function EntityLibraryPanel() {
                   data-help-region="entity-library:new_entity_btn"
                   className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
                 >
-                  + New {currentEntityTab.label.replace(/s$/, '')}
+                  + 新建{currentEntityTab.singleLabel || currentEntityTab.label}
                 </button>
               </div>
             </>
@@ -2466,7 +2467,7 @@ function LeftSidebarShell({ children }) {
           `cursor-col-resize`. */}
       <div
         onPointerDown={handlePointerDown}
-        title="Drag to resize"
+        title="拖拽以调整宽度"
         className="absolute top-0 bottom-0 cursor-col-resize z-10"
         style={{ right: -3, width: 6, touchAction: 'none' }}
       />

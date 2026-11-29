@@ -34,6 +34,7 @@
 
 import { useMemo, useState } from 'react'
 import { TYPE_ICONS, participantsFallbackLabel } from '../../utils/entityHelpers'
+import { labelEntityType } from '../../utils/zhLabels'
 import { RelationshipIcon, RelationshipLabelChip, EntityAvatar, KnowledgeIcon } from '../ui/IdentityBadges'
 
 // Tabs use plain TYPE_ICONS for entity types (since those are already
@@ -41,16 +42,16 @@ import { RelationshipIcon, RelationshipLabelChip, EntityAvatar, KnowledgeIcon } 
 // `<RelationshipIcon />` from IdentityBadges as a JSX node so the tab
 // matches the violet relationship visual everywhere else in the app.
 const TABS = [
-  { key: 'all',          icon: '⊕',                  label: 'All entity types' },
-  { key: 'character',    icon: TYPE_ICONS.character, label: 'Characters' },
-  { key: 'location',     icon: TYPE_ICONS.location,  label: 'Locations' },
-  { key: 'item',         icon: TYPE_ICONS.item,      label: 'Items' },
-  { key: 'faction',      icon: TYPE_ICONS.faction,   label: 'Factions' },
-  { key: 'custom',       icon: TYPE_ICONS.custom,    label: 'Custom entities' },
-  { key: 'relationship', icon: <RelationshipIcon size={14} />, label: 'Relationships' },
-  { key: 'knowledge',    icon: <KnowledgeIcon size={14} />,    label: 'Knowledges' },
-  { key: 'attribute',    icon: '📋',                  label: 'Entity-list attributes' },
-  { key: 'alias',        icon: '🏷',                  label: 'Entity aliases' },
+  { key: 'all',          icon: '⊕',                  label: '所有实体类型' },
+  { key: 'character',    icon: TYPE_ICONS.character, label: '角色' },
+  { key: 'location',     icon: TYPE_ICONS.location,  label: '地点' },
+  { key: 'item',         icon: TYPE_ICONS.item,      label: '物品' },
+  { key: 'faction',      icon: TYPE_ICONS.faction,   label: '阵营' },
+  { key: 'custom',       icon: TYPE_ICONS.custom,    label: '自定义实体' },
+  { key: 'relationship', icon: <RelationshipIcon size={14} />, label: '关系' },
+  { key: 'knowledge',    icon: <KnowledgeIcon size={14} />,    label: '知识' },
+  { key: 'attribute',    icon: '📋',                  label: '实体列表属性' },
+  { key: 'alias',        icon: '🏷',                  label: '实体别名' },
 ]
 const ENTITY_TAB_KEYS = new Set(['all', 'character', 'location', 'item', 'faction', 'custom'])
 
@@ -64,7 +65,7 @@ function EntityRow({ entity, onClick }) {
     >
       <EntityAvatar entity={entity} size={16} />
       <span className="text-[10px] text-zinc-200 truncate flex-1">{entity.name}</span>
-      <span className="text-[10px] flex-shrink-0" title={entity.type}>{TYPE_ICONS[entity.type] || '?'}</span>
+      <span className="text-[10px] flex-shrink-0" title={labelEntityType(entity.type)}>{TYPE_ICONS[entity.type] || '?'}</span>
     </button>
   )
 }
@@ -89,7 +90,7 @@ function RelationshipRow({ relationship, onClick, getEntity }) {
       relationship,
     )
   }
-  if (!name) name = `Relationship ${(relationship.id || '').slice(0, 6)}…`
+  if (!name) name = `关系 ${(relationship.id || '').slice(0, 6)}…`
   return (
     <button
       data-help-region="contributor-picker:relationship_row"
@@ -113,7 +114,7 @@ function AttributeFolderRow({ entity, attributes, expanded, onToggle, onPickAttr
         <span className="text-[10px] text-zinc-500 w-3 flex-shrink-0">{expanded ? '▾' : '▸'}</span>
         <EntityAvatar entity={entity} size={16} />
         <span className="text-[10px] text-zinc-200 truncate flex-1">{entity.name}</span>
-        <span className="text-[9px] text-zinc-500 flex-shrink-0">{attributes.length} list{attributes.length === 1 ? '' : 's'}</span>
+        <span className="text-[9px] text-zinc-500 flex-shrink-0">{attributes.length} 个列表</span>
       </button>
       {expanded && attributes.map((attr) => (
         <button
@@ -122,7 +123,7 @@ function AttributeFolderRow({ entity, attributes, expanded, onToggle, onPickAttr
           onClick={() => onPickAttribute(attr.id)}
           className="w-full flex items-center gap-1.5 pl-7 pr-1 py-0.5 rounded text-left hover:bg-zinc-700"
         >
-          <span className="text-[10px] text-zinc-400 truncate flex-1">{attr.name || '(unnamed attribute)'}</span>
+          <span className="text-[10px] text-zinc-400 truncate flex-1">{attr.name || '（未命名属性）'}</span>
           <span className="text-[9px] text-zinc-500 flex-shrink-0">📋</span>
         </button>
       ))}
@@ -141,7 +142,7 @@ function AliasFolderRow({ entity, aliases, expanded, onToggle, onPickAlias }) {
         <span className="text-[10px] text-zinc-500 w-3 flex-shrink-0">{expanded ? '▾' : '▸'}</span>
         <EntityAvatar entity={entity} size={16} />
         <span className="text-[10px] text-zinc-200 truncate flex-1">{entity.name}</span>
-        <span className="text-[9px] text-zinc-500 flex-shrink-0">{aliases.length} alias{aliases.length === 1 ? '' : 'es'}</span>
+        <span className="text-[9px] text-zinc-500 flex-shrink-0">{aliases.length} 个别名</span>
       </button>
       {expanded && aliases.map((val) => (
         <button
@@ -150,7 +151,7 @@ function AliasFolderRow({ entity, aliases, expanded, onToggle, onPickAlias }) {
           onClick={() => onPickAlias(val)}
           className="w-full flex items-center gap-1.5 pl-7 pr-1 py-0.5 rounded text-left hover:bg-zinc-700"
         >
-          <span className="text-[10px] text-zinc-400 truncate flex-1">{val || '(unnamed alias)'}</span>
+          <span className="text-[10px] text-zinc-400 truncate flex-1">{val || '（未命名别名）'}</span>
           <span className="text-[9px] text-zinc-500 flex-shrink-0">🏷</span>
         </button>
       ))}
@@ -277,13 +278,13 @@ export default function ContributorPickerPopover({
           autoFocus
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search…"
+          placeholder="搜索…"
           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
         />
 
         <div className="max-h-40 overflow-y-auto space-y-0.5">
           {ENTITY_TAB_KEYS.has(tab) && filteredEntities.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No matches.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">无匹配项。</p>
           )}
           {ENTITY_TAB_KEYS.has(tab) && filteredEntities.map((e) => (
             <EntityRow
@@ -294,7 +295,7 @@ export default function ContributorPickerPopover({
           ))}
 
           {tab === 'relationship' && filteredRelationships.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No relationships.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">暂无关系。</p>
           )}
           {tab === 'relationship' && filteredRelationships.map((r) => (
             <RelationshipRow
@@ -307,7 +308,7 @@ export default function ContributorPickerPopover({
 
           {tab === 'attribute' && attributeFolders.length === 0 && (
             <p className="text-[10px] text-zinc-600 italic px-1">
-              No entity-list attributes available.
+              暂无可用的实体列表属性。
             </p>
           )}
           {tab === 'attribute' && attributeFolders.map((f) => (
@@ -326,7 +327,7 @@ export default function ContributorPickerPopover({
           ))}
 
           {tab === 'knowledge' && filteredKnowledges.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No knowledges.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">暂无知识。</p>
           )}
           {tab === 'knowledge' && filteredKnowledges.map((k) => (
             <button
@@ -337,12 +338,12 @@ export default function ContributorPickerPopover({
               className="w-full flex items-center gap-1.5 px-1 py-0.5 rounded text-left hover:bg-zinc-700"
             >
               <KnowledgeIcon size={16} />
-              <span className="text-[10px] text-zinc-200 truncate flex-1">{k.name || '(unnamed)'}</span>
+              <span className="text-[10px] text-zinc-200 truncate flex-1">{k.name || '（未命名）'}</span>
             </button>
           ))}
 
           {tab === 'alias' && aliasFolders.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No aliases available.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">暂无可用别名。</p>
           )}
           {tab === 'alias' && aliasFolders.map((f) => (
             <AliasFolderRow
@@ -362,7 +363,7 @@ export default function ContributorPickerPopover({
           onClick={onClose}
           className="w-full text-[9px] text-zinc-500 hover:text-zinc-300 text-center"
         >
-          Close picker
+          关闭选择器
         </button>
       </div>
     </div>

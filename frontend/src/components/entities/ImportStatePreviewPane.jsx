@@ -26,17 +26,27 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { ATTRIBUTE_TYPE_LABELS, labelAwarenessLevel, labelEntityType } from '../../utils/zhLabels'
 import ImageHoverPreview from '../ui/ImageHoverPreview'
+
+const ATTR_KIND_LABELS = {
+  ...ATTRIBUTE_TYPE_LABELS,
+  file: '媒体',
+  number: '数值',
+  circumstance: '处境',
+  motivator: '动机',
+  perspective: '看法',
+}
 
 /** Describe a pick in human-readable form for the pane header. */
 function describePick(pick, columnsById) {
-  if (!pick) return 'no state chosen yet'
-  if (pick.kind === 'origin') return 'Origin state'
-  if (pick.kind === 'final')  return 'Final state (end of chain)'
-  if (pick.kind === 'modifier') return 'Modifier node'
+  if (!pick) return '尚未选择状态点'
+  if (pick.kind === 'origin') return '初始状态'
+  if (pick.kind === 'final')  return '最终状态（实体链终点）'
+  if (pick.kind === 'modifier') return '变更节点'
   if (pick.kind === 'scene') {
     const col = columnsById.get(pick.scene_id)
-    return col ? `Scene: ${col.title}` : `Scene ${pick.scene_id}`
+    return col ? `场景：${col.title}` : `场景 ${pick.scene_id}`
   }
   return String(pick.kind)
 }
@@ -199,7 +209,7 @@ export default function ImportStatePreviewPane({
         body: JSON.stringify(body),
       })
       if (!res.ok) {
-        let detail = 'Failed to load state preview.'
+        let detail = '加载状态预览失败。'
         try {
           const data = await res.json()
           if (data?.detail) detail = data.detail
@@ -213,7 +223,7 @@ export default function ImportStatePreviewPane({
       cacheRef.current.set(key, result)
       setWalked(result)
     } catch (err) {
-      setError(err?.message || 'Failed to load state preview.')
+      setError(err?.message || '加载状态预览失败。')
       setWalked(null)
     } finally {
       setLoading(false)
@@ -241,7 +251,7 @@ export default function ImportStatePreviewPane({
   if (!previewedEntityId) {
     return (
       <div className="h-full flex items-center justify-center text-xs text-zinc-600 text-center px-4">
-        Click a dot or row in the timeline grid to preview the state you'll import.
+        点击时间线网格中的圆点或行，预览即将导入的状态。
       </div>
     )
   }
@@ -249,7 +259,7 @@ export default function ImportStatePreviewPane({
   if (!previewedPick) {
     return (
       <div className="h-full flex items-center justify-center text-xs text-zinc-500 text-center px-4">
-        {previewRow?.name || 'Entity'} — no state-point chosen yet. Click a dot on its row to pick one.
+        {previewRow?.name || '实体'} — 尚未选择状态点。点击该行上的圆点即可选择。
       </div>
     )
   }
@@ -257,7 +267,7 @@ export default function ImportStatePreviewPane({
   if (loading) {
     return (
       <div className="h-full flex items-center justify-center text-xs text-zinc-500">
-        Walking {previewRow?.name || 'entity'} chain…
+        正在推演「{previewRow?.name || '实体'}」的实体链状态…
       </div>
     )
   }
@@ -273,13 +283,13 @@ export default function ImportStatePreviewPane({
   if (!walked) {
     return (
       <div className="h-full flex items-center justify-center text-xs text-zinc-600">
-        No state to display.
+        暂无可显示的状态。
       </div>
     )
   }
 
   const colour = walked.colour || previewRow?.colour || '#888888'
-  const description = walked.description || '(no description)'
+  const description = walked.description || '(暂无描述)'
   const attributes = walked.attributes || []
   const relationships = walked.relationships || []
   const isKnowledge = walked._kind === 'knowledge'
@@ -304,7 +314,7 @@ export default function ImportStatePreviewPane({
             <span className="text-sm font-semibold" style={{ color: colour }}>
               {walked.name}
             </span>
-            <span className="text-[10px] opacity-60" title={isKnowledge ? 'Knowledge' : walked.type}>
+            <span className="text-[10px] opacity-60" title={isKnowledge ? '知识' : labelEntityType(walked.type)}>
               {isKnowledge ? (TYPE_ICONS.knowledge || '🧠') : (TYPE_ICONS[walked.type] || '?')}
             </span>
           </div>
@@ -323,7 +333,7 @@ export default function ImportStatePreviewPane({
         {/* DETAILS — description + scalar fields */}
         <div className="flex-1 border-r border-zinc-700 overflow-y-auto p-3">
           <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
-            Details
+            详情
           </div>
           <div className="text-zinc-300 whitespace-pre-wrap break-words">
             {description}
@@ -333,16 +343,16 @@ export default function ImportStatePreviewPane({
         {isKnowledge && (
           <div className="flex-1 overflow-y-auto p-3">
             <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
-              Awareness
+              认知
               {knowledgeAwarenessEntries.length > 0 && (
                 <span className="text-accent-400 ml-1 normal-case">({knowledgeAwarenessEntries.length})</span>
               )}
             </div>
             {walked.awareness == null && (
-              <div className="text-[10px] text-zinc-600 italic">tracking off at this state-point</div>
+              <div className="text-[10px] text-zinc-600 italic">此状态点未开启认知追踪</div>
             )}
             {walked.awareness != null && knowledgeAwarenessEntries.length === 0 && (
-              <div className="text-[10px] text-zinc-600 italic">no observers yet</div>
+              <div className="text-[10px] text-zinc-600 italic">暂无知情者</div>
             )}
             {knowledgeAwarenessEntries.map(([sourceEntityId, level]) => {
               const observerRow = previewEntitiesById.get(sourceEntityId)
@@ -360,11 +370,11 @@ export default function ImportStatePreviewPane({
                     <span className="font-medium" style={{ color: observerColour }}>
                       {observerName}
                     </span>
-                    <span className="text-[10px] text-zinc-400 ml-auto">level {level}</span>
+                    <span className="text-[10px] text-zinc-400 ml-auto">等级 {level}（{labelAwarenessLevel(level)}）</span>
                   </div>
                   {willBeDropped && (
                     <div className="text-[10px] text-amber-400 mt-1 leading-tight">
-                      ⚠ will be dropped — observer not in import batch
+                      ⚠ 将被略过 — 该知情者不在本次导入批次中
                     </div>
                   )}
                 </div>
@@ -377,13 +387,13 @@ export default function ImportStatePreviewPane({
         {!isKnowledge && (
         <div className="flex-1 border-r border-zinc-700 overflow-y-auto p-3">
           <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
-            Attributes
+            属性
             {attributes.length > 0 && (
               <span className="text-accent-400 ml-1 normal-case">({attributes.length})</span>
             )}
           </div>
           {attributes.length === 0 && (
-            <div className="text-[10px] text-zinc-600 italic">no attributes</div>
+            <div className="text-[10px] text-zinc-600 italic">暂无属性</div>
           )}
           {attributes.map((attr) => {
             const kind = attr.attribute_type || 'text'
@@ -391,23 +401,23 @@ export default function ImportStatePreviewPane({
             if (kind === 'file' && attr.file_ref) {
               valueDisplay = `📎 ${attr.file_ref}`
             } else if (kind === 'preset') {
-              valueDisplay = attr.value || '(no value)'
+              valueDisplay = attr.value || '(无值)'
             } else if (kind === 'text_list' || kind === 'entity_list') {
               // The backend stores list values as JSON strings.
               try {
                 const arr = JSON.parse(attr.value || '[]')
                 valueDisplay = Array.isArray(arr) && arr.length > 0
                   ? arr.join(', ')
-                  : '(empty list)'
+                  : '(空列表)'
               } catch {
-                valueDisplay = attr.value || '(empty list)'
+                valueDisplay = attr.value || '(空列表)'
               }
             }
             return (
               <div key={attr.id} className="mb-1.5 last:mb-0">
                 <div className="text-zinc-300 font-medium flex items-center gap-1">
                   {attr.name}
-                  <span className="text-[9px] text-zinc-500 uppercase">· {kind}</span>
+                  <span className="text-[9px] text-zinc-500 uppercase">· {ATTR_KIND_LABELS[kind] || kind}</span>
                 </div>
                 <div className="text-zinc-400 pl-2 truncate" title={valueDisplay}>
                   {valueDisplay}
@@ -423,13 +433,13 @@ export default function ImportStatePreviewPane({
         {!isKnowledge && (
         <div className="flex-1 overflow-y-auto p-3">
           <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
-            Relationships
+            关系
             {relationships.length > 0 && (
               <span className="text-accent-400 ml-1 normal-case">({relationships.length})</span>
             )}
           </div>
           {relationships.length === 0 && (
-            <div className="text-[10px] text-zinc-600 italic">no relationships</div>
+            <div className="text-[10px] text-zinc-600 italic">暂无关系</div>
           )}
           {relationships.map((rel) => {
             // Determine which side of the relationship the previewed
@@ -478,12 +488,12 @@ export default function ImportStatePreviewPane({
                 )}
                 {!myDesc && !theirDesc && (
                   <div className="text-[10px] text-zinc-600 italic mt-0.5">
-                    (no description)
+                    (暂无描述)
                   </div>
                 )}
                 {willBeDropped && (
                   <div className="text-[10px] text-amber-400 mt-1 leading-tight">
-                    ⚠ will be dropped — partner not in import batch
+                    ⚠ 将被略过 — 关联对象不在本次导入批次中
                   </div>
                 )}
               </div>

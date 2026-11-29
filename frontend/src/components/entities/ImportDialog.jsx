@@ -29,6 +29,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore, handleSaveFormatLoadError } from '../../store/projectStore'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_PLURAL_LABELS, labelEntityType } from '../../utils/zhLabels'
 import ImageHoverPreview from '../ui/ImageHoverPreview'
 import ImportTimelineGrid from './ImportTimelineGrid'
 import ImportStatePreviewPane from './ImportStatePreviewPane'
@@ -80,14 +81,14 @@ function EntityThumb({ entity }) {
 // tabs — it governs a separate selection set (`selectedPresetListIds`)
 // and is explicitly NOT rolled into the ⊕ "All" view.
 const TYPE_TABS = [
-  { key: 'all',          icon: '⊕',                  label: 'All' },
-  { key: 'character',    icon: TYPE_ICONS.character, label: 'Characters' },
-  { key: 'location',     icon: TYPE_ICONS.location,  label: 'Locations' },
-  { key: 'item',         icon: TYPE_ICONS.item,      label: 'Items' },
-  { key: 'faction',      icon: TYPE_ICONS.faction,   label: 'Factions' },
-  { key: 'custom',       icon: TYPE_ICONS.custom,    label: 'Custom entities' },
-  { key: 'knowledge',    icon: TYPE_ICONS.knowledge || '🧠', label: 'Knowledges' },
-  { key: 'preset_lists', icon: '📋',                 label: 'Preset lists' },
+  { key: 'all',          icon: '⊕',                  label: '全部' },
+  { key: 'character',    icon: TYPE_ICONS.character, label: ENTITY_TYPE_PLURAL_LABELS.character },
+  { key: 'location',     icon: TYPE_ICONS.location,  label: ENTITY_TYPE_PLURAL_LABELS.location },
+  { key: 'item',         icon: TYPE_ICONS.item,      label: ENTITY_TYPE_PLURAL_LABELS.item },
+  { key: 'faction',      icon: TYPE_ICONS.faction,   label: ENTITY_TYPE_PLURAL_LABELS.faction },
+  { key: 'custom',       icon: TYPE_ICONS.custom,    label: ENTITY_TYPE_PLURAL_LABELS.custom },
+  { key: 'knowledge',    icon: TYPE_ICONS.knowledge || '🧠', label: ENTITY_TYPE_PLURAL_LABELS.knowledge },
+  { key: 'preset_lists', icon: '📋',                 label: '预设列表' },
 ]
 
 /** Thumbnail for a Knowledge row in the picker. Mirrors
@@ -132,7 +133,7 @@ function uploadPreview(file) {
         try { data = await res.json() } catch { /* swallow */ }
         const msg = typeof data?.detail === 'string'
           ? data.detail
-          : 'Preview failed.'
+          : '预览加载失败。'
         const err = new Error(msg)
         err.response = { data, status: res.status }
         throw err
@@ -254,7 +255,7 @@ export default function ImportDialog() {
     if (!file) return
     const lower = file.name.toLowerCase()
     if (!(lower.endsWith('.nnz') || lower.endsWith('.nnplot'))) {
-      setError('File must have a .nnz extension (or legacy .nnplot).')
+      setError('文件必须为 .nnz 格式（或旧版 .nnplot 格式）。')
       setFileName(file.name)
       setPreview(null)
       return
@@ -274,7 +275,7 @@ export default function ImportDialog() {
       // error (incompatible_save / corrupt_save), show the shared
       // version-dialog before falling back to the generic banner.
       const structured = await handleSaveFormatLoadError(err)
-      setError(structured || err?.message || 'Preview failed.')
+      setError(structured || err?.message || '预览加载失败。')
     } finally {
       setLoading(false)
       // Reset the native input so picking the SAME file twice still
@@ -607,7 +608,7 @@ export default function ImportDialog() {
         body: JSON.stringify(body),
       })
       if (!res.ok) {
-        let detail = 'Import failed.'
+        let detail = '导入失败。'
         try {
           const data = await res.json()
           if (data?.detail) detail = data.detail
@@ -620,11 +621,11 @@ export default function ImportDialog() {
       // entities. Marks hasUnsavedChanges so the user knows to save.
       applyImportedStory(data.story)
       setCommitSummary({
-        source_filename: fileName || 'source file',
+        source_filename: fileName || '源文件',
         ...data.result,
       })
     } catch (err) {
-      setCommitError(err?.message || 'Import failed.')
+      setCommitError(err?.message || '导入失败。')
     } finally {
       setCommitting(false)
     }
@@ -642,7 +643,7 @@ export default function ImportDialog() {
         {/* ── Header ───────────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
           <h2 className="text-sm font-semibold text-zinc-100">
-            {commitSummary ? 'Import Complete' : 'Import Entities from Project File'}
+            {commitSummary ? '导入完成' : '从项目文件导入实体'}
           </h2>
           <button onClick={close} className="text-zinc-400 hover:text-zinc-200 text-base leading-none">✕</button>
         </div>
@@ -660,32 +661,32 @@ export default function ImportDialog() {
                 const ent = commitSummary.imported_count || 0
                 const kn  = commitSummary.imported_knowledge_count || 0
                 const parts = []
-                if (ent > 0) parts.push(`${ent} entit${ent === 1 ? 'y' : 'ies'}`)
-                if (kn > 0)  parts.push(`${kn} knowledge${kn === 1 ? '' : 's'}`)
-                const summary = parts.length > 0 ? parts.join(' and ') : 'nothing'
-                return `Imported ${summary} from ${commitSummary.source_filename}`
+                if (ent > 0) parts.push(`${ent} 个实体`)
+                if (kn > 0)  parts.push(`${kn} 条知识`)
+                const summary = parts.length > 0 ? parts.join('和 ') : '无内容'
+                return `已从 ${commitSummary.source_filename} 导入${summary}`
               })()}
             </div>
             <div className="text-xs text-zinc-400 space-y-1 text-center max-w-md">
               {commitSummary.imported_preset_list_count > 0 && (
                 <div>
-                  {commitSummary.imported_preset_list_count} new preset list{commitSummary.imported_preset_list_count === 1 ? '' : 's'} added to the library.
+                  {commitSummary.imported_preset_list_count} 个新预设列表已添加至库中。
                 </div>
               )}
               {commitSummary.imported_custom_category_count > 0 && (
                 <div>
-                  {commitSummary.imported_custom_category_count} new custom categor{commitSummary.imported_custom_category_count === 1 ? 'y' : 'ies'} added.
+                  {commitSummary.imported_custom_category_count} 个新自定义类别已添加。
                 </div>
               )}
               {commitSummary.imported_asset_count > 0 && (
                 <div>
-                  {commitSummary.imported_asset_count} asset file{commitSummary.imported_asset_count === 1 ? '' : 's'} copied to the project's assets folder.
+                  {commitSummary.imported_asset_count} 个资源文件已复制到项目资源文件夹。
                 </div>
               )}
               {commitSummary.dropped_relationships && commitSummary.dropped_relationships.length > 0 && (
                 <div className="mt-2 p-2 rounded bg-amber-900/20 border border-amber-800/40 text-amber-300 text-left">
                   <div className="font-semibold mb-1">
-                    ⚠ {commitSummary.dropped_relationships.length} relationship{commitSummary.dropped_relationships.length === 1 ? '' : 's'} dropped:
+                    ⚠ 已略过 {commitSummary.dropped_relationships.length} 段关系：
                   </div>
                   <ul className="list-disc list-inside space-y-0.5 max-h-32 overflow-y-auto">
                     {commitSummary.dropped_relationships.map((desc, i) => (
@@ -695,14 +696,14 @@ export default function ImportDialog() {
                 </div>
               )}
               <div className="mt-3 text-[11px] text-zinc-500">
-                Don't forget to save the project (Ctrl+S) to preserve the imported entities on disk.
+                请记得保存项目（Ctrl+S）以将导入的实体写入磁盘。
               </div>
             </div>
             <button
               onClick={close}
               className="mt-2 px-6 py-2 text-sm bg-accent-700 hover:bg-accent-600 text-white rounded"
             >
-              Done
+              完成
             </button>
           </div>
         )}
@@ -727,11 +728,11 @@ export default function ImportDialog() {
             className="px-3 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-50"
             disabled={loading}
           >
-            {preview ? 'Choose a different file…' : 'Choose project file…'}
+            {preview ? '选择其他文件…' : '选择项目文件…'}
           </button>
           <div className="text-xs text-zinc-400 flex-1 truncate">
             {loading
-              ? <span className="text-zinc-300">Reading {fileName}…</span>
+              ? <span className="text-zinc-300">正在读取 {fileName}…</span>
               : preview
                 ? <>
                     <span className="text-zinc-200 font-medium">{preview.story_title}</span>
@@ -739,11 +740,11 @@ export default function ImportDialog() {
                   </>
                 : fileName
                   ? <span className="text-zinc-500">{fileName}</span>
-                  : <span className="text-zinc-600">No file chosen</span>}
+                  : <span className="text-zinc-600">未选择文件</span>}
           </div>
           {preview && (
             <div className="text-[10px] text-zinc-500">
-              {preview.entities?.length || 0} entities · {preview.columns?.length || 0} scenes
+              {preview.entities?.length || 0} 个实体 · {preview.columns?.length || 0} 个场景
             </div>
           )}
         </div>
@@ -799,7 +800,7 @@ export default function ImportDialog() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 disabled={!preview}
-                placeholder="Search…"
+                placeholder="搜索…"
                 className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 disabled:opacity-40"
               />
               <button
@@ -812,10 +813,10 @@ export default function ImportDialog() {
                 }
                 className="px-2 py-1 text-[10px] rounded bg-zinc-700 hover:bg-zinc-600 text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed"
                 title={activeTab === 'preset_lists'
-                  ? 'Tick every preset list in the current filter'
-                  : 'Add every entity in the current tab to the grid'}
+                  ? '勾选当前筛选中的所有预设列表'
+                  : '将当前选项卡中的所有实体添加到网格'}
               >
-                Add All
+                全部添加
               </button>
             </div>
 
@@ -823,14 +824,14 @@ export default function ImportDialog() {
             <div className="flex-1 overflow-y-auto">
               {!preview && (
                 <div className="px-3 py-6 text-center text-xs text-zinc-500">
-                  Choose a project file above to load its entities.
+                  请在上方选择一个项目文件以加载其中的实体。
                 </div>
               )}
 
               {/* Entity tabs */}
               {preview && activeTab !== 'preset_lists' && filteredEntities.length === 0 && (
                 <div className="px-3 py-6 text-center text-xs text-zinc-500">
-                  {searchQuery ? 'No matches.' : 'No entities in this tab.'}
+                  {searchQuery ? '无匹配项。' : '当前选项卡暂无实体。'}
                 </div>
               )}
               {preview && activeTab !== 'preset_lists' && filteredEntities.map((ent) => {
@@ -850,7 +851,7 @@ export default function ImportDialog() {
                       {ent.name}
                     </div>
                     {/* Type icon — same pattern as EntityListAttribute picker */}
-                    <span className="text-[10px] flex-shrink-0 opacity-70" title={ent.type}>
+                    <span className="text-[10px] flex-shrink-0 opacity-70" title={labelEntityType(ent.type)}>
                       {TYPE_ICONS[ent.type] || '?'}
                     </span>
                     {/* Add / check */}
@@ -858,7 +859,7 @@ export default function ImportDialog() {
                       <button
                         onClick={() => removeEntity(ent.id)}
                         className="text-green-500 hover:text-red-400 text-sm leading-none flex-shrink-0"
-                        title="Remove from grid"
+                        title="从网格移除"
                       >
                         ✓
                       </button>
@@ -867,7 +868,7 @@ export default function ImportDialog() {
                         onClick={() => addEntity(ent.id)}
                         className="px-2 py-0.5 text-[10px] rounded bg-zinc-700 hover:bg-accent-600 text-zinc-200 hover:text-white flex-shrink-0"
                       >
-                        Add
+                        添加
                       </button>
                     )}
                   </div>
@@ -884,10 +885,10 @@ export default function ImportDialog() {
               {preview && activeTab === 'knowledge' && filteredKnowledges.length === 0 && (
                 <div className="px-3 py-6 text-center text-xs text-zinc-500">
                   {searchQuery
-                    ? 'No matches.'
+                    ? '无匹配项。'
                     : (preview.knowledges?.length
-                        ? 'No matches.'
-                        : 'The source story has no knowledges.')}
+                        ? '无匹配项。'
+                        : '源故事中暂无知识条目。')}
                 </div>
               )}
               {preview && (activeTab === 'knowledge' || activeTab === 'all') && filteredKnowledges.map((k) => {
@@ -903,14 +904,14 @@ export default function ImportDialog() {
                     <div className="flex-1 text-xs text-zinc-200 truncate" title={k.name}>
                       {k.name}
                     </div>
-                    <span className="text-[10px] flex-shrink-0 opacity-70" title="Knowledge">
+                    <span className="text-[10px] flex-shrink-0 opacity-70" title="知识">
                       {TYPE_ICONS.knowledge || '🧠'}
                     </span>
                     {inGrid ? (
                       <button
                         onClick={() => removeKnowledge(k.id)}
                         className="text-green-500 hover:text-red-400 text-sm leading-none flex-shrink-0"
-                        title="Remove from grid"
+                        title="从网格移除"
                       >
                         ✓
                       </button>
@@ -919,7 +920,7 @@ export default function ImportDialog() {
                         onClick={() => addKnowledge(k.id)}
                         className="px-2 py-0.5 text-[10px] rounded bg-zinc-700 hover:bg-accent-600 text-zinc-200 hover:text-white flex-shrink-0"
                       >
-                        Add
+                        添加
                       </button>
                     )}
                   </div>
@@ -930,23 +931,23 @@ export default function ImportDialog() {
               {preview && activeTab === 'preset_lists' && filteredPresetLists.length === 0 && (
                 <div className="px-3 py-6 text-center text-xs text-zinc-500">
                   {searchQuery
-                    ? 'No matches.'
+                    ? '无匹配项。'
                     : (preview.preset_lists?.length
-                        ? 'No matches.'
-                        : 'The source story has no preset lists.')}
+                        ? '无匹配项。'
+                        : '源故事中暂无预设列表。')}
                 </div>
               )}
               {preview && activeTab === 'preset_lists' && filteredPresetLists.map((pl) => {
                 const isLocked   = autoLockedPresetIds.has(pl.id)
                 const isTicked   = effectivePresetIds.has(pl.id)
                 const tooltip    = isLocked
-                  ? 'Required by a staged entity — will be imported automatically. Remove the entity from the grid to unlock this list.'
+                  ? '已被暂存的实体引用，将自动导入。从网格移除对应实体后即可解锁此列表。'
                   : (isTicked
-                      ? 'Selected for import. Click to untick.'
-                      : 'Click to include this preset list in the import.')
+                      ? '已选定导入。点击取消勾选。'
+                      : '点击将此预设列表纳入导入。')
                 const sample = (pl.sample_values && pl.sample_values.length > 0)
-                  ? pl.sample_values.join(', ') + (pl.value_count > pl.sample_values.length ? '…' : '')
-                  : '(empty list)'
+                  ? pl.sample_values.join('、') + (pl.value_count > pl.sample_values.length ? '…' : '')
+                  : '（空列表）'
                 return (
                   <div
                     key={pl.id}
@@ -975,13 +976,13 @@ export default function ImportDialog() {
                         {pl.name}
                         {isLocked && (
                           <span className="text-[9px] text-amber-400 ml-1" title={tooltip}>
-                            🔒 in use
+                            🔒 使用中
                           </span>
                         )}
                       </div>
                       <div className="text-[10px] text-zinc-500 truncate">
-                        {pl.value_count} value{pl.value_count === 1 ? '' : 's'}
-                        {sample !== '(empty list)' && <> · {sample}</>}
+                        {pl.value_count} 个值
+                        {sample !== '（空列表）' && <> · {sample}</>}
                       </div>
                     </div>
                   </div>
@@ -994,23 +995,23 @@ export default function ImportDialog() {
           <div data-help-region="entity-import:timeline" className="flex-1 flex flex-col min-w-0">
             <div className="px-3 py-2 border-b border-zinc-700 bg-zinc-900/40 flex items-center justify-between">
               <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
-                Timeline grid
+                时间线网格
               </span>
               <span className="text-[10px] text-zinc-500">
-                {gridEntities.length} entit{gridEntities.length === 1 ? 'y' : 'ies'}
-                {gridKnowledges.length > 0 && <> · {gridKnowledges.length} knowledge{gridKnowledges.length === 1 ? '' : 's'}</>}
-                {' · '}{importPicks.size + knowledgePicks.size} picked · {selectedRowIds.size} selected
+                {gridEntities.length} 个实体
+                {gridKnowledges.length > 0 && <> · {gridKnowledges.length} 条知识</>}
+                {' · '}已选定 {importPicks.size + knowledgePicks.size} 项 · 已选中 {selectedRowIds.size} 行
               </span>
             </div>
             <div className="flex-1 overflow-auto">
               {!preview && (
                 <div className="h-full flex items-center justify-center text-xs text-zinc-600">
-                  Load a project file to begin.
+                  请先加载一个项目文件。
                 </div>
               )}
               {preview && gridEntities.length === 0 && gridKnowledges.length === 0 && (
                 <div className="h-full flex items-center justify-center text-xs text-zinc-500 text-center max-w-sm mx-auto p-6">
-                  Use the picker on the left to add source entities or knowledges to the grid. Each row will show dots at every scene where the row has state — click a dot to pick the state to import.
+                  请使用左侧选择器将源实体或知识添加到网格中。每行都会在拥有状态的场景位置显示圆点 —— 点击圆点即可选择要导入的状态。
                 </div>
               )}
               {preview && (gridEntities.length > 0 || gridKnowledges.length > 0) && (
@@ -1053,7 +1054,7 @@ export default function ImportDialog() {
                 highlight + ns-resize cursor. */}
             <div
               role="separator"
-              aria-label="Resize state preview pane"
+              aria-label="调整状态预览窗格高度"
               aria-orientation="horizontal"
               onPointerDown={(e) => {
                 if (e.button !== 0) return
@@ -1075,7 +1076,7 @@ export default function ImportDialog() {
                 document.addEventListener('pointerup', onUp)
               }}
               className="h-1.5 bg-zinc-700 hover:bg-accent-600 cursor-ns-resize flex-shrink-0 transition-colors"
-              title="Drag to resize preview pane"
+              title="拖动以调整预览窗格高度"
             />
             <div
               data-help-region="entity-import:preview"
@@ -1111,7 +1112,7 @@ export default function ImportDialog() {
             className={`flex items-center gap-1.5 text-[11px] cursor-pointer ${
               preview ? 'text-zinc-300 hover:text-zinc-100' : 'text-zinc-600 cursor-not-allowed'
             }`}
-            title="When on, the source story's author / genre / tags / language / default POV character are copied across to the current project."
+            title="开启后，源故事的作者、题材、标签、语言与默认 POV 角色将一并复制到当前项目。"
           >
             <input
               type="checkbox"
@@ -1120,11 +1121,11 @@ export default function ImportDialog() {
               disabled={!preview}
               className="accent-accent-500"
             />
-            Import story settings
+            导入故事设置
           </label>
           {preview && effectivePresetIds.size > 0 && (
             <span className="text-[10px] text-zinc-500">
-              {effectivePresetIds.size} preset list{effectivePresetIds.size === 1 ? '' : 's'} selected
+              已选定 {effectivePresetIds.size} 个预设列表
             </span>
           )}
           <div className="flex-1" />
@@ -1133,23 +1134,23 @@ export default function ImportDialog() {
             disabled={committing}
             className="px-4 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 disabled:opacity-40"
           >
-            Cancel
+            取消
           </button>
           <button
             onClick={handleCommit}
             disabled={!canCommit || committing}
             title={!preview
-              ? 'Load a project file first'
+              ? '请先加载项目文件'
               : gridEntities.length === 0
-                ? 'Add at least one entity to the grid first'
+                ? '请先向网格中添加至少一个实体'
                 : committing
-                  ? 'Committing import…'
-                  : `Import ${gridEntities.length} entit${gridEntities.length === 1 ? 'y' : 'ies'} into the current project`}
+                  ? '正在提交导入…'
+                  : `将 ${gridEntities.length} 个实体导入当前项目`}
             className="px-4 py-1.5 text-xs bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {committing
-              ? 'Importing…'
-              : `Import ${gridEntities.length > 0 ? `(${gridEntities.length})` : ''}`}
+              ? '导入中…'
+              : `导入${gridEntities.length > 0 ? ` (${gridEntities.length})` : ''}`}
           </button>
         </div>
         </>

@@ -142,8 +142,8 @@ function KnowledgeChangesAtPointSection({ knowledge, atNodeId, priorEffective, d
   return (
     <ChangesAtThisPointSection
       groups={[
-        { key: 'content', title: 'Content',   rows: contentRows },
-        { key: 'aware',   title: 'Awareness', rows: awareRows },
+        { key: 'content', title: '内容', rows: contentRows },
+        { key: 'aware',   title: '认知', rows: awareRows },
       ]}
     />
   )
@@ -335,7 +335,7 @@ export default function KnowledgeDetailView() {
     if (!chapId) return null
     const idx = storyChapters.findIndex((c) => c.id === chapId)
     if (idx < 0) return null
-    return storyChapters[idx]?.title || `Chapter ${idx + 1}`
+    return storyChapters[idx]?.title || `第 ${idx + 1} 章`
   }, [atNode, storyChapters, chapterMemberOpts])
 
   // ── Panel-level draft (shared shell-draft hook) ─────────────────────────────
@@ -541,7 +541,7 @@ export default function KnowledgeDetailView() {
   if (!knowledge) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 p-4 text-zinc-600 text-xs italic">
-        Knowledge not found.
+        未找到该知识条目。
       </div>
     )
   }
@@ -567,12 +567,12 @@ export default function KnowledgeDetailView() {
     <button
       onClick={() => focusNode?.(atNodeId)}
       className="flex items-center min-w-0 text-left hover:opacity-80"
-      title="Centre canvas on this scene"
+      title="在画布中居中显示此场景"
     >
       <span className="flex items-center gap-1 bg-purple-900/30 px-1.5 py-0.5 rounded min-w-0">
-        <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">SCENE</span>
+        <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">场景</span>
         <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">
-          : {atNode?.data?.title || 'Scene'}
+          : {atNode?.data?.title || '场景'}
         </span>
       </span>
     </button>
@@ -581,7 +581,7 @@ export default function KnowledgeDetailView() {
       className="text-[9px] uppercase tracking-widest font-semibold px-1.5 py-0.5 rounded"
       style={{ color: KNOWLEDGE_COLOUR, backgroundColor: `${KNOWLEDGE_COLOUR}22` }}
     >
-      NEW : KNOWLEDGE
+      新建 : 知识
     </span>
   )
 
@@ -603,9 +603,9 @@ export default function KnowledgeDetailView() {
       className="text-sm font-medium leading-tight truncate min-w-0 cursor-text hover:opacity-75"
       style={{ color: displayedColour }}
       onClick={() => setEditingName(true)}
-      title={atOrigin ? 'Click to edit name (origin)' : 'Click to edit name at this scene'}
+      title={atOrigin ? '点击编辑名称（初始）' : '点击编辑此场景中的名称'}
     >
-      {displayedName || <span className="text-zinc-600 italic">Unnamed</span>}
+      {displayedName || <span className="text-zinc-600 italic">未命名</span>}
     </div>
   )
 
@@ -628,7 +628,7 @@ export default function KnowledgeDetailView() {
           outlineOffset: 2,
           borderRadius: 4,
         } : undefined}
-        title={avatarDrop.isDragOver ? 'Drop to apply as avatar at this anchor' : undefined}
+        title={avatarDrop.isDragOver ? '拖放以设为当前锚点的头像' : undefined}
       >
         <ProfileImageUpload
           fileRef={displayedAvatarRef}
@@ -641,7 +641,7 @@ export default function KnowledgeDetailView() {
         {displayedAvatarRef && (
           <button
             type="button"
-            title="Remove profile image"
+            title="移除头像图片"
             onClick={() => handleProfileImageChange(null)}
             className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-zinc-700 text-zinc-400 hover:bg-red-700 hover:text-white hidden group-hover:flex items-center justify-center text-[10px] font-bold leading-none"
           >−</button>
@@ -649,7 +649,7 @@ export default function KnowledgeDetailView() {
         {profileImageModHere && (
           <button
             type="button"
-            title="Modified at this scene. Click to revert to the upstream inherited value."
+            title="在此场景已修改。点击恢复为上游继承值。"
             onClick={() => handleRevertContent('profile_image')}
             className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-amber-900/40 text-amber-400 hover:bg-red-900/40 hover:text-red-300 flex items-center justify-center text-[9px] leading-none border border-amber-500/40"
           >✱</button>
@@ -699,7 +699,7 @@ export default function KnowledgeDetailView() {
             type="knowledge"
             id={knowledge.id}
             accentColour={knowledge.colour || '#888888'}
-            typeLabel="knowledge"
+            typeLabel="知识"
             size="sm"
           />
         ) : null}
@@ -707,7 +707,7 @@ export default function KnowledgeDetailView() {
       )}
       header={(
       <DetailPanelIdentityHeader
-        typeLabel="knowledge"
+        typeLabel="知识"
         typeColour={KNOWLEDGE_COLOUR}
         typeIcon={<KnowledgeIcon size={14} />}
         useCompactIcon={useCompactIcon}
@@ -720,8 +720,8 @@ export default function KnowledgeDetailView() {
             id={knowledge.id}
             anchorNodeId={atNodeId}
             title={atOrigin
-              ? 'Add this knowledge at its origin as context to the open conversation'
-              : 'Add this knowledge at this scene as context to the open conversation'}
+              ? '将此知识的初始状态作为上下文添加到当前打开的会话'
+              : '将此知识在此场景的状态作为上下文添加到当前打开的会话'}
             className="w-5 h-5"
           />
         }
@@ -733,8 +733,8 @@ export default function KnowledgeDetailView() {
               onClick={() => setColourPickerOpen((o) => !o)}
               className="w-6 h-6 rounded border border-zinc-600 hover:border-zinc-400 cursor-pointer flex-shrink-0 transition-colors"
               style={{ background: displayedColour }}
-              aria-label={`Colour: ${displayedColour}. Click to edit.`}
-              title="Edit colour"
+              aria-label={`颜色：${displayedColour}。点击编辑。`}
+              title="编辑颜色"
             />
             <EntityColorPicker
               value={displayedColour}
@@ -753,6 +753,7 @@ export default function KnowledgeDetailView() {
             tabs={['details', 'awareness']}
             active={subTab}
             onChange={setSubTab}
+            labelFor={(t) => ({ details: '详情', awareness: '认知' }[t] || t)}
           />
         </div>
       )}
@@ -761,10 +762,7 @@ export default function KnowledgeDetailView() {
           <div className="space-y-3" data-help-region="detail-knowledge:details_body">
             {notYetExists && (
               <div className="text-[10px] text-amber-300 italic px-2 py-1 bg-amber-900/20 border border-amber-700/40 rounded">
-                This Knowledge doesn&apos;t exist yet at this chain position.
-                It first comes into existence at its origin node further along
-                the story. Editing is disabled; navigate forward to its
-                creation point or beyond to make changes.
+                此知识在当前实体链位置尚未出现。它会在故事后续的初始节点处首次生成。当前禁止编辑；请向前导航至其创建点或之后的位置以进行修改。
               </div>
             )}
             <div data-help-region="detail-knowledge:details_description" className="contents">
@@ -772,7 +770,7 @@ export default function KnowledgeDetailView() {
               value={displayedDescription}
               onChange={setDraftDescription}
               onBlur={handleSaveDescription}
-              placeholder="Brief description..."
+              placeholder="简要描述…"
               labelExtra={descriptionModHere ? (
                 <span className="flex items-center gap-1">
                   <ChangeBadge action="modify" />
@@ -780,7 +778,7 @@ export default function KnowledgeDetailView() {
                     type="button"
                     onClick={() => handleRevertContent('description')}
                     className="text-[11px] font-bold text-zinc-600 hover:text-red-400 leading-none"
-                    title="Modified at this scene. Click to revert to the upstream inherited value."
+                    title="在此场景已修改。点击恢复为上游继承值。"
                   >−</button>
                 </span>
               ) : null}
@@ -806,7 +804,7 @@ export default function KnowledgeDetailView() {
                 before the Knowledge's source event), writes are
                 gated to match the rest of the panel's editors. */}
             <div data-help-region="detail-knowledge:details_tags">
-              <label className="text-[10px] text-zinc-500 uppercase tracking-wider block mb-1">Tags</label>
+              <label className="text-[10px] text-zinc-500 uppercase tracking-wider block mb-1">标签</label>
               {/* Phase 3.4f Item 3 — Knowledge tag picker. Routes
                   through the panel draft (same Save / Discard bar as
                   the scalar fields above) so tag changes can be
@@ -875,7 +873,7 @@ export default function KnowledgeDetailView() {
               if (!props) return null
               return (
                 <div data-help-region="detail-knowledge:details_attached_event">
-                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Attached event</div>
+                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">关联事件</div>
                   <EventBadge
                     entity={props.entity}
                     nodeId={props.nodeId}
@@ -905,9 +903,7 @@ export default function KnowledgeDetailView() {
           <div className="space-y-3" data-help-region="detail-knowledge:awareness_body">
             {notYetExists && (
               <div className="text-[10px] text-amber-300 italic px-2 py-1 bg-amber-900/20 border border-amber-700/40 rounded">
-                This Knowledge doesn&apos;t exist yet at this chain position —
-                no awareness can be tracked yet. Navigate to its origin
-                node or beyond to edit awareness.
+                此知识在当前实体链位置尚未出现 —— 尚无法追踪认知状态。请导航至其初始节点或之后的位置以编辑认知状态。
               </div>
             )}
             {(() => {
@@ -920,7 +916,7 @@ export default function KnowledgeDetailView() {
               // this toggle).
               const precisionRow = (
                 <div className="flex items-center gap-2" data-help-region="detail-knowledge:awareness_precision">
-                  <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">Precision</label>
+                  <label className="text-[10px] text-zinc-500 uppercase tracking-wider flex-shrink-0">精度</label>
                   <div className="inline-flex rounded border border-zinc-700 overflow-hidden">
                     {[
                       { key: 'binary', levels: [0, 3] },
@@ -933,7 +929,7 @@ export default function KnowledgeDetailView() {
                           type="button"
                           disabled={!atOrigin}
                           onClick={() => handleScaleChange(opt.key)}
-                          title={opt.key === 'binary' ? 'Binary: known / not known' : 'Graduated: four awareness levels'}
+                          title={opt.key === 'binary' ? '二元：知晓 / 未知晓' : '分级：四个认知等级'}
                           className={`inline-flex items-center gap-0.5 px-1.5 py-1 transition-colors disabled:cursor-default ${
                             active
                               ? 'bg-zinc-700 ring-2 ring-inset ring-accent-500'
@@ -991,10 +987,10 @@ export default function KnowledgeDetailView() {
                   mode="groups"
                   scale={(knowledge.awareness_scale || 'full') === 'binary' ? SCALE_BINARY : SCALE_ALIAS}
                   parentEntityId={null}
-                  context={{ parentName: displayedName || 'this knowledge' }}
+                  context={{ parentName: displayedName || '该知识' }}
                   disabled={notYetExists}
                   extraTrackingRow={precisionRow}
-                  trackToggleLabel={`Track who knows ${displayedName || 'this knowledge'}`}
+                  trackToggleLabel={`追踪谁知晓 ${displayedName || '该知识'}`}
                 />
               )
             })()}

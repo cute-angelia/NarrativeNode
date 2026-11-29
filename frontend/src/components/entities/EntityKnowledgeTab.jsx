@@ -106,19 +106,19 @@ export default function EntityKnowledgeTab({ entityId, nodeId, entityName }) {
   return (
     <div data-help-region="detail-panel:awareness_knowledge" className="space-y-2">
       <div className="text-[10px] text-zinc-500 italic">
-        What <span className="text-zinc-300">{entityName || 'this entity'}</span> knows
-        {nodeId ? ' at this chain position' : ' (no chain anchor; pick a chip or origin node)'}.
+        <span className="text-zinc-300">{entityName || '该实体'}</span>
+        {nodeId ? '在此链位置所知晓的内容' : '所知晓的内容（无链锚点；请选择实体卡或初始节点）'}。
       </div>
 
       {rows.length === 0 && !pickerOpen && (
         <p className="text-[11px] text-zinc-600 italic px-1 py-2">
-          No tracked awareness of any Knowledge at this position yet.
+          此位置尚无任何已追踪的知识认知记录。
         </p>
       )}
 
       {hiddenByCreationPoint > 0 && (
         <p className="text-[10px] text-zinc-600 italic px-1">
-          {hiddenByCreationPoint} knowledge{hiddenByCreationPoint === 1 ? '' : 's'} hidden — {hiddenByCreationPoint === 1 ? "it doesn't" : "they don't"} exist yet at this chain position.
+          已隐藏 {hiddenByCreationPoint} 项知识——在此链位置尚未出现。
         </p>
       )}
 
@@ -126,7 +126,7 @@ export default function EntityKnowledgeTab({ entityId, nodeId, entityName }) {
         const scale = (knowledge.awareness_scale || 'full') === 'binary' ? SCALE_BINARY : SCALE_ALIAS
         const scaleWithLabels = {
           ...scale,
-          labels: awarenessLabelsFor('knowledge', { parentName: knowledge.name || 'this knowledge' }),
+          labels: awarenessLabelsFor('knowledge', { parentName: knowledge.name || '此知识' }),
         }
         return (
           <div
@@ -135,7 +135,7 @@ export default function EntityKnowledgeTab({ entityId, nodeId, entityName }) {
             className="flex items-center gap-1.5 px-1.5 py-1 rounded bg-zinc-800/40 border border-zinc-700"
           >
             <span className="min-w-0 flex-1 truncate">
-              <KnowledgeLabelChip name={knowledge.name || '(unnamed)'} />
+              <KnowledgeLabelChip name={knowledge.name || '（未命名）'} />
             </span>
             <AwarenessLevelSelector
               scale={scaleWithLabels}
@@ -148,7 +148,7 @@ export default function EntityKnowledgeTab({ entityId, nodeId, entityName }) {
                 type="button"
                 onClick={() => commitRemove(knowledge.id)}
                 className="text-zinc-500 hover:text-red-400 leading-none ml-0.5 text-xs"
-                title="Remove awareness of this Knowledge at this position"
+                title="移除此位置对该知识的认知记录"
               >×</button>
             )}
           </div>
@@ -164,7 +164,7 @@ export default function EntityKnowledgeTab({ entityId, nodeId, entityName }) {
               onClick={() => setPickerOpen(true)}
               className="text-[10px] text-accent-400 hover:text-accent-300"
             >
-              + Add Knowledge…
+              + 添加知识…
             </button>
           ) : (
             <KnowledgePickerPopover

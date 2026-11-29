@@ -45,11 +45,11 @@ export default function CircumstanceMotivatorForm({
   setError,
   onConfirm,
   onCancel,
-  confirmLabel = 'Add',
+  confirmLabel = '添加',
   headerLabel = null,
 }) {
   const TypeBadge = attributeType === 'motivator' ? MotivatorTypeBadge : CircumstanceTypeBadge
-  const defaultHeader = attributeType === 'motivator' ? 'New Motivator' : 'New Circumstance'
+  const defaultHeader = attributeType === 'motivator' ? '新建动机' : '新建处境'
   const showHeader = headerLabel ?? defaultHeader
 
   function handleConfirm() {
@@ -73,7 +73,7 @@ export default function CircumstanceMotivatorForm({
         data-help-region="circumstance-motivator-form:name"
         className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 placeholder:italic placeholder:text-zinc-500"
         value={value.name || ''}
-        placeholder="Name (optional)"
+        placeholder="名称（可选）"
         onChange={(e) => setValue((v) => ({ ...v, name: e.target.value }))}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleConfirm() } }}
       />
@@ -82,11 +82,11 @@ export default function CircumstanceMotivatorForm({
         className={`w-full bg-zinc-800 border ${error === 'both' ? 'border-red-500' : 'border-zinc-700'} rounded px-2 py-1 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 resize-y placeholder:italic placeholder:text-zinc-500`}
         rows={3}
         value={value.description || ''}
-        placeholder="Description (optional)"
+        placeholder="描述（可选）"
         onChange={(e) => { setValue((v) => ({ ...v, description: e.target.value })); if (error === 'both') setError(null) }}
       />
       {error === 'both' && (
-        <p className="text-[9px] text-red-400 whitespace-nowrap">Enter a name or a description (at least one).</p>
+        <p className="text-[9px] text-red-400 whitespace-nowrap">请输入名称或描述（至少填写一项）。</p>
       )}
       <div data-help-region="circumstance-motivator-form:intensity" className="contents">
         <IntensitySlider
@@ -107,7 +107,7 @@ export default function CircumstanceMotivatorForm({
           onClick={onCancel}
           className="flex-1 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-2 py-1"
         >
-          Cancel
+          取消
         </button>
       </div>
     </div>

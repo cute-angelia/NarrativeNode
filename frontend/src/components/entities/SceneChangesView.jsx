@@ -30,6 +30,15 @@ import RelationshipHistoryChangeChip from '../ui/change-subchips/RelationshipHis
 import { CircumstanceTypeBadge } from '../ui/TypeBadges'
 import { IntensityBadge, INTENSITY_LABELS } from '../ui/IntensityBadge'
 import { useAccentColor } from '../../utils/povConstants'
+import { labelAwarenessLevel } from '../../utils/zhLabels'
+
+const SCALAR_FIELD_LABELS = {
+  Name: '名称',
+  Colour: '颜色',
+  Description: '描述',
+  'Profile Image': '头像',
+  Aliases: '别名',
+}
 
 /**
  * SceneChangesView — Phase 1.21k aggregated "what happens at this scene"
@@ -54,7 +63,7 @@ function SourceCard({ avatar, label, colour, onClick, children, borderColour }) 
         onClick={onClick}
         className="w-full px-2 py-1 flex items-center gap-1.5 bg-zinc-800/40 border-b text-left text-[10px] hover:bg-zinc-800/70"
         style={{ borderColor: borderColour || '#3f3f46', color: colour }}
-        title="Open"
+        title="打开"
       >
         {avatar}
         <span className="truncate flex-1">{label}</span>
@@ -303,7 +312,7 @@ export default function SceneChangesView({ nodeId }) {
   if (totalSources === 0) {
     return (
       <div className="p-4 text-xs text-zinc-600 italic text-center">
-        No changes recorded at this scene.
+        此场景暂无变更记录。
       </div>
     )
   }
@@ -313,7 +322,7 @@ export default function SceneChangesView({ nodeId }) {
       {sceneLevelCircs.length > 0 && (
         <SourceCard
           avatar={<span className="inline-flex items-center justify-center"><CircumstanceTypeBadge size={14} /></span>}
-          label="Scene-level circumstances"
+          label="场景级处境"
           colour="#94a3b8"
           borderColour="#94a3b855"
           onClick={() => {
@@ -340,7 +349,7 @@ export default function SceneChangesView({ nodeId }) {
       )}
       {entitySources.map(({ entity, ref, chips, awarenessChips, tempEntries, effective, chainIdx }) => {
         const colour = effective?.colour || entity.colour || '#888888'
-        const name = effective?.name || entity.name || '(unnamed)'
+        const name = effective?.name || entity.name || '（未命名）'
         const profileRef = effective?.profile_image_ref || entity.profile_image_ref || null
         // Sub-tab routing matches the canvas SceneNode sub-chip click
         // policy: attribute sub-chips land on the entity's 'attributes'
@@ -433,7 +442,7 @@ export default function SceneChangesView({ nodeId }) {
                         eventDisplay: {
                           ownerEntityId: entity.id,
                           action: chip.action,
-                          fieldLabel: chip.field,
+                          fieldLabel: SCALAR_FIELD_LABELS[chip.field] || chip.field,
                           oldValue: chip.oldValue,
                           newValue: chip.newValue,
                         },
@@ -462,7 +471,7 @@ export default function SceneChangesView({ nodeId }) {
                       eventDisplay: {
                         ownerEntityId: entity.id,
                         action: chip.action,
-                        fieldLabel: chip.field,
+                        fieldLabel: SCALAR_FIELD_LABELS[chip.field] || chip.field,
                         oldValue: chip.oldValue,
                         newValue: chip.newValue,
                       },
@@ -502,7 +511,7 @@ export default function SceneChangesView({ nodeId }) {
         }
         const label = rel.name || (pts.length > 0
           ? participantsFallbackLabel(pts, getEntity, 3, rel, resolveNameHere)
-          : '(unnamed relationship)')
+          : '（未命名关系）')
         const relAvatar = <RelationshipIcon size={12} />
         return (
           <SourceCard
@@ -544,7 +553,7 @@ export default function SceneChangesView({ nodeId }) {
           <SourceCard
             key={`k-${knowledge.id}`}
             avatar={knowledgeAvatar}
-            label={knowledge.name || '(unnamed)'}
+            label={knowledge.name || '（未命名）'}
             colour={colour}
             borderColour={`${KNOWLEDGE_COLOUR}55`}
             onClick={() => openKnowledgeDetail(knowledge.id, nodeId)}
@@ -565,7 +574,7 @@ export default function SceneChangesView({ nodeId }) {
                 return (
                   <ChangeSubChip
                     key={`${row.entry?.id || i}-existence`}
-                    chip={{ action, field: row.entry?.action === 'activate' ? 'Created' : 'Deactivated', newValue: null }}
+                    chip={{ action, field: row.entry?.action === 'activate' ? '已创建' : '已停用', newValue: null }}
                     entityColour={colour}
                     onClick={() => openKnowledgeDetail(knowledge.id, nodeId)}
                   />
@@ -586,7 +595,7 @@ export default function SceneChangesView({ nodeId }) {
           knowledge cards above. */}
       {awarenessHostSources.length > 0 && (
         <div data-help-region="detail-scene:changes_awareness_section" className="mt-3 mb-1 text-[10px] uppercase tracking-wider text-zinc-500 px-1">
-          Awareness
+          认知
         </div>
       )}
       {awarenessHostSources.map(({ host, entries }, hostIdx) => {
@@ -621,42 +630,42 @@ export default function SceneChangesView({ nodeId }) {
         if (host.kind === 'entity') {
           const e = host.entity
           colour = e.colour || '#888888'
-          label = e.name || '(unnamed)'
+          label = e.name || '（未命名）'
           avatar = <EntityAvatar entity={e} profileRef={e.profile_image_ref || null} colour={colour} />
           onCardClick = entityNavTarget(e, 'awareness') || (() => {})
           key = `aw-ent-${e.id}`
         } else if (host.kind === 'entity_name') {
           const e = host.entity
           colour = e.colour || '#888888'
-          label = `${e.name || '(unnamed)'} · Name`
+          label = `${e.name || '（未命名）'} · 名称`
           avatar = <EntityAvatar entity={e} profileRef={e.profile_image_ref || null} colour={colour} />
           onCardClick = entityNavTarget(e, 'awareness') || (() => {})
           key = `aw-name-${e.id}`
         } else if (host.kind === 'attribute') {
           const e = host.entity
           colour = e.colour || '#888888'
-          label = `${e.name || '(unnamed)'} · ${host.attribute?.name || 'Attribute'}`
+          label = `${e.name || '（未命名）'} · ${host.attribute?.name || '属性'}`
           avatar = <EntityAvatar entity={e} profileRef={e.profile_image_ref || null} colour={colour} />
           onCardClick = entityNavTarget(e, 'attributes') || (() => {})
           key = `aw-attr-${e.id}-${host.attribute?.id || hostIdx}`
         } else if (host.kind === 'alias') {
           const e = host.entity
           colour = e.colour || '#888888'
-          label = `${e.name || '(unnamed)'} · "${host.aliasValue}"`
+          label = `${e.name || '（未命名）'} · “${host.aliasValue}”`
           avatar = <EntityAvatar entity={e} profileRef={e.profile_image_ref || null} colour={colour} />
           onCardClick = entityNavTarget(e, 'awareness') || (() => {})
           key = `aw-alias-${e.id}-${host.aliasValue}`
         } else if (host.kind === 'relationship') {
           const r = host.relationship
           colour = '#a78bfa'
-          label = r.name || '(unnamed relationship)'
+          label = r.name || '（未命名关系）'
           avatar = <RelationshipIcon size={12} />
           onCardClick = () => openRelationshipDetail(r.id, nodeId)
           key = `aw-rel-${r.id}`
         } else if (host.kind === 'knowledge') {
           const k = host.knowledge
           colour = k.colour || KNOWLEDGE_COLOUR
-          label = k.name || '(unnamed)'
+          label = k.name || '（未命名）'
           const assetName = k.profile_image_ref ? k.profile_image_ref.replace(/^assets\//, '') : null
           avatar = (
             <span
@@ -690,40 +699,40 @@ export default function SceneChangesView({ nodeId }) {
               // line keyed on the action kind.
               let line
               if (entry.tracking_action === 'on') {
-                line = <>Tracking <span className="text-green-400">on</span></>
+                line = <>认知追踪 <span className="text-green-400">开启</span></>
               } else if (entry.tracking_action === 'off') {
-                line = <>Tracking <span className="text-red-400">off</span></>
+                line = <>认知追踪 <span className="text-red-400">关闭</span></>
               } else if (entry.source_action) {
                 const src = entry.source || {}
                 const srcLabel = src.kind === 'relationship'
-                  ? ((allRelationships || []).find((r) => r.id === src.relationship_id)?.name || 'Relationship')
+                  ? ((allRelationships || []).find((r) => r.id === src.relationship_id)?.name || '关系')
                   : src.kind === 'attribute'
                     ? (() => {
                         const ent = allEntities.find((e) => e.id === src.entity_id)
                         const attr = (ent?.attributes || []).find((a) => a.id === src.attribute_id)
-                        return `${ent?.name || '?'} · ${attr?.name || 'Attribute'}`
+                        return `${ent?.name || '?'} · ${attr?.name || '属性'}`
                       })()
-                    : 'Source'
+                    : '来源'
                 const lvl = entry.source_action === 'remove' ? null : (src.level ?? null)
                 line = (
                   <>
-                    <span className="text-zinc-400">{entry.source_action === 'remove' ? 'Remove source' : (entry.source_action === 'set_level' ? 'Set level' : 'Add source')}</span>
+                    <span className="text-zinc-400">{entry.source_action === 'remove' ? '移除来源' : (entry.source_action === 'set_level' ? '设置等级' : '添加来源')}</span>
                     <span className="text-zinc-600">·</span>
                     <span className="text-zinc-200">{srcLabel}</span>
-                    {lvl != null && <AwarenessBadge level={lvl} size={14} title={`Level ${lvl}`} />}
+                    {lvl != null && <AwarenessBadge level={lvl} size={14} title={`${labelAwarenessLevel(lvl)}（等级 ${lvl}）`} />}
                   </>
                 )
               } else if (entry.observer_id) {
                 const obs = allEntities.find((e) => e.id === entry.observer_id)
-                const obsName = obs?.name || '(unknown observer)'
+                const obsName = obs?.name || '（未知观察者）'
                 line = (
                   <>
                     <span className="text-zinc-200">{obsName}</span>
-                    {entry.level != null && <AwarenessBadge level={entry.level} size={14} title={`Level ${entry.level}`} />}
+                    {entry.level != null && <AwarenessBadge level={entry.level} size={14} title={`${labelAwarenessLevel(entry.level)}（等级 ${entry.level}）`} />}
                   </>
                 )
               } else {
-                line = <span className="text-zinc-500 italic">Awareness change</span>
+                line = <span className="text-zinc-500 italic">认知变更</span>
               }
               return (
                 <div

@@ -228,20 +228,20 @@ export default function ImportTimelineGrid({
   // drop them things still render sensibly.
 
   const columnHeaderTooltip = useCallback((col, selectedCount) => {
-    if (selectedCount === 0) return `${col.title} — select at least one row first`
-    return `Pick ${col.title} for ${selectedCount} selected`
+    if (selectedCount === 0) return `${col.title} — 请先至少选中一行`
+    return `为已选中的 ${selectedCount} 项选定「${col.title}」`
   }, [])
 
   const chapterHeaderTooltip = useCallback((ch, selectedCount) => {
-    const label = ch.title || `Chapter ${ch.number}`
-    if (selectedCount === 0) return `${label} — select at least one row first`
-    return `Pick end-of-chapter state for ${selectedCount} selected`
+    const label = ch.title || `第 ${ch.number} 章`
+    if (selectedCount === 0) return `${label} — 请先至少选中一行`
+    return `为已选中的 ${selectedCount} 项选定章末状态`
   }, [])
 
   const actHeaderTooltip = useCallback((act, selectedCount) => {
-    const label = act.title || `Act ${act.number}`
-    if (selectedCount === 0) return `${label} — select at least one row first`
-    return `Pick end-of-act state for ${selectedCount} selected`
+    const label = act.title || `第 ${act.number} 幕`
+    if (selectedCount === 0) return `${label} — 请先至少选中一行`
+    return `为已选中的 ${selectedCount} 项选定幕末状态`
   }, [])
 
   return (

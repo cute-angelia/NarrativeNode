@@ -50,7 +50,7 @@ export default function ReferenceDetailView() {
 
   const data = node?.data || {}
   const subType = data.sub_type === 'concept' ? 'concept' : 'note'
-  const badgeLabel = subType === 'concept' ? 'CONCEPT' : 'NOTE'
+  const badgeLabel = subType === 'concept' ? '概念' : '笔记'
   const title = data.title || ''
   const colour = data.colour || '#40afd0'
   const content = data.content || ''
@@ -119,15 +119,15 @@ export default function ReferenceDetailView() {
         if (e.key === 'Enter') { e.preventDefault(); commitName() }
         if (e.key === 'Escape') { setEditingName(false) }
       }}
-      placeholder={`Untitled ${badgeLabel.toLowerCase()}`}
+      placeholder={`未命名${badgeLabel}`}
     />
   ) : (
     <div
       className="text-sm font-medium leading-tight break-words min-w-0 text-center cursor-text hover:opacity-75 text-zinc-100"
       onClick={startEditName}
-      title="Click to edit name"
+      title="点击编辑名称"
     >
-      {title || <span className="italic text-zinc-500">Untitled {badgeLabel.toLowerCase()}</span>}
+      {title || <span className="italic text-zinc-500">未命名{badgeLabel}</span>}
     </div>
   )
 
@@ -144,8 +144,8 @@ export default function ReferenceDetailView() {
             onClick={() => setColourPickerOpen((o) => !o)}
             className="w-6 h-6 rounded border border-zinc-600 hover:border-zinc-400 cursor-pointer flex-shrink-0 transition-colors"
             style={{ background: colour }}
-            aria-label={`Colour: ${colour}. Click to edit.`}
-            title="Edit colour"
+            aria-label={`颜色：${colour}。点击编辑。`}
+            title="编辑颜色"
           />
           <EntityColorPicker
             value={colour}
@@ -167,7 +167,7 @@ export default function ReferenceDetailView() {
           <AttachToChatButton
             kind="concept"
             id={refId}
-            title="Add this concept as context to the open conversation"
+            title="将此概念作为上下文添加到当前打开的会话"
             className="w-5 h-5"
           />
         ) : null
@@ -182,7 +182,7 @@ export default function ReferenceDetailView() {
           No baselineTagIds: reference-node tags are baseline-only, so every chip
           renders solid. */}
       <section data-help-region="reference-detail:tags">
-        <div className="text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Tags</div>
+        <div className="text-[10px] uppercase tracking-wider text-zinc-500 mb-1">标签</div>
         <ProjectTagPicker
           currentTagIds={Array.isArray(data.tag_ids) ? data.tag_ids : []}
           onAdd={handleAddTag}
@@ -195,14 +195,14 @@ export default function ReferenceDetailView() {
           the same as the node's own edit button. */}
       <section data-help-region="reference-detail:notes">
         <div className="flex items-center justify-between mb-1">
-          <div className="text-[10px] uppercase tracking-wider text-zinc-500">Notes</div>
+          <div className="text-[10px] uppercase tracking-wider text-zinc-500">笔记</div>
           <button
             type="button"
             onClick={openEditor}
             className="text-[10px] text-accent-400 hover:text-accent-300"
-            title="Open this note in the Text Editor"
+            title="在文本编辑器中打开此笔记"
           >
-            Open in Text Editor
+            在文本编辑器中打开
           </button>
         </div>
         <div
@@ -210,7 +210,7 @@ export default function ReferenceDetailView() {
           tabIndex={0}
           onClick={openEditor}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEditor() } }}
-          title="Click to edit in the Text Editor"
+          title="点击在文本编辑器中编辑"
           className="cursor-text rounded border border-zinc-700/60 bg-zinc-800/30 px-2 py-1.5 hover:border-accent-500/50 transition-colors"
         >
           {hasBody ? (
@@ -223,7 +223,7 @@ export default function ReferenceDetailView() {
               <div className="text-xs leading-relaxed text-zinc-300 whitespace-pre-wrap break-words">{content}</div>
             )
           ) : (
-            <div className="text-xs text-zinc-600 italic">No notes yet. Click to add.</div>
+            <div className="text-xs text-zinc-600 italic">暂无笔记内容，点击添加。</div>
           )}
         </div>
       </section>

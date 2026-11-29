@@ -122,17 +122,17 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
           type="button"
           className="flex-shrink-0 p-0 bg-transparent border-0 inline-flex hover:opacity-75 focus:outline-none transition-opacity"
           onClick={(e) => { e.stopPropagation(); onNavigate?.() }}
-          title={onNavigate ? `View ${displayName}'s relationships` : undefined}
+          title={onNavigate ? `查看「${displayName}」的关系` : undefined}
         >
           {src ? <ImageHoverPreview src={src} borderColour={colour} size={80}>{avatar}</ImageHoverPreview> : avatar}
         </button>
         <div className="flex items-baseline gap-1 flex-1 min-w-0">
           <span className="text-xs text-zinc-200 font-medium truncate min-w-0">{displayName}</span>
           {!isExpanded && participant.alias_override && (
-            <span className="text-[10px] text-zinc-500 italic flex-shrink-0">as {participant.alias_override}</span>
+            <span className="text-[10px] text-zinc-500 italic flex-shrink-0">以「{participant.alias_override}」身份</span>
           )}
         </div>
-        {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0 mr-0.5" title="Unsaved changes" />}
+        {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0 mr-0.5" title="有未保存的更改" />}
         <span className="text-[8px] text-zinc-600 flex-shrink-0">{isExpanded ? '▲' : '▼'}</span>
       </div>
 
@@ -153,11 +153,11 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
         <div className="pl-7 pr-1 pb-2 flex flex-col gap-1.5">
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1">
-              <span className="text-[9px] text-zinc-600 uppercase tracking-wider">View</span>
+              <span className="text-[9px] text-zinc-600 uppercase tracking-wider">观感</span>
               {fieldOverrides?.perception && (
                 <>
                   <span className="text-[9px] text-amber-400 font-semibold leading-none">✱</span>
-                  <button className="text-[10px] font-bold text-zinc-500 hover:text-red-400 leading-none" onClick={() => onRevert('perception')} title="Revert this change">−</button>
+                  <button className="text-[10px] font-bold text-zinc-500 hover:text-red-400 leading-none" onClick={() => onRevert('perception')} title="撤销此更改">−</button>
                 </>
               )}
             </div>
@@ -166,54 +166,54 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
               rows={2}
               value={draft.perception}
               onChange={(e) => onDraftChange('perception', e.target.value)}
-              placeholder="How this participant sees the relationship…"
+              placeholder="此参与者对该关系的观感…"
             />
           </div>
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1">
-              <span className="text-[9px] text-zinc-600 uppercase tracking-wider">Alias</span>
+              <span className="text-[9px] text-zinc-600 uppercase tracking-wider">别名</span>
               {fieldOverrides?.alias && (
                 <>
                   <span className="text-[9px] text-amber-400 font-semibold leading-none">✱</span>
-                  <button className="text-[10px] font-bold text-zinc-500 hover:text-red-400 leading-none" onClick={() => onRevert('alias')} title="Revert this change">−</button>
+                  <button className="text-[10px] font-bold text-zinc-500 hover:text-red-400 leading-none" onClick={() => onRevert('alias')} title="撤销此更改">−</button>
                 </>
               )}
             </div>
             {entityAliases.length === 0 ? (
-              <span className="text-[10px] text-zinc-700 italic px-0.5 py-0.5">No aliases defined</span>
+              <span className="text-[10px] text-zinc-700 italic px-0.5 py-0.5">未定义别名</span>
             ) : (
               <select
                 className="text-[10px] bg-zinc-800 border border-zinc-600 focus:border-violet-400 rounded px-1 py-0.5 focus:outline-none text-zinc-200"
                 value={draft.alias || ''}
                 onChange={(e) => onDraftChange('alias', e.target.value)}
               >
-                <option value="">None</option>
+                <option value="">无</option>
                 {entityAliases.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             )}
           </div>
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1">
-              <span className="text-[9px] text-zinc-600 uppercase tracking-wider">Role</span>
+              <span className="text-[9px] text-zinc-600 uppercase tracking-wider">职责</span>
               {fieldOverrides?.role && (
                 <>
                   <span className="text-[9px] text-amber-400 font-semibold leading-none">✱</span>
-                  <button className="text-[10px] font-bold text-zinc-500 hover:text-red-400 leading-none" onClick={() => onRevert('role')} title="Revert this change">−</button>
+                  <button className="text-[10px] font-bold text-zinc-500 hover:text-red-400 leading-none" onClick={() => onRevert('role')} title="撤销此更改">−</button>
                 </>
               )}
               {draft.role?.preset_list_id ? (
                 <button
                   className="ml-auto text-[8px] text-zinc-600 hover:text-zinc-400 leading-none"
                   onClick={() => onDraftChange('role', { value: draft.role?.value || '', preset_list_id: null })}
-                  title="Switch to free-form text"
-                >free-form</button>
+                  title="切换为自由文本"
+                >自由文本</button>
               ) : (
                 <button
                   ref={setRolePresetAnchorEl}
                   className="ml-auto text-[8px] text-zinc-600 hover:text-zinc-400 leading-none"
                   onClick={() => setRolePickerOpen(true)}
-                  title="Choose a preset list"
-                >preset</button>
+                  title="选择预设列表"
+                >预设</button>
               )}
             </div>
             {draft.role?.preset_list_id ? (
@@ -222,13 +222,13 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
                   ref={setRolePresetAnchorEl}
                   onClick={() => setRolePickerOpen(true)}
                   className="text-[10px] bg-zinc-800 border border-zinc-600 hover:border-zinc-400 rounded px-1 py-0.5 text-left w-full focus:outline-none"
-                  title="Change preset list"
+                  title="更换预设列表"
                 >
                   {(() => {
                     const list = presetLists.find((l) => l.id === draft.role.preset_list_id)
                     return list
                       ? <span className="text-zinc-400 italic">{list.name}</span>
-                      : <span className="text-zinc-500 italic">list not found</span>
+                      : <span className="text-zinc-500 italic">未找到列表</span>
                   })()}
                 </button>
                 {(() => {
@@ -240,7 +240,7 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
                       value={draft.role?.value || ''}
                       onChange={(e) => onDraftChange('role', { ...draft.role, value: e.target.value })}
                     >
-                      <option value="">— select value —</option>
+                      <option value="">— 请选择 —</option>
                       {(list.values || []).map((v) => <option key={v} value={v}>{v}</option>)}
                     </select>
                   )
@@ -251,7 +251,7 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
                 className="text-[10px] bg-zinc-800 border border-zinc-600 focus:border-violet-400 rounded px-1 py-0.5 focus:outline-none text-zinc-200 w-full"
                 value={draft.role?.value || ''}
                 onChange={(e) => onDraftChange('role', { value: e.target.value, preset_list_id: null })}
-                placeholder="Role in this relationship…"
+                placeholder="在此关系中的职责…"
                 onKeyDown={(e) => { if (e.key === 'Enter') onSave(); if (e.key === 'Escape') onCancel() }}
               />
             )}
@@ -267,13 +267,13 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
             <button
               className="text-[9px] text-zinc-500 hover:text-zinc-300 px-1.5 py-0.5 rounded"
               onClick={onCancel}
-            >Cancel</button>
+            >取消</button>
             <button
               className="text-[9px] px-2 py-0.5 rounded flex items-center gap-1 transition-colors bg-accent-500 hover:bg-accent-400 text-zinc-900 font-medium"
               onClick={onSave}
             >
               {isDirty && <span className="w-1 h-1 rounded-full bg-amber-500 flex-shrink-0" />}
-              Save
+              保存
             </button>
           </div>
         </div>
@@ -284,7 +284,7 @@ function ParticipantRow({ participant, role, entity, displayName, displayColour,
         <button
           className="absolute top-1.5 right-0 w-4 h-4 flex items-center justify-center text-[10px] text-zinc-600 hover:text-red-400 hover:bg-red-900/20 rounded transition-colors nodrag"
           onClick={(e) => { e.stopPropagation(); onRemove() }}
-          title="Remove participant"
+          title="移除参与者"
         >✕</button>
       )}
     </div>
@@ -304,6 +304,8 @@ export default function RelationshipDetailView() {
   const storeNodes                 = useProjectStore((s) => s.nodes)
   const storeEdges                 = useProjectStore((s) => s.edges)
   const storyChapters              = useProjectStore((s) => s.story?.chapters || EMPTY_CHAPTERS)
+  const rawChapterLabel            = useProjectStore((s) => s.story?.chapter_label)
+  const defaultChapterTerm         = (!rawChapterLabel || rawChapterLabel === 'Chapter') ? '章节' : rawChapterLabel
   const chapterMemberOpts          = useChapterMemberOpts()
   const deleteObject               = useProjectStore((s) => s.deleteObject)
   const recordRelationshipChange   = useProjectStore((s) => s.recordRelationshipChange)
@@ -446,8 +448,8 @@ export default function RelationshipDetailView() {
     const idx = storyChapters.findIndex((c) => c.id === chapterId)
     if (idx < 0) return null
     const c = storyChapters[idx]
-    return c.title || `Chapter ${idx + 1}`
-  }, [currentNode, storyChapters, chapterMemberOpts])
+    return c.title || `${defaultChapterTerm} ${idx + 1}`
+  }, [currentNode, storyChapters, chapterMemberOpts, defaultChapterTerm])
 
   const overrideOrdinal = overrideNodeId ? (nodeOrderMap.get(overrideNodeId) ?? Infinity) : null
   const canBack    = overrideNodeId
@@ -784,15 +786,15 @@ export default function RelationshipDetailView() {
     const isLastParticipant = joinEntityIds.size <= 1 && joinEntityIds.has(entityId)
     if (isLastParticipant) {
       const ok = await confirm({
-        title: 'Remove last participant?',
+        title: '移除最后一位参与者？',
         message: buildRemoveLastParticipantMessage({
           entity: getEntity(entityId),
           rel: relationship,
           getEntity,
         }),
         buttons: [
-          { label: 'Remove and delete relationship', value: 'remove', style: 'danger' },
-          { label: 'Cancel', value: 'cancel', style: 'default' },
+          { label: '移除并删除关系', value: 'remove', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'default' },
         ],
       })
       if (ok !== 'remove') return
@@ -959,11 +961,11 @@ export default function RelationshipDetailView() {
     if (!relationship) return
     if (isCreationNode) {
       const ok = await confirm({
-        title: 'Delete relationship',
+        title: '删除关系',
         message: buildDeleteRelationshipMessage({ rel: relationship, getEntity, resolveName: resolveParticipantName }),
         buttons: [
-          { label: 'Delete from story', value: 'delete', style: 'danger' },
-          { label: 'Cancel', value: 'cancel', style: 'default' },
+          { label: '从故事中删除', value: 'delete', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'default' },
         ],
       })
       if (ok === 'delete') deleteObject('relationship', relId)
@@ -984,7 +986,7 @@ export default function RelationshipDetailView() {
       })
     } else {
       const ok = await confirm({
-        title: 'End relationship',
+        title: '在此处结束关系',
         message: buildEndRelationshipMessage({
           rel: relationship,
           getEntity,
@@ -997,8 +999,8 @@ export default function RelationshipDetailView() {
           resolveName: resolveParticipantName,
         }),
         buttons: [
-          { label: 'End here', value: 'end', style: 'danger' },
-          { label: 'Cancel', value: 'cancel', style: 'default' },
+          { label: '在此结束', value: 'end', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'default' },
         ],
       })
       if (ok === 'end') {
@@ -1039,7 +1041,7 @@ export default function RelationshipDetailView() {
   if (!relationship) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 p-4 text-zinc-600 text-xs italic">
-        Relationship not found.
+        未找到该关系。
       </div>
     )
   }
@@ -1065,24 +1067,24 @@ export default function RelationshipDetailView() {
       <button
         onClick={() => focusNode?.(currentNodeId)}
         className="flex items-center min-w-0 text-left hover:opacity-80"
-        title={isAtOriginNode ? "Centre canvas on the relationship origin node" : "Centre canvas on this scene"}
+        title={isAtOriginNode ? '在画布上居中定位到此关系初始节点' : '在画布上居中定位到此场景'}
       >
         {isAtOriginNode ? (
           <span className="flex items-center gap-1 bg-violet-900/30 px-1.5 py-0.5 rounded min-w-0">
-            <span className="text-[9px] text-violet-400 uppercase tracking-widest font-semibold flex-shrink-0">NEW</span>
-            <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: RELATIONSHIP</span>
+            <span className="text-[9px] text-violet-400 uppercase tracking-widest font-semibold flex-shrink-0">新建</span>
+            <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: 关系</span>
           </span>
         ) : (
           <span className="flex items-center gap-1 bg-purple-900/30 px-1.5 py-0.5 rounded min-w-0">
-            <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">SCENE</span>
-            <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: {currentNode?.data?.title || 'Scene'}</span>
+            <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">场景</span>
+            <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: {currentNode?.data?.title || '场景'}</span>
           </span>
         )}
       </button>
     )
   ) : (
     <span className="text-[9px] text-violet-400 uppercase tracking-widest font-semibold bg-violet-900/30 px-1.5 py-0.5 rounded">
-      RELATIONSHIP
+      关系
     </span>
   )
 
@@ -1095,14 +1097,14 @@ export default function RelationshipDetailView() {
         chapterLabel={chapterLabel}
         canUp={canUp}
         onUp={goUp}
-        upTitle="Go to parent scene"
+        upTitle="前往所属场景"
         canBack={canBack}
         onBack={goBack}
         onFirst={goFirst}
         canForward={canForward}
         onForward={goForward}
         onLast={goLast}
-        position={overrideNodeId ? (currentNode?.data?.title || 'Scene') : clampedIdx >= 0 ? `${clampedIdx + 1} / ${sparseChain.length}` : '—'}
+        position={overrideNodeId ? (currentNode?.data?.title || '场景') : clampedIdx >= 0 ? `${clampedIdx + 1} / ${sparseChain.length}` : '—'}
         onFocus={currentNodeId ? () => focusNode?.(currentNodeId) : null}
         leftSlot={(
           <PovNavToggleButton
@@ -1134,7 +1136,7 @@ export default function RelationshipDetailView() {
             type="relationship"
             id={relationship.id}
             accentColour={relationship.colour || '#a78bfa'}
-            typeLabel="relationship"
+            typeLabel="关系"
             size="sm"
           />
         ) : null}
@@ -1163,13 +1165,13 @@ export default function RelationshipDetailView() {
             onChange={(e) => setNameVal(e.target.value)}
             onBlur={commitNameEdit}
             onKeyDown={(e) => { if (e.key === 'Enter') commitNameEdit(); if (e.key === 'Escape') setEditingName(false) }}
-            placeholder="name…"
+            placeholder="名称…"
           />
         ) : (
           <button
             onClick={startEditName}
             className="text-sm font-medium leading-tight text-left min-w-0 text-zinc-300 hover:text-zinc-100 cursor-text truncate"
-            title={relName || fallbackLabel || 'click to name…'}
+            title={relName || fallbackLabel || '点击命名…'}
           >
             {relName ? (
               <span className="text-sm truncate">{relName}</span>
@@ -1183,7 +1185,7 @@ export default function RelationshipDetailView() {
                 />
               </span>
             ) : (
-              <span className="text-sm truncate text-zinc-600 italic font-normal">click to name…</span>
+              <span className="text-sm truncate text-zinc-600 italic font-normal">点击命名…</span>
             )}
           </button>
         )
@@ -1259,7 +1261,7 @@ export default function RelationshipDetailView() {
                       openEntityAtRelationshipsTab(p.entity_id, currentNodeId, idx)
                     }}
                     className="p-0 bg-transparent border-0 inline-flex hover:opacity-75 focus:outline-none transition-opacity"
-                    title={`View ${eff?.name || 'entity'}'s relationships`}
+                    title={`查看「${eff?.name || '实体'}」的关系`}
                   >
                     <ParticipantAvatar
                       entity={eff?.entity}
@@ -1282,7 +1284,7 @@ export default function RelationshipDetailView() {
         const atRelOrigin = clampedIdx === 0
         return (
           <DetailPanelIdentityHeader
-            typeLabel="relationship"
+            typeLabel="关系"
             typeColourClass="text-violet-400"
             typeIcon={compactIcon}
             useCompactIcon={useIcon}
@@ -1296,8 +1298,8 @@ export default function RelationshipDetailView() {
                 id={relationship.id}
                 anchorNodeId={currentNodeId}
                 title={atRelOrigin
-                  ? 'Add this relationship at its origin as context to the open conversation'
-                  : 'Add this relationship at this scene as context to the open conversation'}
+                  ? '将此关系的初始状态作为上下文添加到当前打开的会话'
+                  : '将此关系在此场景的状态作为上下文添加到当前打开的会话'}
               />
             }
           />
@@ -1309,6 +1311,7 @@ export default function RelationshipDetailView() {
             tabs={['details', 'hierarchy', 'awareness']}
             active={subTab}
             onChange={setSubTab}
+            labelFor={(t) => ({ details: '详情', hierarchy: '层级', awareness: '认知' }[t] || t)}
           />
         </div>
       )}
@@ -1322,7 +1325,7 @@ export default function RelationshipDetailView() {
                 value={descVal}
                 onChange={(val) => setDescVal(val)}
                 onBlur={commitDescEdit}
-                placeholder="Describe this relationship…"
+                placeholder="描述这段关系…"
                 rows={3}
               />
             </div>
@@ -1341,7 +1344,7 @@ export default function RelationshipDetailView() {
                 `draft.tag_ids`; elsewhere it's the saved
                 `relationship.tag_ids`. */}
             <div data-help-region="detail-relationship:details_tags">
-              <label className="text-[10px] text-zinc-500 uppercase tracking-wider block mb-1">Tags</label>
+              <label className="text-[10px] text-zinc-500 uppercase tracking-wider block mb-1">标签</label>
               <ProjectTagPicker
                 currentTagIds={draftTagIds}
                 baselineTagIds={
@@ -1359,10 +1362,10 @@ export default function RelationshipDetailView() {
 
             <div data-help-region="detail-relationship:details_participants">
               <div className="text-[9px] text-zinc-600 uppercase tracking-wider mb-1">
-                Participants ({participants.length})
+                参与者（{participants.length}）
               </div>
               {participants.length === 0 && !showAddParticipant && (
-                <p className="text-xs text-zinc-600 italic mb-1">No participants yet.</p>
+                <p className="text-xs text-zinc-600 italic mb-1">暂无参与者。</p>
               )}
               {participants.map((p) => {
                 const eff = resolveParticipantEffective(p.entity_id)
@@ -1404,7 +1407,7 @@ export default function RelationshipDetailView() {
                     className="w-full text-[9px] text-accent-400/70 hover:text-accent-300 py-1 border border-dashed border-zinc-700 hover:border-zinc-500 rounded transition-colors"
                     onClick={() => setShowAddParticipant(true)}
                   >
-                    + Add Participant
+                    + 添加参与者
                   </button>
                 ) : (
                   <div className="border border-zinc-700 rounded p-1.5 space-y-1">
@@ -1416,7 +1419,7 @@ export default function RelationshipDetailView() {
                         if (e.key === 'Escape') closeAddParticipantPicker()
                         if (e.key === 'Enter') confirmAddParticipants()
                       }}
-                      placeholder="Search entities…"
+                      placeholder="搜索实体…"
                       className="w-full bg-zinc-800 border border-zinc-700 rounded px-1.5 py-0.5 text-[10px] text-zinc-200 focus:outline-none focus:border-zinc-500"
                     />
                     {addSelectedIds.length > 0 && (
@@ -1435,7 +1438,7 @@ export default function RelationshipDetailView() {
                               <button
                                 className="text-zinc-500 hover:text-red-400"
                                 onClick={() => unstageAddParticipant(id)}
-                                title="Remove from selection"
+                                title="从已选中移除"
                               >×</button>
                             </span>
                           )
@@ -1459,18 +1462,18 @@ export default function RelationshipDetailView() {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[9px] text-zinc-600 italic px-1">No matching entities</p>
+                      <p className="text-[9px] text-zinc-600 italic px-1">没有匹配的实体</p>
                     )}
                     <div className="flex items-center justify-end gap-1.5 pt-0.5">
                       <button
                         className="text-[10px] px-2 py-0.5 rounded border border-zinc-600 bg-zinc-800 text-zinc-300 hover:border-zinc-400 hover:bg-zinc-700 transition-colors"
                         onClick={closeAddParticipantPicker}
-                      >Cancel</button>
+                      >取消</button>
                       <button
                         disabled={addSelectedIds.length === 0}
                         className="text-[10px] px-2 py-0.5 rounded border bg-accent-700 hover:bg-accent-600 text-white border-accent-600 transition-colors disabled:bg-zinc-800 disabled:text-zinc-600 disabled:border-zinc-700 disabled:cursor-not-allowed"
                         onClick={confirmAddParticipants}
-                      >Confirm ({addSelectedIds.length})</button>
+                      >确认（{addSelectedIds.length}）</button>
                     </div>
                   </div>
                 )}
@@ -1480,7 +1483,7 @@ export default function RelationshipDetailView() {
             {changesAtNode.length > 0 && (
               <div>
                 <div className="text-[9px] text-zinc-600 uppercase tracking-wider mb-1">
-                  {currentNode?.type === 'relationshipOriginNode' ? 'Additions at this point' : 'Changes at this scene'}
+                  {currentNode?.type === 'relationshipOriginNode' ? '此处新增内容' : '此场景变更'}
                 </div>
                 <div className="flex flex-col gap-0.5">
                   {changesAtNode.map((ch, i) => (
@@ -1565,15 +1568,15 @@ export default function RelationshipDetailView() {
             <div className="space-y-3" data-help-region="detail-relationship:hierarchy_body">
               {/* Mode segmented control */}
               <div data-help-region="detail-relationship:hierarchy_mode">
-                <div className="text-[10px] text-zinc-300 font-medium mb-0.5">Hierarchy</div>
+                <div className="text-[10px] text-zinc-300 font-medium mb-0.5">层级结构</div>
                 <div className="text-[9px] text-zinc-600 mb-1.5 leading-snug">
-                  Marks this as a structural parent/child relationship. By participant arranges entities directly; by role arranges role values, with each role's members listed inline.
+                  将此关系标记为结构化的上下级层级关系。「按参与者」直接排列各实体；「按职责」排列职责名称，并在每项职责下内联展示对应成员。
                 </div>
                 <div className="grid grid-cols-3 gap-0.5 bg-zinc-800 border border-zinc-700 rounded p-0.5">
                   {[
-                    { key: 'disabled', label: 'Disabled' },
-                    { key: 'participants', label: 'By Participant' },
-                    { key: 'roles', label: 'By Role' },
+                    { key: 'disabled', label: '已禁用' },
+                    { key: 'participants', label: '按参与者' },
+                    { key: 'roles', label: '按职责' },
                   ].map((opt) => {
                     const isSel = selectedState === opt.key
                     return (
@@ -1595,7 +1598,7 @@ export default function RelationshipDetailView() {
               </div>
 
               {isEnabled && participants.length === 0 && (
-                <p className="text-[10px] text-zinc-600 italic">Add participants in the Details tab first.</p>
+                <p className="text-[10px] text-zinc-600 italic">请先在「详情」标签页中添加参与者。</p>
               )}
 
               {isEnabled && participants.length > 0 && currentMode === 'participants' && (
@@ -1637,7 +1640,7 @@ export default function RelationshipDetailView() {
                       className={`inline-flex items-center gap-1 px-1 py-0.5 rounded cursor-grab active:cursor-grabbing ${sizeClass}`}
                       style={{ backgroundColor: colour + '22', border: `1px solid ${colour}` }}
                       draggable
-                      title="Click to view in Details. Drag to reassign role."
+                      title="点击在详情中查看；拖拽可重新分配职责"
                       onDragStart={(e) => {
                         e.dataTransfer.setData('application/nnz-rel-pill-entityid', eid)
                         e.dataTransfer.effectAllowed = 'move'
@@ -1716,11 +1719,11 @@ export default function RelationshipDetailView() {
                   const memberIds = participantIds.filter((eid) => participantRoles[eid]?.value === roleValue)
                   if (memberIds.length > 0) {
                     const ok = await confirm({
-                      title: 'Remove role from hierarchy',
-                      message: `"${roleValue}" has ${memberIds.length} member${memberIds.length === 1 ? '' : 's'}. Removing the role from the hierarchy will send ${memberIds.length === 1 ? 'them' : 'them all'} to the Unassigned pool. Continue?`,
+                      title: '从层级中移除职责',
+                      message: `「${roleValue}」当前有 ${memberIds.length} 名成员。从层级中移除该职责后，这些成员将移入“未分配”区域。确定继续吗？`,
                       buttons: [
-                        { label: 'Remove role', value: 'remove', style: 'danger' },
-                        { label: 'Cancel', value: 'cancel', style: 'default' },
+                        { label: '移除职责', value: 'remove', style: 'danger' },
+                        { label: '取消', value: 'cancel', style: 'default' },
                       ],
                     })
                     if (ok !== 'remove') return
@@ -1741,7 +1744,7 @@ export default function RelationshipDetailView() {
                         dragging a member pill into it clears that
                         entity's role. */}
                     <div>
-                      <div className="text-[9px] text-zinc-600 uppercase tracking-wider mb-1">Unassigned</div>
+                      <div className="text-[9px] text-zinc-600 uppercase tracking-wider mb-1">未分配</div>
                       <div
                         className="flex flex-wrap gap-1 p-1.5 bg-zinc-800/40 border border-zinc-700/40 rounded min-h-[28px]"
                         onDragOver={(e) => {
@@ -1756,7 +1759,7 @@ export default function RelationshipDetailView() {
                       >
                         {unassignedIds.length > 0
                           ? unassignedIds.map((eid) => renderEntityPill(eid, 'text-[10px]'))
-                          : <span className="text-[9px] text-zinc-600 italic">Drop a member here to clear its role</span>
+                          : <span className="text-[9px] text-zinc-600 italic">将成员拖到此处以清除其职责</span>
                         }
                       </div>
                     </div>
@@ -1772,7 +1775,7 @@ export default function RelationshipDetailView() {
                       renderInlineMembers={(roleValue) => {
                         const memberIds = participantIds.filter((eid) => participantRoles[eid]?.value === roleValue)
                         if (memberIds.length === 0) {
-                          return <span className="text-[9px] text-zinc-600 italic">No members — drag a participant here</span>
+                          return <span className="text-[9px] text-zinc-600 italic">暂无成员 — 将参与者拖到此处</span>
                         }
                         return (
                           <div className="flex flex-wrap gap-1">
@@ -1813,7 +1816,7 @@ export default function RelationshipDetailView() {
               <AwareOfSection
                 nodeId={currentNodeId}
                 matcher={makeSourceMatcher('relationship', relId)}
-                subjectLabel={relationship?.name?.trim() || 'this relationship'}
+                subjectLabel={relationship?.name?.trim() || '此关系'}
                 skipRelationshipId={relId}
               />
             </div>
@@ -1834,10 +1837,10 @@ export default function RelationshipDetailView() {
               onClick={handleDelete}
             >
               {isCreationNode
-                ? 'Delete relationship'
+                ? '删除关系'
                 : isDeactivatedAtCurrentNode
-                  ? 'Revert end relationship'
-                  : 'End relationship here'}
+                  ? '撤销结束关系'
+                  : '在此处结束关系'}
             </button>
           </div>
         )}

@@ -59,12 +59,12 @@ export default function RelationshipPickerPopover({
           autoFocus
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search relationships…"
+          placeholder="搜索关系…"
           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
         />
         <div className="max-h-32 overflow-y-auto space-y-0.5">
           {filtered.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No matches.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">无匹配结果。</p>
           )}
           {filtered.map(({ rel, label }) => (
             <button
@@ -84,7 +84,7 @@ export default function RelationshipPickerPopover({
           onClick={onClose}
           className="w-full text-[9px] text-zinc-500 hover:text-zinc-300 text-center"
         >
-          Close picker
+          关闭选择器
         </button>
       </div>
     </div>
@@ -106,5 +106,5 @@ function _relLabel(rel, getEntity) {
     3,
     rel,
   )
-  return synth || `Relationship ${(rel.id || '').slice(0, 6)}…`
+  return synth || `关系 ${(rel.id || '').slice(0, 6)}…`
 }

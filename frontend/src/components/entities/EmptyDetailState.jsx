@@ -17,7 +17,7 @@ import StoryCoverThumb from '../ui/StoryCoverThumb'
  * hint off-centre. Clicking the cover opens Story Settings.
  */
 export default function EmptyDetailState() {
-  const title = useProjectStore((s) => s.story?.title) || 'Untitled Story'
+  const title = useProjectStore((s) => s.story?.title) || '未命名故事'
   const author = (useProjectStore((s) => s.story?.author) || '').trim()
   const description = (useProjectStore((s) => s.story?.description) || '').trim()
 
@@ -66,13 +66,13 @@ export default function EmptyDetailState() {
           </div>
           {author && (
             <div className="text-xs italic text-zinc-500 text-center break-words">
-              By: {author}
+              作者：{author}
             </div>
           )}
           <div
             data-help-region="detail-panel:empty_description"
             onClick={() => useUiStore.getState().requestSettingsOpen('story')}
-            title="Click to edit in Story Settings"
+            title="点击在故事设置中编辑"
             className={
               description
                 ? 'mt-1.5 text-xs text-zinc-400 text-center leading-relaxed break-words whitespace-pre-line cursor-pointer hover:text-zinc-300 transition-colors'
@@ -80,7 +80,7 @@ export default function EmptyDetailState() {
             }
             style={description ? { display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : undefined}
           >
-            {description || 'No Story Description Set'}
+            {description || '暂未设置故事简介'}
           </div>
         </div>
       </div>
@@ -88,7 +88,7 @@ export default function EmptyDetailState() {
       {/* Hint centred in the FULL panel. */}
       <div className="absolute inset-0 flex items-center justify-center px-4 pointer-events-none">
         <span ref={hintRef} data-help-region="detail-panel:empty_hint" className="text-xs text-zinc-600 italic text-center leading-relaxed">
-          Select a node on the canvas to view its details.
+          在画布上选择一个节点以查看详情。
         </span>
       </div>
     </div>

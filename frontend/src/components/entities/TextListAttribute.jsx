@@ -110,14 +110,14 @@ export default function TextListAttribute({
                       type="button"
                       onClick={() => onRemove?.(v)}
                       className="text-amber-500 hover:text-amber-300 leading-none ml-0.5 text-[10px]"
-                      title="Undo remove"
+                      title="撤销移除"
                     >↩</button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => onRemove?.(v)}
                       className="text-zinc-400 hover:text-red-400 leading-none ml-0.5"
-                      title="Remove"
+                      title="移除"
                     >×</button>
                   )
                 )}
@@ -134,7 +134,7 @@ export default function TextListAttribute({
             onKeyDown={(e) => {
               if (e.key === 'Enter') { e.preventDefault(); commit() }
             }}
-            placeholder="Add value, press Enter…"
+            placeholder="输入值后按 Enter 添加…"
             className="flex-1 bg-zinc-800 text-xs text-zinc-300 px-2 py-1 rounded border border-zinc-700 focus:outline-none focus:border-accent-500"
           />
           <button
@@ -145,7 +145,7 @@ export default function TextListAttribute({
         </div>
       )}
       {displayItems.length === 0 && readOnly && (
-        <span className="text-xs text-zinc-600 italic">empty list</span>
+        <span className="text-xs text-zinc-600 italic">空列表</span>
       )}
     </div>
   )

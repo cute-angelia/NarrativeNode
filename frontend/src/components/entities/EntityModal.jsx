@@ -4,6 +4,7 @@ import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
 import ProfileImageUpload from './ProfileImageUpload'
 import { ATTR_TYPE_LABELS, emptyAttr, TYPE_ICONS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_LABELS, ATTRIBUTE_TYPE_LABELS, labelEntityType } from '../../utils/zhLabels'
 import IntensitySlider from '../ui/IntensitySlider'
 import { AttrTypeTag, FileAttrPreview, FileAttrInput } from './SharedEntityComponents'
 import EntityColorPicker from '../ui/EntityColorPicker'
@@ -18,6 +19,13 @@ import AwarenessPicker from './AwarenessPicker'
 // EntityModal is for Entity subtypes only.
 const ENTITY_TYPES = ['character', 'location', 'item', 'faction', 'custom']
 const ATTR_TYPES = ['text', 'file', 'preset', 'text_list', 'entity_list', 'number', 'circumstance', 'motivator']
+const MODAL_ATTR_TYPE_LABELS = {
+  ...ATTRIBUTE_TYPE_LABELS,
+  file: '媒体',
+  number: '数值',
+  circumstance: '处境',
+  motivator: '动机',
+}
 
 function parseListValue(val) {
   try { return JSON.parse(val || '[]') } catch { return [] }
@@ -50,7 +58,7 @@ function TextListRow({ attr, onChange, readOnly }) {
             )}
           </span>
         ))}
-        {items.length === 0 && <em className="text-xs text-zinc-600">{readOnly ? 'Empty.' : 'No items yet.'}</em>}
+        {items.length === 0 && <em className="text-xs text-zinc-600">{readOnly ? '无内容。' : '暂无条目。'}</em>}
       </div>
       {!readOnly && (
         <div className="flex gap-1">
@@ -58,7 +66,7 @@ function TextListRow({ attr, onChange, readOnly }) {
             value={inputVal}
             onChange={e => setInputVal(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addItem() } }}
-            placeholder="Add item…"
+            placeholder="添加条目…"
             className="flex-1 bg-zinc-800 text-xs text-zinc-200 px-2 py-0.5 rounded border border-zinc-700 focus:outline-none focus:border-accent-500"
           />
           <button onClick={addItem} className="text-xs text-accent-400 hover:text-accent-300 px-1">+</button>
@@ -130,16 +138,16 @@ function EntityListRow({ attr, onChange, readOnly }) {
                 <button
                   onClick={() => removeEntity(id)}
                   className="text-zinc-500 hover:text-red-400 leading-none ml-0.5"
-                  title="Remove from list"
+                  title="从列表中移除"
                 >×</button>
               )}
             </span>
           )
         })}
-        {entityIds.length === 0 && <em className="text-xs text-zinc-600">{readOnly ? 'Empty.' : 'No entities yet.'}</em>}
+        {entityIds.length === 0 && <em className="text-xs text-zinc-600">{readOnly ? '无内容。' : '暂无实体。'}</em>}
       </div>
       {!readOnly && !showPicker && (
-        <button onClick={() => setShowPicker(true)} className="text-xs text-accent-400 hover:text-accent-300">+ Add Entity</button>
+        <button onClick={() => setShowPicker(true)} className="text-xs text-accent-400 hover:text-accent-300">+ 添加实体</button>
       )}
       {!readOnly && showPicker && (
         <EntityPickerPopover
@@ -229,7 +237,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
               >
                 {selectedList
                   ? <span className="text-zinc-100">{selectedList.name}</span>
-                  : <span className="text-zinc-500">— select list —</span>}
+                  : <span className="text-zinc-500">— 请选择列表 —</span>}
               </button>
               <PresetListPicker
                 value={form.preset_list_id || null}
@@ -254,7 +262,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
                 if (isFile && isAddCtx)  { addFileUploadTrigger.current?.(); return }
                 if (onEnter) onEnter()
               }}
-              placeholder={isCM ? 'Name (optional if a description is set)' : 'Attribute name'}
+              placeholder={isCM ? '名称（若已填写描述则可选）' : '属性名称'}
               className={`flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1.5 rounded border ${isAddCtx && attrNameError === 'blank' ? 'border-red-500' : 'border-zinc-600'} focus:outline-none focus:border-accent-500`}
             />
           )}
@@ -270,7 +278,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
             >
               {ATTR_TYPES
                 .filter(t => t !== 'circumstance' && t !== 'motivator')
-                .map(t => <option key={t} value={t}>{ATTR_TYPE_LABELS[t]}</option>)}
+                .map(t => <option key={t} value={t}>{MODAL_ATTR_TYPE_LABELS[t] || ATTR_TYPE_LABELS[t]}</option>)}
             </select>
           )}
         </div>
@@ -287,7 +295,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
               if (!form.name.trim()) return
               if (onEnter) onEnter()
             }}
-            placeholder="Initial value (optional)"
+            placeholder="初始值（可选）"
             className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
         )}
@@ -306,7 +314,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
 
         {/* Preset: hint if no lists exist; value picker once a list is chosen */}
         {isPreset && presetLists.length === 0 && (
-          <p className="text-xs text-zinc-500 italic">No preset lists yet — create one in the Preset Lists tab first.</p>
+          <p className="text-xs text-zinc-500 italic">暂无预设列表 — 请先在“预设列表”选项卡中创建一个。</p>
         )}
         {isPreset && selectedList && selectedList.values?.length > 0 && (
           <select
@@ -320,14 +328,14 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
             }}
             className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none"
           >
-            <option value="">— select value —</option>
+            <option value="">— 请选择值 —</option>
             {selectedList.values.map(v => <option key={v} value={v}>{v}</option>)}
           </select>
         )}
 
         {/* List types: no value input needed — list starts empty, items added in the row view */}
         {isList && (
-          <p className="text-xs text-zinc-500 italic">Items can be added after the attribute is created.</p>
+          <p className="text-xs text-zinc-500 italic">创建属性后即可添加条目。</p>
         )}
 
         {/* Number: float input. Stored on `number_value` (the canonical
@@ -349,7 +357,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
               if (!form.name.trim()) return
               if (onEnter) onEnter()
             }}
-            placeholder="Number value"
+            placeholder="数值"
             className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
           />
         )}
@@ -364,7 +372,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
               rows={3}
               value={form.description || ''}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-              placeholder="Description (optional if a name is set)"
+              placeholder="描述（若已填写名称则可选）"
               className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 resize-y placeholder:italic placeholder:text-zinc-500"
             />
             <IntensitySlider
@@ -439,7 +447,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
   }
 
   if (attributes.length === 0 && readOnly) {
-    return <p className="text-xs text-zinc-500 italic">No attributes defined.</p>
+    return <p className="text-xs text-zinc-500 italic">未定义属性。</p>
   }
 
   // Sectioning mirrors the Detail Panel sidebar's Attributes tab (see
@@ -451,9 +459,9 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
   // add-form renders inline under the section the writer launched it
   // from, seeded with that section's attribute type.
   const SECTIONS = [
-    { id: 'attributes',    title: 'Attributes',    initialType: 'text',         match: (t) => t !== 'circumstance' && t !== 'motivator', addLabel: '+ Add Attribute',    emptyLabel: 'No attributes yet.'    },
-    { id: 'circumstances', title: 'Circumstances', initialType: 'circumstance', match: (t) => t === 'circumstance',                       addLabel: '+ Add Circumstance', emptyLabel: 'No circumstances yet.' },
-    { id: 'motivators',    title: 'Motivators',    initialType: 'motivator',    match: (t) => t === 'motivator',                          addLabel: '+ Add Motivator',    emptyLabel: 'No motivators yet.'    },
+    { id: 'attributes',    title: '属性', initialType: 'text',         match: (t) => t !== 'circumstance' && t !== 'motivator', addLabel: '+ 添加属性', emptyLabel: '暂无属性。' },
+    { id: 'circumstances', title: '处境', initialType: 'circumstance', match: (t) => t === 'circumstance',                       addLabel: '+ 添加处境', emptyLabel: '暂无处境。' },
+    { id: 'motivators',    title: '动机', initialType: 'motivator',    match: (t) => t === 'motivator',                          addLabel: '+ 添加动机', emptyLabel: '暂无动机。' },
   ]
 
   function renderAttrRow(attr) {
@@ -463,8 +471,8 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
           <div className="space-y-2">
             {renderStructural(editForm, setEditForm, true, saveEdit, 'edit')}
             <div className="flex gap-2">
-              <button onClick={saveEdit} className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1">Save</button>
-              <button onClick={() => setEditingId(null)} className="text-xs text-zinc-400 hover:text-zinc-200">Cancel</button>
+              <button onClick={saveEdit} className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1">保存</button>
+              <button onClick={() => setEditingId(null)} className="text-xs text-zinc-400 hover:text-zinc-200">取消</button>
             </div>
           </div>
         ) : (
@@ -474,7 +482,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
                 {(attr.name || '').trim() ? (
                   <span className="text-xs text-zinc-300 font-medium">{attr.name}</span>
                 ) : (
-                  <em className="text-xs text-zinc-600">Unnamed</em>
+                  <em className="text-xs text-zinc-600">未命名</em>
                 )}
                 <AttrTypeTag
                   type={attr.attribute_type}
@@ -483,13 +491,13 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
               </div>
               {attr.attribute_type === 'preset' ? (
                 <div className="text-xs text-zinc-400">
-                  {attr.value || <em className="text-zinc-600">No value selected</em>}
+                  {attr.value || <em className="text-zinc-600">未选择值</em>}
                 </div>
               ) : attr.attribute_type === 'file' ? (
                 <div className="flex items-center gap-2 mt-0.5">
                   {attr.file_ref && <FileAttrPreview fileRef={attr.file_ref} />}
                   {!readOnly && <FileAttrInput fileRef={attr.file_ref} compact onChange={fileRef => onChange(attributes.map(a => a.id === attr.id ? { ...a, file_ref: fileRef } : a))} />}
-                  {!attr.file_ref && readOnly && <span className="text-xs text-zinc-600 italic">No media.</span>}
+                  {!attr.file_ref && readOnly && <span className="text-xs text-zinc-600 italic">无媒体。</span>}
                 </div>
               ) : attr.attribute_type === 'text_list' ? (
                 <TextListRow
@@ -507,7 +515,7 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
                 <div className="text-xs text-zinc-400">
                   {attr.number_value != null
                     ? String(attr.number_value)
-                    : <em className="text-zinc-600">No value set.</em>}
+                    : <em className="text-zinc-600">未设置值。</em>}
                 </div>
               ) : attr.attribute_type === 'circumstance' || attr.attribute_type === 'motivator' ? (
                 <div className="text-xs text-zinc-400 space-y-0.5">
@@ -515,14 +523,14 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
                     <div className="italic">{attr.description}</div>
                   )}
                   {attr.intensity != null && (
-                    <div className="text-[10px] text-zinc-500">Intensity: {attr.intensity}/4</div>
+                    <div className="text-[10px] text-zinc-500">强度：{attr.intensity}/4</div>
                   )}
                   {!((attr.description || '').trim()) && attr.intensity == null && (
-                    <em className="text-zinc-600">No description or intensity set.</em>
+                    <em className="text-zinc-600">未设置描述或强度。</em>
                   )}
                 </div>
               ) : (
-                <div className="text-xs text-zinc-400">{attr.value || <em className="text-zinc-600">No value set.</em>}</div>
+                <div className="text-xs text-zinc-400">{attr.value || <em className="text-zinc-600">未设置值。</em>}</div>
               )}
             </div>
             {!readOnly && (
@@ -565,11 +573,11 @@ function AttributeEditor({ attributes, onChange, presetLists, readOnly }) {
               <div className="bg-zinc-700/40 rounded p-2 space-y-2">
                 {renderStructural(addForm, setAddForm, true, addAttribute, 'add')}
                 {attrNameError === 'duplicate' && (
-                  <p className="text-[10px] text-red-400">An attribute with this name already exists.</p>
+                  <p className="text-[10px] text-red-400">已存在同名属性。</p>
                 )}
                 <div className="flex gap-2">
-                  <button onClick={addAttribute} className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1">Add</button>
-                  <button onClick={closeAddForm} className="text-xs text-zinc-400 hover:text-zinc-200">Cancel</button>
+                  <button onClick={addAttribute} className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1">添加</button>
+                  <button onClick={closeAddForm} className="text-xs text-zinc-400 hover:text-zinc-200">取消</button>
                 </div>
               </div>
             )}
@@ -657,9 +665,9 @@ export default function EntityModal() {
 
   async function handleCreate() {
     if (form.type === 'custom') {
-      if (!form.category_id) { setError('A Custom Category is required.'); return }
+      if (!form.category_id) { setError('请选择自定义类别。'); return }
     } else {
-      if (!form.name.trim()) { setError('Name is required.'); return }
+      if (!form.name.trim()) { setError('请输入名称。'); return }
     }
     setSaving(true)
     try {
@@ -682,7 +690,7 @@ export default function EntityModal() {
         if (pickedCategory?.colour) customColour = pickedCategory.colour
       }
       const entityData = form.type === 'custom'
-        ? { ...form, colour: customColour, name: form.name?.trim() || customAutoName || 'Custom' }
+        ? { ...form, colour: customColour, name: form.name?.trim() || customAutoName || '自定义实体' }
         : form
       const result = await createEntity(entityData)
       if (result.entity.type === 'faction') {
@@ -691,7 +699,7 @@ export default function EntityModal() {
       addEntityNodeToCanvas(result.entity_node, entityModalPendingPosition || undefined, { createdEntity: result.entity })
       closeEntityModal()
     } catch {
-      setError('Failed to create entity.')
+      setError('创建实体失败。')
     } finally {
       setSaving(false)
     }
@@ -704,8 +712,8 @@ export default function EntityModal() {
   }
 
   const tabs = [
-    { key: 'details', label: 'Details' },
-    { key: 'attributes', label: 'Attributes' },
+    { key: 'details', label: '详情' },
+    { key: 'attributes', label: '属性' },
   ]
 
   return (
@@ -714,7 +722,7 @@ export default function EntityModal() {
         {/* Header */}
         <div data-help-region="entity-modal:header" className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
           <h2 className="text-sm font-semibold text-zinc-100">
-            {`New ${form.type.charAt(0).toUpperCase() + form.type.slice(1)}`}
+            {`新建${labelEntityType(form.type)}`}
           </h2>
           <button onClick={closeEntityModal} className="text-zinc-400 hover:text-zinc-200">✕</button>
         </div>
@@ -746,10 +754,10 @@ export default function EntityModal() {
 
               {form.type !== 'custom' && (
                 <div data-help-region="entity-modal:name">
-                  <label className="block text-xs text-zinc-400 mb-1">Name</label>
+                  <label className="block text-xs text-zinc-400 mb-1">名称</label>
                   <input autoFocus value={form.name} onChange={e => patch({ name: e.target.value })}
                     onKeyDown={e => { e.stopPropagation() }}
-                    placeholder="Entity name…"
+                    placeholder="实体名称…"
                     className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                   />
                 </div>
@@ -757,33 +765,33 @@ export default function EntityModal() {
               {form.type === 'custom' && (
                 <div data-help-region="entity-modal:name">
                   <label className="block text-xs text-zinc-400 mb-1">
-                    Name <span className="text-zinc-600">(optional — defaults to category auto-name)</span>
+                    名称 <span className="text-zinc-600">（可选 — 默认使用类别自动命名）</span>
                   </label>
                   <input value={form.name || ''} onChange={e => patch({ name: e.target.value })}
                     onKeyDown={e => { e.stopPropagation() }}
-                    placeholder={customAutoName || 'e.g. Grugnak…'}
+                    placeholder={customAutoName || '例如：哥布林…'}
                     className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                   />
                   {customAutoName && (
                     <p className="mt-1 text-xs text-zinc-500">
-                      Will be stored as: <span className="text-zinc-400">{form.name?.trim() || customAutoName}</span>
+                      将保存为：<span className="text-zinc-400">{form.name?.trim() || customAutoName}</span>
                     </p>
                   )}
                 </div>
               )}
 
               <div data-help-region="entity-modal:type">
-                <label className="block text-xs text-zinc-400 mb-1">Type</label>
+                <label className="block text-xs text-zinc-400 mb-1">类型</label>
                 <select value={form.type}
                   onChange={e => patch({ type: e.target.value, parent_id: null, category_id: null })}
                   className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                 >
-                  {ENTITY_TYPES.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+                  {ENTITY_TYPES.map(t => <option key={t} value={t}>{ENTITY_TYPE_LABELS[t] || labelEntityType(t)}</option>)}
                 </select>
               </div>
 
               <div data-help-region="entity-modal:colour">
-                <label className="block text-xs text-zinc-400 mb-1">Colour</label>
+                <label className="block text-xs text-zinc-400 mb-1">颜色</label>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -791,7 +799,7 @@ export default function EntityModal() {
                     onClick={() => setFormColourPickerOpen((o) => !o)}
                     className="w-10 h-8 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                     style={{ background: form.colour }}
-                    aria-label={`Colour: ${form.colour}. Click to open picker.`}
+                    aria-label={`颜色：${form.colour}。点击打开选择器。`}
                   />
                   <EntityColorPicker
                     value={form.colour}
@@ -808,9 +816,9 @@ export default function EntityModal() {
               </div>
 
               <div data-help-region="entity-modal:description">
-                <label className="block text-xs text-zinc-400 mb-1">Description</label>
+                <label className="block text-xs text-zinc-400 mb-1">描述</label>
                 <textarea value={form.description} onChange={e => patch({ description: e.target.value })}
-                  placeholder="Brief description…" rows={3}
+                  placeholder="简要描述…" rows={3}
                   className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 resize-none"
                 />
               </div>
@@ -818,32 +826,32 @@ export default function EntityModal() {
               {/* Custom: category */}
               {form.type === 'custom' && (
                 <div data-help-region="entity-modal:custom_category">
-                  <label className="block text-xs text-zinc-400 mb-1">Custom Category</label>
+                  <label className="block text-xs text-zinc-400 mb-1">自定义类别</label>
                   {!showNewCatForm ? (
                       <div className="flex gap-2">
                         <select value={form.category_id || ''} onChange={e => patch({ category_id: e.target.value || null })}
                           className="flex-1 bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                         >
-                          <option value="">— select category —</option>
+                          <option value="">— 请选择类别 —</option>
                           {customCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
-                        <button type="button" onClick={() => setShowNewCatForm(true)} className="text-xs text-accent-400 hover:text-accent-300 whitespace-nowrap">+ New</button>
+                        <button type="button" onClick={() => setShowNewCatForm(true)} className="text-xs text-accent-400 hover:text-accent-300 whitespace-nowrap">+ 新建</button>
                       </div>
                     ) : (
                       <div className="space-y-2 bg-zinc-700/40 rounded p-2">
-                        <input autoFocus value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder="Category name…"
+                        <input autoFocus value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder="类别名称…"
                           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500" />
-                        <input value={newCatDesc} onChange={e => setNewCatDesc(e.target.value)} placeholder="Description (optional)"
+                        <input value={newCatDesc} onChange={e => setNewCatDesc(e.target.value)} placeholder="描述（可选）"
                           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500" />
                         <div className="flex items-center gap-2">
-                          <label className="text-xs text-zinc-400 whitespace-nowrap">Default colour</label>
+                          <label className="text-xs text-zinc-400 whitespace-nowrap">默认颜色</label>
                           <button
                             type="button"
                             ref={newCatColourAnchorRef}
                             onClick={() => setNewCatColourPickerOpen((o) => !o)}
                             className="w-8 h-6 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                             style={{ background: newCatColour }}
-                            aria-label={`Default colour: ${newCatColour}. Click to open picker.`}
+                            aria-label={`默认颜色：${newCatColour}。点击打开选择器。`}
                           />
                           <EntityColorPicker
                             value={newCatColour}
@@ -856,8 +864,8 @@ export default function EntityModal() {
                             className="flex-1 bg-zinc-700 text-xs text-zinc-100 px-2 py-1.5 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 font-mono" />
                         </div>
                         <div className="flex gap-2">
-                          <button onClick={handleCreateCategory} className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1">Create & Select</button>
-                          <button onClick={() => setShowNewCatForm(false)} className="text-xs text-zinc-400 hover:text-zinc-200">Cancel</button>
+                          <button onClick={handleCreateCategory} className="text-xs bg-accent-700 hover:bg-accent-600 text-white rounded px-3 py-1">创建并选择</button>
+                          <button onClick={() => setShowNewCatForm(false)} className="text-xs text-zinc-400 hover:text-zinc-200">取消</button>
                         </div>
                       </div>
                     )
@@ -868,11 +876,11 @@ export default function EntityModal() {
               {/* Location: parent */}
               {form.type === 'location' && (
                 <div data-help-region="entity-modal:parent_location">
-                  <label className="block text-xs text-zinc-400 mb-1">Parent Location</label>
+                  <label className="block text-xs text-zinc-400 mb-1">上级地点</label>
                   <select value={form.parent_id || ''} onChange={e => patch({ parent_id: e.target.value || null })}
                     className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
                   >
-                    <option value="">— none (top-level) —</option>
+                    <option value="">— 无（顶层地点）—</option>
                     {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
                   </select>
                 </div>
@@ -889,7 +897,7 @@ export default function EntityModal() {
                     parentName:
                       form.name?.trim() ||
                       customAutoName ||
-                      'this entity',
+                      '该实体',
                   }}
                 />
               </div>
@@ -912,11 +920,11 @@ export default function EntityModal() {
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-zinc-700 flex-shrink-0">
-          <button onClick={closeEntityModal} className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100">Cancel</button>
+          <button onClick={closeEntityModal} className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100">取消</button>
           <button onClick={handleCreate} disabled={saving}
             className="px-4 py-1.5 text-sm bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-50"
           >
-            {saving ? 'Creating…' : 'Create'}
+            {saving ? '创建中…' : '创建'}
           </button>
         </div>
       </div>

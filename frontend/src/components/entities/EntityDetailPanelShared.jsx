@@ -43,7 +43,7 @@ export function ChangesSummarySection({ chips, tempCMChips, tempCMAccentColour, 
   const groups = [
     {
       key: 'attrs',
-      title: 'Attributes',
+      title: '属性',
       rows: [
         ...attrChips.map((chip, i) => {
         // Phase 2.13b — perspective change events use the dedicated
@@ -129,7 +129,7 @@ export function ChangesSummarySection({ chips, tempCMChips, tempCMAccentColour, 
     },
     {
       key: 'rels',
-      title: 'Relationships',
+      title: '关系',
       rows: relChips.map((chip, i) => (
         <RelationshipChangeChip
           key={`rel-${i}`}
@@ -142,7 +142,7 @@ export function ChangesSummarySection({ chips, tempCMChips, tempCMAccentColour, 
     },
     {
       key: 'relhist',
-      title: 'Relationship history',
+      title: '关系历史',
       rows: relHistChips.map((entry, i) => (
         <RelationshipHistoryChangeChip
           key={`relhist-${entry.relationship?.id}-${entry.change?.type}-${i}`}
@@ -154,7 +154,7 @@ export function ChangesSummarySection({ chips, tempCMChips, tempCMAccentColour, 
     },
     {
       key: 'aware',
-      title: 'Awareness',
+      title: '认知',
       rows: awChips.map((rec) => (
         <AwarenessSubChip
           key={rec.changeId || `${rec.kind}-${rec.targetEntityId || rec.knowledgeId || rec.relationshipId}`}
@@ -170,7 +170,7 @@ export function ChangesSummarySection({ chips, tempCMChips, tempCMAccentColour, 
   ]
 
   return (
-    <ChangesAtThisPointSection groups={groups} sectionTitle={sectionTitle || 'Changes at this point'} />
+    <ChangesAtThisPointSection groups={groups} sectionTitle={sectionTitle || '此处变更'} />
   )
 }
 
@@ -230,7 +230,7 @@ export function AliasesOverrideRow({ inheritedAliases, overrideValue, onChange, 
       {hasOverride && (
         <div className="flex items-center justify-end gap-1 mb-1">
           <ChangeBadge action="modify" />
-          <button onClick={onClear} className="text-[11px] font-bold text-zinc-600 hover:text-red-400 leading-none" title="Clear override">−</button>
+          <button onClick={onClear} className="text-[11px] font-bold text-zinc-600 hover:text-red-400 leading-none" title="清除覆写">−</button>
         </div>
       )}
       {/* Chip row + input row mirror `AliasTagEditor`'s structure exactly so
@@ -260,26 +260,26 @@ export function AliasesOverrideRow({ inheritedAliases, overrideValue, onChange, 
                   type="button"
                   onClick={() => revertAlias(alias)}
                   className="text-amber-500 hover:text-amber-300 leading-none ml-0.5 text-[10px]"
-                  title="Undo remove"
+                  title="撤销移除"
                 >↩</button>
               ) : (
                 <button
                   type="button"
                   onClick={() => removeAlias(alias)}
                   className="text-zinc-400 hover:text-red-400 leading-none ml-0.5"
-                  title="Remove"
+                  title="移除"
                 >×</button>
               )}
             </span>
           )
         })}
-        {displayItems.length === 0 && <span className="text-[10px] text-zinc-600 italic">None</span>}
+        {displayItems.length === 0 && <span className="text-[10px] text-zinc-600 italic">无</span>}
       </div>
       <div className="flex gap-1">
         <input
           type="text"
           className="flex-1 bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-[10px] text-zinc-100 focus:outline-none focus:border-accent-500"
-          placeholder="Add alias..."
+          placeholder="添加别名..."
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAlias() } }}

@@ -51,11 +51,11 @@ import useLibraryReorder from '../../hooks/useLibraryReorder'
 
 
 const SORT_OPTIONS = [
-  { key: 'manual',      label: 'Manual order',         hint: 'Insertion order (default)' },
-  { key: 'alpha-asc',   label: 'Name A → Z' },
-  { key: 'alpha-desc',  label: 'Name Z → A' },
-  { key: 'recent-desc', label: 'Most recently edited' },
-  { key: 'recent-asc',  label: 'Least recently edited' },
+  { key: 'manual',      label: '手动排序',     hint: '按插入顺序（默认）' },
+  { key: 'alpha-asc',   label: '名称 A → Z' },
+  { key: 'alpha-desc',  label: '名称 Z → A' },
+  { key: 'recent-desc', label: '最近编辑' },
+  { key: 'recent-asc',  label: '最早编辑' },
 ]
 
 
@@ -71,19 +71,19 @@ function _formatRelativeTime(input) {
   const now = new Date()
   const deltaMs = now.getTime() - then.getTime()
   const deltaMinutes = Math.round(deltaMs / 60000)
-  if (deltaMinutes < 1) return 'just now'
-  if (deltaMinutes < 60) return `${deltaMinutes}m ago`
+  if (deltaMinutes < 1) return '刚刚'
+  if (deltaMinutes < 60) return `${deltaMinutes} 分钟前`
   const deltaHours = Math.round(deltaMinutes / 60)
-  if (deltaHours < 24) return `${deltaHours}h ago`
+  if (deltaHours < 24) return `${deltaHours} 小时前`
   const deltaDays = Math.round(deltaHours / 24)
-  if (deltaDays === 1) return 'yesterday'
-  if (deltaDays < 7) return `${deltaDays}d ago`
+  if (deltaDays === 1) return '昨天'
+  if (deltaDays < 7) return `${deltaDays} 天前`
   const sameYear = now.getFullYear() === then.getFullYear()
   const opts = sameYear
     ? { month: 'short', day: 'numeric' }
     : { year: 'numeric', month: 'short', day: 'numeric' }
   try {
-    return then.toLocaleDateString(undefined, opts)
+    return then.toLocaleDateString('zh-CN', opts)
   } catch {
     return then.toISOString().slice(0, 10)
   }
@@ -343,13 +343,13 @@ export default function ContextCueSection({ nameFilter = '' }) {
     const ids = [...selectedIds]
     if (ids.length === 0) return
     const ok = await confirm({
-      title: ids.length === 1 ? 'Delete 1 context cue' : `Delete ${ids.length} context cues`,
+      title: ids.length === 1 ? '删除 1 条上下文线索' : `删除 ${ids.length} 条上下文线索`,
       message: ids.length === 1
-        ? 'This cue will be removed from the library; any chat sessions that currently have it pinned will lose it on next send.'
-        : `These ${ids.length} cues will be removed from the library; any chat sessions that currently have them pinned will lose them on next send.`,
+        ? '此线索将从库中移除；任何固定了该线索的对话会话将在下次发送时失去它。'
+        : `这 ${ids.length} 条线索将从库中移除；任何固定了这些线索的对话会话将在下次发送时失去它们。`,
       buttons: [
-        { label: ids.length === 1 ? 'Delete' : `Delete ${ids.length}`, value: 'delete', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'default' },
+        { label: ids.length === 1 ? '删除' : `删除 ${ids.length} 条`, value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'default' },
       ],
     })
     if (ok !== 'delete') return
@@ -369,11 +369,11 @@ export default function ContextCueSection({ nameFilter = '' }) {
     const cue = cues.find((c) => c.id === cueId)
     if (!cue) return
     const ok = await confirm({
-      title: 'Delete context cue',
-      message: `Delete "${cue.name}"? This cue will be removed from the library; any chat sessions that currently have it pinned will lose it on next send.`,
+      title: '删除上下文线索',
+      message: `确定要删除“${cue.name}”吗？此线索将从库中移除；任何固定了该线索的对话会话将在下次发送时失去它。`,
       buttons: [
-        { label: 'Delete', value: 'delete', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'default' },
+        { label: '删除', value: 'delete', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'default' },
       ],
     })
     if (ok !== 'delete') return
@@ -382,7 +382,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
   }
   async function handleNewCue() {
     const id = crypto.randomUUID()
-    const newCue = { id, name: 'Untitled cue', body: '', tags: [], pinned: false }
+    const newCue = { id, name: '未命名线索', body: '', tags: [], pinned: false }
     try {
       await createCue(newCue)
       openContextCueEditor(id)
@@ -484,10 +484,10 @@ export default function ContextCueSection({ nameFilter = '' }) {
       data-help-region="context-cue-library:sort"
       type="button"
       onClick={() => setSortPickerOpen((v) => !v)}
-      title={`Sort: ${activeSort.label}`}
+      title={`排序：${activeSort.label}`}
       aria-haspopup="menu"
       aria-expanded={sortPickerOpen}
-      aria-label="Sort"
+      aria-label="排序"
       className="text-zinc-600 hover:text-zinc-300 text-[10px] px-1 inline-flex items-center"
     >
       <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
@@ -505,7 +505,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
   const cueCountMatching = (filteredCues || []).length
   const cueCountTotal = (cues || []).length
   const headerCountLabel = filterIsActive
-    ? `${cueCountMatching} of ${cueCountTotal}`
+    ? `${cueCountMatching} / ${cueCountTotal}`
     : `${cueCountTotal}`
 
   return (
@@ -530,7 +530,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
           toolbar. Divider stays right-most to match its position in
           EntityLibraryPanel. */}
       <div data-help-region="context-cue-library:header" className="px-3 py-1 text-xs text-zinc-500 flex-shrink-0 flex items-center justify-between relative">
-        <span>Context Cues ({headerCountLabel})</span>
+        <span>上下文线索 ({headerCountLabel})</span>
         <div className="flex items-center gap-0.5">
           {!selectMode && sortTrigger}
           <button
@@ -540,8 +540,8 @@ export default function ContextCueSection({ nameFilter = '' }) {
               if (selectMode) exitSelectMode()
               else setSelectMode(true)
             }}
-            title={selectMode ? 'Exit select mode' : 'Enter select mode to delete multiple cues at once'}
-            aria-label={selectMode ? 'Exit select mode' : 'Enter select mode'}
+            title={selectMode ? '退出选择模式' : '进入选择模式以批量删除多条线索'}
+            aria-label={selectMode ? '退出选择模式' : '进入选择模式'}
             aria-pressed={selectMode}
             className={`text-[10px] px-1 inline-flex items-center transition-colors ${
               selectMode ? 'text-accent-300 hover:text-accent-100' : 'text-zinc-600 hover:text-zinc-300'
@@ -563,7 +563,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
               type="button"
               onClick={() => { addLibraryDivider() }}
               className="text-zinc-600 hover:text-zinc-300 text-[10px] px-1"
-              title="Add divider"
+              title="添加分隔线"
             >┄</button>
           )}
         </div>
@@ -599,25 +599,25 @@ export default function ContextCueSection({ nameFilter = '' }) {
         <div className="px-2 py-1 flex-shrink-0 flex items-center gap-2 bg-zinc-900/80 border-y border-accent-700/40">
           <span className="text-[10px] text-zinc-400 flex-1">
             {selectedIds.size === 0
-              ? 'Select cues to delete in bulk.'
-              : `${selectedIds.size} selected`}
+              ? '请选择要批量删除的线索。'
+              : `已选择 ${selectedIds.size} 项`}
           </span>
           <button
             type="button"
             disabled={selectedIds.size === 0}
             onClick={handleBatchDelete}
             className="text-[10px] px-2 py-0.5 rounded border border-red-800/60 bg-red-900/30 text-red-200 hover:bg-red-900/50 disabled:opacity-30 disabled:cursor-not-allowed"
-            title="Delete the selected cues"
-          >Delete selected</button>
+            title="删除所选线索"
+          >删除所选</button>
         </div>
       )}
       <div className="flex-1 overflow-y-auto min-h-0 px-2 pt-0.5 pb-2 space-y-1.5">
         {loadError && <div className="text-xs text-red-300 italic px-1">{loadError}</div>}
         {saveError && <div className="text-xs text-red-300 italic px-1">{saveError}</div>}
-        {!loaded && loading && <p className="text-xs text-zinc-600 italic px-1">Loading…</p>}
+        {!loaded && loading && <p className="text-xs text-zinc-600 italic px-1">加载中…</p>}
         {loaded && orderedItems.length === 0 && (
           <p className="text-xs text-zinc-600 italic px-1">
-            {filterIsActive ? 'No cues match the filter.' : 'No context cues yet.'}
+            {filterIsActive ? '没有匹配筛选条件的线索。' : '暂无上下文线索。'}
           </p>
         )}
 
@@ -732,8 +732,8 @@ export default function ContextCueSection({ nameFilter = '' }) {
                   ? undefined
                   : (selectMode ? (e) => toggleSelected(cue.id, e) : () => openContextCueEditor(cue.id))}
                 title={selectMode
-                  ? (isSelected ? 'Click to deselect (shift+click to range-select)' : 'Click to select (shift+click to range-select)')
-                  : 'Open in editor'}
+                  ? (isSelected ? '点击取消选择（按住 Shift 点击可范围选择）' : '点击选择（按住 Shift 点击可范围选择）')
+                  : '在编辑器中打开'}
                 className="w-full text-left px-1.5 py-1.5 flex items-start gap-1.5"
               >
                 {selectMode && (
@@ -765,7 +765,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
                     space above the badge. */}
                 <div className="flex items-start gap-1.5 min-w-0 leading-tight">
                   {cue.pinned && (
-                    <span className="text-[10px] text-accent-300 flex-shrink-0" title="Pinned to the top of the library">{'📍︎'}</span>
+                    <span className="text-[10px] text-accent-300 flex-shrink-0" title="已置顶到列表顶部">{'📍︎'}</span>
                   )}
                   {isEditingName ? (
                     <input
@@ -793,11 +793,11 @@ export default function ContextCueSection({ nameFilter = '' }) {
                     // ~1.5px of invisible space above it. Flex
                     // layout eliminates that line-box entirely.
                     <div className="flex-1 min-w-0 flex">
-                      <CueLabelChip name={cue.name || 'Untitled'} />
+                      <CueLabelChip name={cue.name || '未命名'} />
                     </div>
                   )}
                   {!isEditingName && relativeTime && (
-                    <span className="text-[9px] text-zinc-500 flex-shrink-0" title={cue.updated_at ? new Date(cue.updated_at).toLocaleString() : ''}>{relativeTime}</span>
+                    <span className="text-[9px] text-zinc-500 flex-shrink-0" title={cue.updated_at ? new Date(cue.updated_at).toLocaleString('zh-CN') : ''}>{relativeTime}</span>
                   )}
                 </div>
                 {!isEditingName && (
@@ -813,14 +813,14 @@ export default function ContextCueSection({ nameFilter = '' }) {
                     {reorderEnabled && (
                       <span
                         {...reorder.gripProps(idx)}
-                        title="Drag to reorder"
+                        title="拖拽以调整顺序"
                         className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing opacity-0 group-hover/cue:opacity-100 transition-opacity flex-shrink-0 select-none leading-none"
                         style={{ fontSize: 9 }}
                       >⠿</span>
                     )}
                     {_previewLine(cue.body)
                       ? <div className="text-[10px] text-zinc-500 truncate flex-1 min-w-0">{_previewLine(cue.body)}</div>
-                      : <div className="text-[10px] text-zinc-600 italic truncate flex-1 min-w-0">(empty — click to compose)</div>
+                      : <div className="text-[10px] text-zinc-600 italic truncate flex-1 min-w-0">（空 — 点击撰写）</div>
                     }
                   </div>
                 )}
@@ -859,8 +859,8 @@ export default function ContextCueSection({ nameFilter = '' }) {
                     e.stopPropagation()
                     if (cue.colour) setCueColour(cue.id, null)
                   }}
-                  title={cue.colour ? `Row colour: ${cue.colour}. Click to change, right-click to clear.` : 'Set a row colour for this cue'}
-                  aria-label="Set row colour"
+                  title={cue.colour ? `行颜色：${cue.colour}。点击更改，右键清除。` : '为此线索设置行颜色'}
+                  aria-label="设置行颜色"
                   className="w-5 h-5 leading-none flex items-center justify-center rounded transition-colors hover:bg-zinc-700/60"
                 >
                   <span
@@ -876,7 +876,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
                 </button>
                 <CueRowActionButton
                   onClick={(e) => { e.stopPropagation(); togglePin(cue.id) }}
-                  title={cue.pinned ? 'Unpin from the top of the library' : 'Pin to the top of the library'}
+                  title={cue.pinned ? '从列表顶部取消置顶' : '置顶到列表顶部'}
                   active={cue.pinned}
                 >
                   {'📍︎'}
@@ -897,7 +897,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
                     })
                     setTagPickerCueId(cue.id)
                   }}
-                  title="Add a tag to this cue"
+                  title="为此线索添加标签"
                 >
                   +
                 </CueRowActionButton>
@@ -907,18 +907,18 @@ export default function ContextCueSection({ nameFilter = '' }) {
                 <ObjectTagsButton
                   pool="program"
                   tagNames={cueTags}
-                  hostHeader={<CueLabelChip name={cue.name || 'Untitled'} />}
+                  hostHeader={<CueLabelChip name={cue.name || '未命名'} />}
                   size="xs"
                 />
                 <CueRowActionButton
                   onClick={(e) => { e.stopPropagation(); startNameEdit(cue) }}
-                  title="Rename cue"
+                  title="重命名线索"
                 >
                   ✎
                 </CueRowActionButton>
                 <CueRowActionButton
                   onClick={(e) => { e.stopPropagation(); handleDelete(cue.id) }}
-                  title="Delete cue"
+                  title="删除线索"
                   danger
                 >
                   🗑
@@ -952,7 +952,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
           onClick={handleNewCue}
           className="w-full px-2 py-1.5 text-xs rounded bg-accent-700/20 border border-accent-700/40 text-accent-300 hover:bg-accent-700/40 hover:text-accent-200 transition-colors"
         >
-          + New Cue
+          + 新建线索
         </button>
       </div>
       {/* Portalled TagPicker popover — escapes the sidebar's
@@ -989,7 +989,7 @@ export default function ContextCueSection({ nameFilter = '' }) {
               suggestedTags={allKnownTags}
               onAdd={(t) => addTagToCue(cue.id, t)}
               onRemove={(t) => removeTagFromCue(cue.id, t)}
-              placeholder="Add tag…"
+              placeholder="添加标签…"
               autoFocus
             />
           </div>,
@@ -1046,7 +1046,7 @@ function CueDivider({
         {...gripProps}
         className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing opacity-0 group-hover/divider:opacity-100 transition-opacity flex-shrink-0 select-none leading-none"
         style={{ fontSize: 9 }}
-        title="Drag to reorder"
+        title="拖拽以调整顺序"
       >⠿</span>
       <div className="flex-1 border-t border-zinc-600 my-1" />
       {editing ? (
@@ -1060,7 +1060,7 @@ function CueDivider({
             if (e.key === 'Escape') { setTitle(divider.title || ''); setEditing(false) }
           }}
           className="bg-transparent text-[9px] text-zinc-400 focus:outline-none w-20 text-right"
-          placeholder="Label..."
+          placeholder="标签名称..."
         />
       ) : (
         <span
@@ -1068,7 +1068,7 @@ function CueDivider({
             divider.title ? 'text-zinc-500' : 'text-zinc-500 opacity-0 group-hover/divider:opacity-100 transition-opacity'
           }`}
           onClick={() => setEditing(true)}
-          title={divider.title || 'Click to add label'}
+          title={divider.title || '点击添加标签名'}
         >
           {divider.title || '...'}
         </span>
@@ -1077,7 +1077,7 @@ function CueDivider({
         type="button"
         className="text-zinc-700 hover:text-red-400 opacity-0 group-hover/divider:opacity-100 transition-opacity flex-shrink-0 text-[9px]"
         onClick={onRemove}
-        title="Remove divider"
+        title="移除分隔线"
       >×</button>
     </div>
   )

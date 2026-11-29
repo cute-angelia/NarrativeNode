@@ -66,8 +66,25 @@ import ProjectTagPicker from '../tags/ProjectTagPicker'
 import TagPopover from '../tags/TagPopover'
 import { useTagBrowsePopover } from '../tags/useTagBrowsePopover'
 import { useDetailPanelDraft } from '../../hooks/useDetailPanelDraft'
+import { ENTITY_TYPE_LABELS, ATTRIBUTE_TYPE_LABELS } from '../../utils/zhLabels'
 
 const EMPTY_CHAPTERS = []
+
+const ATTR_TYPE_DISPLAY_LABELS = {
+  ...ATTRIBUTE_TYPE_LABELS,
+  file: '媒体',
+  number: '数字',
+  circumstance: '处境',
+  motivator: '动机',
+  perspective: '看法',
+}
+
+const ENTITY_SUBTAB_LABELS = {
+  details: '详情',
+  attributes: '属性',
+  relationships: '关系',
+  awareness: '认知',
+}
 
 // ── AliasTagEditor — inline tag-chip list editor (origin mode) ───────────────
 // Quick value-only editor for the entity's aliases — adds, renames (via
@@ -111,7 +128,7 @@ function AliasTagEditor({ aliases: aliasesProp, onAdd, onRemove }) {
         <input
           type="text"
           className="flex-1 bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-[10px] text-zinc-100 focus:outline-none focus:border-accent-500 placeholder:text-zinc-600"
-          placeholder="Add alias…"
+          placeholder="添加别名…"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAlias() } }}
@@ -135,7 +152,7 @@ function AliasTagEditor({ aliases: aliasesProp, onAdd, onRemove }) {
             >×</button>
           </span>
         ))}
-        {aliases.length === 0 && <span className="text-[10px] text-zinc-600 italic">None</span>}
+        {aliases.length === 0 && <span className="text-[10px] text-zinc-600 italic">无</span>}
       </div>
     </div>
   )
@@ -610,13 +627,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
     setTempMotivatorError(null)
   }
   async function handleRemoveTemp(entry) {
-    const typeLabel = entry.attribute_type === 'motivator' ? 'Temporary Motivator' : 'Temporary Circumstance'
+    const typeLabel = entry.attribute_type === 'motivator' ? '临时动机' : '临时处境'
     const result = await confirm({
-      title: `Remove ${typeLabel}`,
-      message: `Remove ${typeLabel.toLowerCase()} "${entry.name || entry.description || '(unnamed)'}" from this scene?`,
+      title: `移除${typeLabel}`,
+      message: `确定要从当前场景移除${typeLabel}“${entry.name || entry.description || '（未命名）'}”吗？`,
       buttons: [
-        { label: 'Remove', value: 'remove', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '移除', value: 'remove', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result === 'remove') removeEntityTemporaryCM(nodeId, entry.id)
@@ -832,7 +849,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
     const idx = storyChapters.findIndex((c) => c.id === chapterId)
     if (idx < 0) return null
     const c = storyChapters[idx]
-    return c.title || `Chapter ${idx + 1}`
+    return c.title || `第 ${idx + 1} 章`
   }, [isOrigin, currentNode, storyChapters, chapterMemberOpts])
 
   // Node-order for relationship-state queries (used by the awareness/rel-history
@@ -1129,16 +1146,16 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
   // null-safe (optional chaining; reorder fns only run on user action), so
   // they run harmlessly in the cases these guards bail out of.
   if (isModifier && entityNode?.data?.is_modifier && !entityId) {
-    return <div className="p-3 text-xs text-zinc-500 italic">Wire an entity to this node to configure it.</div>
+    return <div className="p-3 text-xs text-zinc-500 italic">请将一个实体连线到此节点以进行配置。</div>
   }
   if (!entity || !effectiveState || !priorEffectiveState) {
-    return <div className="p-3 text-xs text-zinc-600 italic">Entity not found.</div>
+    return <div className="p-3 text-xs text-zinc-600 italic">未找到实体。</div>
   }
   if (isChip && (!entityRef || !currentNode)) {
-    return <div className="p-3 text-xs text-zinc-600 italic">Entity not found at this node.</div>
+    return <div className="p-3 text-xs text-zinc-600 italic">在此节点未找到实体。</div>
   }
   if (isModifier && !entityNode) {
-    return <div className="p-3 text-xs text-zinc-600 italic">Entity node not found.</div>
+    return <div className="p-3 text-xs text-zinc-600 italic">未找到实体节点。</div>
   }
 
   function commitAttrNameEdit(attrId) {
@@ -1173,11 +1190,11 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
     // pattern so save can run the diff + Knowledge cascade.
     if (isOrigin && chip.attributeId) {
       const result = await confirm({
-        title: 'Delete attribute',
-        message: `Delete "${chip.field}" from this entity? Any downstream changes to this attribute will also be removed.`,
+        title: '删除属性',
+        message: `确定要从此实体中删除“${chip.field}”吗？此属性在下游的所有变更也将一并移除。`,
         buttons: [
-          { label: 'Delete', value: 'delete', style: 'danger' },
-          { label: 'Cancel', value: 'cancel', style: 'neutral' },
+          { label: '删除', value: 'delete', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'neutral' },
         ],
       })
       if (result === 'delete') useProjectStore.getState().removeBaselineAttribute(entityId, chip.attributeId)
@@ -1354,17 +1371,17 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
   // Header context badge per anchor mode
   const navContextBadge = isOrigin ? (
     <span className="text-[9px] text-green-400 uppercase tracking-widest font-semibold bg-green-900/30 px-1.5 py-0.5 rounded">
-      NEW : {entity?.type?.toUpperCase() || 'ENTITY'}
+      新建 : {ENTITY_TYPE_LABELS[entity?.type] || '实体'}
     </span>
   ) : isModifier ? (
     <span className="text-[9px] text-amber-400 uppercase tracking-widest font-semibold bg-amber-900/30 px-1.5 py-0.5 rounded">
-      MODIFIER : {entity?.type?.toUpperCase() || 'ENTITY'}
+      变更 : {ENTITY_TYPE_LABELS[entity?.type] || '实体'}
     </span>
   ) : (
-    <button onClick={goUp} className="flex items-center min-w-0 text-left hover:opacity-80" title="Go to parent scene">
+    <button onClick={goUp} className="flex items-center min-w-0 text-left hover:opacity-80" title="前往所属场景">
       <span className="flex items-center gap-1 bg-purple-900/30 px-1.5 py-0.5 rounded min-w-0">
-        <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">SCENE</span>
-        <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: {currentNode?.data?.title || 'Scene'}</span>
+        <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold flex-shrink-0">场景</span>
+        <span className="text-[9px] text-zinc-100 uppercase tracking-widest font-semibold truncate">: {currentNode?.data?.title || '场景'}</span>
       </span>
     </button>
   )
@@ -1378,7 +1395,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
         chapterLabel={chapterLabel}
         canUp={isChip}
         onUp={isChip ? goUp : null}
-        upTitle={isChip ? 'Go to parent scene' : undefined}
+        upTitle={isChip ? '前往所属场景' : undefined}
         canBack={canBack}
         onBack={goBack}
         onFirst={() => { if (canBack) navigateToChainStop(setDetailPanel, effectiveChain[0], entityId, 0) }}
@@ -1400,7 +1417,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
             type="entity"
             id={entity.id}
             accentColour={effectiveState?.colour || entity.colour || '#71717a'}
-            typeLabel={entity.type === 'custom' ? 'custom entity' : entity.type}
+            typeLabel={entity.type === 'custom' ? '自定义实体' : (ENTITY_TYPE_LABELS[entity.type] || entity.type)}
             size="sm"
           />
         ) : null}
@@ -1493,9 +1510,9 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
           <button
             type="button"
             onClick={handleOpenTalkSetup}
-            title="Talk to this character through the AI, anchored from origin to the scene you're viewing"
+            title="通过 AI 与该角色对话（锚定从初始节点到当前所查看的场景）"
             className="w-5 h-5 inline-flex items-center justify-center text-[13px] leading-none flex-shrink-0 rounded hover:bg-zinc-700/60 text-zinc-300 hover:text-zinc-100 transition-colors"
-            aria-label="Talk to this character"
+            aria-label="与该角色对话"
           >
             🎭
           </button>
@@ -1525,8 +1542,8 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
               onClick={() => setSetupColourPickerOpen((o) => !o)}
               className="w-6 h-6 rounded border border-zinc-600 hover:border-zinc-400 cursor-pointer flex-shrink-0 transition-colors"
               style={{ background: _colourChipValue }}
-              aria-label={`Colour: ${_colourChipValue}. Click to edit.`}
-              title="Edit colour"
+              aria-label={`颜色：${_colourChipValue}。点击编辑。`}
+              title="编辑颜色"
             />
             <EntityColorPicker
               value={_colourChipValue}
@@ -1566,7 +1583,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     </span>
                   ) : (
                     <>
-                      <span className="text-[10px] uppercase text-accent-400 flex-shrink-0" style={{ letterSpacing: _hSq ? '-0.03em' : '0.25em' }}>{entity.type}</span>
+                      <span className="text-[10px] uppercase text-accent-400 flex-shrink-0" style={{ letterSpacing: _hSq ? '-0.03em' : '0.25em' }}>{ENTITY_TYPE_LABELS[entity.type] || entity.type}</span>
                       <span className="text-[10px] text-zinc-500 flex-shrink-0">:</span>
                     </>
                   )}
@@ -1589,12 +1606,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       className="text-sm font-medium leading-tight truncate min-w-0 cursor-text hover:opacity-75"
                       style={{ color: effectiveState.colour }}
                       onClick={startEditName}
-                      title="Click to edit name"
+                      title="点击编辑名称"
                     >
                       {_hn}
                     </div>
                   )}
-                  {isDirty && <span className="text-[9px] text-amber-400 flex-shrink-0 ml-1">Unsaved</span>}
+                  {isDirty && <span className="text-[9px] text-amber-400 flex-shrink-0 ml-1">未保存</span>}
                 </div>
               </div>
               {/* Row 2: avatar */}
@@ -1610,7 +1627,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       outlineOffset: 2,
                       borderRadius: 4,
                     } : undefined}
-                    title={avatarDrop.isDragOver ? 'Drop to apply as avatar at this anchor' : undefined}
+                    title={avatarDrop.isDragOver ? '拖放至此以应用为当前锚点的头像' : undefined}
                   >
                     <ProfileImageUpload
                       fileRef={displayedImageRef}
@@ -1629,7 +1646,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     {displayedImageRef && (
                       <button
                         type="button"
-                        title="Remove profile image"
+                        title="移除头像"
                         onClick={() => {
                           setDraft((d) => ({ ...(d ?? initDraft()), profile_image_change: '' }))
                         }}
@@ -1642,7 +1659,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       return (
                         <button
                           type="button"
-                          title="Modified at this scene. Click to revert to the upstream inherited value."
+                          title="此场景已修改。点击恢复为上游继承值。"
                           onClick={() => {
                             setDraft((d) => {
                               const base = d ?? initDraft()
@@ -1689,7 +1706,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
             className="text-sm font-medium leading-tight truncate min-w-0 cursor-text hover:opacity-75"
             style={{ color: effectiveState.colour }}
             onClick={startEditName}
-            title="Click to edit name"
+            title="点击编辑名称"
           >
             {_hn}
           </div>
@@ -1710,7 +1727,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   outlineOffset: 2,
                   borderRadius: 4,
                 } : undefined}
-                title={avatarDrop.isDragOver ? `Drop to apply as avatar at ${isOrigin ? 'origin' : 'this anchor'}` : undefined}
+                title={avatarDrop.isDragOver ? `拖放至此以应用为${isOrigin ? '初始节点' : '当前锚点'}的头像` : undefined}
               >
                 <ProfileImageUpload
                   fileRef={displayedImageRef}
@@ -1733,7 +1750,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                 {displayedImageRef && (
                   <button
                     type="button"
-                    title="Remove profile image"
+                    title="移除头像"
                     onClick={() => {
                       if (isOrigin) {
                         setDraft((d) => ({ ...(d ?? initDraft()), profile_image_ref: null }))
@@ -1747,7 +1764,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                 {profileImageModHere && (
                   <button
                     type="button"
-                    title="Modified at this scene. Click to revert to the upstream inherited value."
+                    title="此场景已修改。点击恢复为上游继承值。"
                     onClick={() => {
                       setDraft((d) => {
                         const base = d ?? initDraft()
@@ -1769,10 +1786,10 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
         // view, the scene node when viewing a chip. All three feed
         // the chain walker uniformly via the node id.
         const attachTitle = isOrigin
-          ? 'Add this entity at its origin as context to the open conversation'
+          ? '将此实体（在初始节点的状态）作为上下文添加到当前对话'
           : (isModifier
-              ? 'Add this entity at this modifier as context to the open conversation'
-              : 'Add this entity at this scene as context to the open conversation')
+              ? '将此实体（在此变更节点的状态）作为上下文添加到当前对话'
+              : '将此实体（在此场景的状态）作为上下文添加到当前对话')
         // `talkButton` is built once at the top of this IIFE — see
         // the matching `if (isModifier)` branch above for the
         // construction. Here we just splice it into the chip/origin
@@ -1793,12 +1810,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
         )
         return (
           <DetailPanelIdentityHeader
-            typeLabel={entity.type}
+            typeLabel={ENTITY_TYPE_LABELS[entity.type] || entity.type}
             typeIcon={compactIcon}
             useCompactIcon={_hIc}
             letterSpacing={_hSq ? '-0.03em' : '0.25em'}
             nameSlot={nameSlot}
-            trailingAfterName={isDirty ? <span className="text-[9px] text-amber-400 flex-shrink-0 ml-1">Unsaved</span> : null}
+            trailingAfterName={isDirty ? <span className="text-[9px] text-amber-400 flex-shrink-0 ml-1">未保存</span> : null}
             row2Slot={row2Slot}
             cornerAction={cornerAction}
             cornerActionLeft={colourChipSlot}
@@ -1810,6 +1827,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
           tabs={['details', 'attributes', 'relationships', 'awareness']}
           active={subTab}
           onChange={setSubTab}
+          labelFor={(t) => ENTITY_SUBTAB_LABELS[t] || t}
         />
       )}
       body={(<>
@@ -1873,12 +1891,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                 time full-replacement override. */}
             <div className="mb-3" data-help-region="detail-panel:details_aliases">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[10px] text-zinc-500 uppercase tracking-wider">Aliases</label>
+                <label className="text-[10px] text-zinc-500 uppercase tracking-wider">别名</label>
                 <button
                   type="button"
                   onClick={() => tryProceed(() => useUiStore.getState().openAliasesPanel(entityId, { kind: anchorKind, nodeId }))}
                   className="w-6 h-6 flex items-center justify-center rounded border border-zinc-700 bg-zinc-800 text-zinc-400 hover:border-accent-500 hover:bg-accent-900/30 hover:text-accent-300 transition-colors text-[12px] leading-none"
-                  title="Manage Awareness"
+                  title="管理认知"
                 >
                   <span style={{ display: 'block', lineHeight: 1, transform: 'translateY(-1.5px)' }}>👥</span>
                 </button>
@@ -2041,7 +2059,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                 so the picker's solid-vs-dashed rule lands per chip:
                 solid when the id is in baseline, dashed when it isn't. */}
             <div className="mb-3" data-help-region="detail-panel:details_tags">
-              <label className="text-[10px] text-zinc-500 uppercase tracking-wider block mb-1">Tags</label>
+              <label className="text-[10px] text-zinc-500 uppercase tracking-wider block mb-1">标签</label>
               {(() => {
                 // Read side. At origin draft.tag_ids is the live edit
                 // buffer; at chain anchors we recover the effective set
@@ -2169,13 +2187,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
             {isOrigin && entity.type === 'location' && (
               <div className="mb-3" data-help-region="detail-panel:details_hierarchy">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-[10px] text-zinc-500 uppercase tracking-wider">Hierarchy</label>
+                  <label className="text-[10px] text-zinc-500 uppercase tracking-wider">层级</label>
                   <button
                     className="text-[9px] text-zinc-500 hover:text-accent-400 px-1.5 py-0.5 rounded hover:bg-zinc-700 transition-colors"
                     onClick={() => tryProceed(() => openHierarchyEditor('location'))}
-                    title="Open full location hierarchy tree"
+                    title="打开完整地点层级树"
                   >
-                    Open as tree...
+                    以树形视图打开...
                   </button>
                 </div>
                 <div className="text-xs mb-1">
@@ -2186,12 +2204,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         <span className="text-zinc-200">{entity.name}</span>
                       </span>
                     )
-                    : <span className="text-zinc-600 italic">Top-level location</span>
+                    : <span className="text-zinc-600 italic">顶级地点</span>
                   }
                 </div>
                 {locationChildren.length > 0 && (
                   <div className="mt-1">
-                    <div className="text-[9px] text-zinc-600 uppercase tracking-wider mb-1">Children</div>
+                    <div className="text-[9px] text-zinc-600 uppercase tracking-wider mb-1">下级地点</div>
                     {locationChildren.map((child) => (
                       <div key={child.id} className="text-xs text-zinc-400 py-0.5 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: child.colour || '#888' }} />
@@ -2272,7 +2290,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   profileImageRef: isOrigin ? entity?.profile_image_ref : effectiveState?.profile_image_ref,
                 })
               }}
-              sectionTitle={isOrigin ? 'Additions at this point' : undefined}
+              sectionTitle={isOrigin ? '此处新增' : undefined}
               onSwitchTab={setSubTab}
             />
             </div>
@@ -2295,10 +2313,10 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
           const isMotivator    = (t) => t === 'motivator'
           const isPerspective  = (t) => t === 'perspective'
           const SECTIONS = [
-            { id: 'attributes',    title: 'Attributes',    typeFilter: (t) => !isCircumstance(t) && !isMotivator(t) && !isPerspective(t) },
-            { id: 'circumstances', title: 'Circumstances', typeFilter: isCircumstance },
-            { id: 'motivators',    title: 'Motivators',    typeFilter: isMotivator    },
-            { id: 'perspectives',  title: 'Perspectives',  typeFilter: isPerspective  },
+            { id: 'attributes',    title: '属性', typeFilter: (t) => !isCircumstance(t) && !isMotivator(t) && !isPerspective(t) },
+            { id: 'circumstances', title: '处境', typeFilter: isCircumstance },
+            { id: 'motivators',    title: '动机', typeFilter: isMotivator    },
+            { id: 'perspectives',  title: '看法', typeFilter: isPerspective  },
           ]
           return (
           <>
@@ -2358,7 +2376,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           ))
                         }}
                         className="w-6 h-6 flex items-center justify-center rounded border border-zinc-700 bg-zinc-800 text-zinc-400 hover:border-accent-500 hover:bg-accent-900/30 hover:text-accent-300 transition-colors text-[10px] leading-none flex-shrink-0"
-                        title={`Manage ${section.title} Awareness`}
+                        title={`管理${section.title}认知`}
                       >
                         <span style={{ display: 'block', lineHeight: 1, transform: 'translateY(-1px)' }}>👥</span>
                       </button>
@@ -2374,13 +2392,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       }}
                       className="flex items-center gap-0.5 px-1.5 h-6 rounded border text-[10px] leading-none transition-colors border-zinc-700 bg-zinc-800 text-accent-400 hover:border-accent-500 hover:bg-accent-900/30 hover:text-accent-300"
                       title={
-                        section.id === 'attributes'    ? 'Add Attribute'
-                      : section.id === 'circumstances' ? 'Add Circumstance'
-                      : section.id === 'motivators'    ? 'Add Motivator'
-                      : 'Add Perspective'
+                        section.id === 'attributes'    ? '添加属性'
+                      : section.id === 'circumstances' ? '添加处境'
+                      : section.id === 'motivators'    ? '添加动机'
+                      : '添加看法'
                       }
                     >
-                      <span>+ Add</span>
+                      <span>+ 添加</span>
                       {section.id === 'circumstances' && <CircumstanceTypeBadge size={14} />}
                       {section.id === 'motivators' && <MotivatorTypeBadge size={14} />}
                       {section.id === 'perspectives' && <PerspectiveTypeBadge size={14} />}
@@ -2405,11 +2423,11 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       style={{ border: `1px dashed ${sceneAccentColour}` }}
                       title={
                         section.id === 'circumstances'
-                          ? 'Add Temporary Circumstance (this scene only)'
-                          : 'Add Temporary Motivator (this scene only)'
+                          ? '添加临时处境（仅限当前场景）'
+                          : '添加临时动机（仅限当前场景）'
                       }
                     >
-                      <span>+ Add</span>
+                      <span>+ 添加</span>
                       {section.id === 'circumstances' && <CircumstanceTypeBadge size={14} temporary temporaryColour={sceneAccentColour} />}
                       {section.id === 'motivators' && <MotivatorTypeBadge size={14} temporary temporaryColour={sceneAccentColour} />}
                     </button>
@@ -2421,12 +2439,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
               <div className="border border-zinc-600 rounded p-2 space-y-1.5 mb-2">
                 <div className="flex items-center gap-1">
                   <MotivatorTypeBadge size={14} />
-                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider">New Motivator</span>
+                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider">新建动机</span>
                 </div>
                 <input
                   className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 placeholder:italic placeholder:text-zinc-500"
                   value={newMotivator.name}
-                  placeholder="Name (optional)"
+                  placeholder="名称（可选）"
                   onChange={(e) => setNewMotivator((m) => ({ ...m, name: e.target.value }))}
                   onKeyDown={(e) => {
                     if (e.key !== 'Enter') return
@@ -2447,11 +2465,11 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   className={`w-full bg-zinc-800 border ${motivatorError === 'both' ? 'border-red-500' : 'border-zinc-700'} rounded px-2 py-1 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 resize-y placeholder:italic placeholder:text-zinc-500`}
                   rows={3}
                   value={newMotivator.description}
-                  placeholder="Description (optional)"
+                  placeholder="描述（可选）"
                   onChange={(e) => { setNewMotivator((m) => ({ ...m, description: e.target.value })); if (motivatorError === 'both') setMotivatorError(null) }}
                 />
                 {motivatorError === 'both' && (
-                  <p className="text-[9px] text-red-400 whitespace-nowrap">Enter a name or a description (at least one).</p>
+                  <p className="text-[9px] text-red-400 whitespace-nowrap">请输入名称或描述（至少填写一项）。</p>
                 )}
                 <IntensitySlider
                   level={newMotivator.intensity}
@@ -2473,13 +2491,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     }}
                     className="flex-1 text-xs bg-accent-600 hover:bg-accent-500 text-white rounded px-2 py-1"
                   >
-                    Add
+                    添加
                   </button>
                   <button
                     onClick={() => { setShowAddMotivator(false); setNewMotivator(emptyMotivator()); setMotivatorError(null) }}
                     className="flex-1 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-2 py-1"
                   >
-                    Cancel
+                    取消
                   </button>
                 </div>
               </div>
@@ -2488,12 +2506,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
               <div className="border border-zinc-600 rounded p-2 space-y-1.5 mb-2">
                 <div className="flex items-center gap-1">
                   <CircumstanceTypeBadge size={14} />
-                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider">New Circumstance</span>
+                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider">新建处境</span>
                 </div>
                 <input
                   className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 placeholder:italic placeholder:text-zinc-500"
                   value={newCircumstance.name}
-                  placeholder="Name (optional)"
+                  placeholder="名称（可选）"
                   onChange={(e) => setNewCircumstance((c) => ({ ...c, name: e.target.value }))}
                   onKeyDown={(e) => {
                     if (e.key !== 'Enter') return
@@ -2514,11 +2532,11 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   className={`w-full bg-zinc-800 border ${circumstanceError === 'both' ? 'border-red-500' : 'border-zinc-700'} rounded px-2 py-1 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 resize-y placeholder:italic placeholder:text-zinc-500`}
                   rows={3}
                   value={newCircumstance.description}
-                  placeholder="Description (optional)"
+                  placeholder="描述（可选）"
                   onChange={(e) => { setNewCircumstance((c) => ({ ...c, description: e.target.value })); if (circumstanceError === 'both') setCircumstanceError(null) }}
                 />
                 {circumstanceError === 'both' && (
-                  <p className="text-[9px] text-red-400 whitespace-nowrap">Enter a name or a description (at least one).</p>
+                  <p className="text-[9px] text-red-400 whitespace-nowrap">请输入名称或描述（至少填写一项）。</p>
                 )}
                 <IntensitySlider
                   level={newCircumstance.intensity}
@@ -2540,13 +2558,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     }}
                     className="flex-1 text-xs bg-accent-600 hover:bg-accent-500 text-white rounded px-2 py-1"
                   >
-                    Add
+                    添加
                   </button>
                   <button
                     onClick={() => { setShowAddCircumstance(false); setNewCircumstance(emptyCircumstance()); setCircumstanceError(null) }}
                     className="flex-1 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-2 py-1"
                   >
-                    Cancel
+                    取消
                   </button>
                 </div>
               </div>
@@ -2555,7 +2573,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
               <div className="border border-zinc-600 rounded p-2 space-y-1.5 mb-2">
                 <div className="flex items-center gap-1">
                   <PerspectiveTypeBadge size={14} />
-                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider">New Perspective</span>
+                  <span className="text-[10px] text-zinc-400 uppercase tracking-wider">新建看法</span>
                 </div>
                 {/* Perspectives don't have a name field — the structure
                     is (1) the thing this is a perspective ON (target),
@@ -2566,7 +2584,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     description loses its anchor in the writer's
                     mental model). */}
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-0.5">Perspective on</div>
+                  <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-0.5">看法对象</div>
                   {newPerspective.perspective_target_id ? (
                     (() => {
                       // Click handler shared across all three badge kinds:
@@ -2581,18 +2599,18 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       const id = newPerspective.perspective_target_id
                       if (k === 'knowledge') {
                         const kn = useProjectStore.getState().knowledges?.find((x) => x.id === id)
-                        return <KnowledgeLabelChip size="lg" name={kn?.name || '(missing)'} onClick={changeTarget} />
+                        return <KnowledgeLabelChip size="lg" name={kn?.name || '（已缺失）'} onClick={changeTarget} />
                       }
                       if (k === 'relationship') {
                         const r = useProjectStore.getState().relationships?.find((x) => x.id === id)
-                        let label = '(missing)'
+                        let label = '（已缺失）'
                         if (r) {
                           if (r.title?.trim()) label = r.title.trim()
                           else {
                             const joins = (r.history?.participant_changes || []).filter((c) => c.action === 'join').map((c) => c.entity_id)
                             const uniq  = Array.from(new Set(joins))
                             const names = uniq.slice(0, 2).map((eid) => useEntitiesStore.getState().getEntityById(eid)?.name || '?')
-                            label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + ${uniq.length - 2} more`
+                            label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + 另有 ${uniq.length - 2} 个`
                           }
                         }
                         return <RelationshipLabelChip size="lg" name={label} onClick={changeTarget} />
@@ -2600,7 +2618,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       const e = useEntitiesStore.getState().getEntityById(id)
                       return e
                         ? <EntityLabelChip size="lg" entity={e} onClick={changeTarget} />
-                        : <span className="text-[11px] text-zinc-500 italic">(missing)</span>
+                        : <span className="text-[11px] text-zinc-500 italic">（已缺失）</span>
                     })()
                   ) : (
                     <button
@@ -2608,7 +2626,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       onClick={() => setPerspectiveTargetPickerOpen((v) => !v)}
                       className={`w-full px-2 py-1 rounded border text-[11px] text-left transition-colors ${perspectiveError === 'noTarget' ? 'border-red-500 text-red-300' : 'border-zinc-700 text-accent-400 hover:border-accent-500'}`}
                     >
-                      {perspectiveTargetPickerOpen ? '× Close picker' : '+ Pick target…'}
+                      {perspectiveTargetPickerOpen ? '× 关闭选择器' : '+ 选择对象…'}
                     </button>
                   )}
                   {perspectiveTargetPickerOpen && !newPerspective.perspective_target_id && (
@@ -2628,14 +2646,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   className={`w-full bg-zinc-800 border ${perspectiveError === 'noDescription' ? 'border-red-500' : 'border-zinc-700'} rounded px-2 py-1 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 resize-y placeholder:italic placeholder:text-zinc-500`}
                   rows={3}
                   value={newPerspective.description}
-                  placeholder="Description (the perspective)"
+                  placeholder="描述（具体的看法内容）"
                   onChange={(e) => { setNewPerspective((p) => ({ ...p, description: e.target.value })); if (perspectiveError === 'noDescription') setPerspectiveError(null) }}
                 />
                 {perspectiveError === 'noDescription' && (
-                  <p className="text-[9px] text-red-400 whitespace-nowrap">A perspective needs a description.</p>
+                  <p className="text-[9px] text-red-400 whitespace-nowrap">看法需要填写描述。</p>
                 )}
                 {perspectiveError === 'noTarget' && (
-                  <p className="text-[9px] text-red-400 whitespace-nowrap">Pick a target for this perspective.</p>
+                  <p className="text-[9px] text-red-400 whitespace-nowrap">请为该看法选择一个对象。</p>
                 )}
                 <div className="flex gap-1.5">
                   <button
@@ -2661,7 +2679,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     }}
                     className="flex-1 text-xs bg-accent-600 hover:bg-accent-500 text-white rounded px-2 py-1"
                   >
-                    Add
+                    添加
                   </button>
                   <button
                     onClick={() => {
@@ -2672,7 +2690,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     }}
                     className="flex-1 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-2 py-1"
                   >
-                    Cancel
+                    取消
                   </button>
                 </div>
               </div>
@@ -2690,7 +2708,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       >
                         {newAttr.preset_list_id
                           ? <span className="text-zinc-100">{presetLists.find((pl) => pl.id === newAttr.preset_list_id)?.name ?? '?'}</span>
-                          : <span className="text-zinc-500">— select list —</span>}
+                          : <span className="text-zinc-500">— 选择列表 —</span>}
                       </button>
                       <PresetListPicker
                         value={newAttr.preset_list_id || null}
@@ -2708,7 +2726,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       autoFocus
                       className={`flex-1 bg-zinc-800 border ${attrNameError === 'blank' ? 'border-red-500' : 'border-zinc-700'} rounded px-2 py-0.5 text-xs text-zinc-300 focus:outline-none focus:border-accent-500 min-w-0`}
                       value={newAttr.name}
-                      placeholder="Attribute name"
+                      placeholder="属性名称"
                       onChange={(e) => { setNewAttr((a) => ({ ...a, name: e.target.value })); setAttrNameError(null) }}
                       onKeyDown={(e) => {
                         if (e.key !== 'Enter') return
@@ -2732,23 +2750,23 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     tabIndex={-1}
                     className="bg-zinc-700 text-xs text-zinc-100 px-1.5 py-0.5 rounded border border-zinc-600 focus:outline-none flex-shrink-0"
                   >
-                    <option value="text">Text</option>
-                    <option value="preset">Preset</option>
-                    <option value="file">Media</option>
-                    <option value="text_list">Text List</option>
-                    <option value="entity_list">Entity List</option>
-                    <option value="number">Number</option>
+                    <option value="text">文本</option>
+                    <option value="preset">预设</option>
+                    <option value="file">媒体</option>
+                    <option value="text_list">文本列表</option>
+                    <option value="entity_list">实体列表</option>
+                    <option value="number">数字</option>
                   </select>
                 </div>
                 {attrNameError === 'duplicate' && (
-                  <p className="text-[10px] text-red-400">An attribute with this name already exists.</p>
+                  <p className="text-[10px] text-red-400">已存在同名属性。</p>
                 )}
                 {newAttr.attribute_type === 'text' && (
                   <input
                     ref={valueInputRef}
                     className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-xs text-zinc-300 focus:outline-none focus:border-accent-500"
                     value={newAttr.value}
-                    placeholder="Value (optional)"
+                    placeholder="值（可选）"
                     onChange={(e) => setNewAttr((a) => ({ ...a, value: e.target.value }))}
                     onKeyDown={(e) => {
                       if (e.key !== 'Enter') return
@@ -2772,7 +2790,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       }}
                       className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-xs text-zinc-300 focus:outline-none focus:border-accent-500"
                     >
-                      <option value="">— select value —</option>
+                      <option value="">— 选择值 —</option>
                       {list.values.map((v) => <option key={v} value={v}>{v}</option>)}
                     </select>
                   ) : null
@@ -2795,7 +2813,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     step="any"
                     className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-xs text-zinc-300 focus:outline-none focus:border-accent-500"
                     value={newAttr.number_value ?? ''}
-                    placeholder="Number value"
+                    placeholder="数值"
                     onChange={(e) => {
                       const raw = e.target.value
                       if (raw === '') { setNewAttr((a) => ({ ...a, number_value: null })); return }
@@ -2831,13 +2849,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     }}
                     className="flex-1 text-xs bg-accent-600 hover:bg-accent-500 text-white rounded px-2 py-1"
                   >
-                    Add
+                    添加
                   </button>
                   <button
                     onClick={() => { setShowAddAttr(false); setNewAttr(emptyAttr()); setAttrNameError(null) }}
                     className="flex-1 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-2 py-1"
                   >
-                    Cancel
+                    取消
                   </button>
                 </div>
               </div>
@@ -2888,8 +2906,8 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         setError={setTempErrorForSection}
                         onConfirm={confirmAddTempForSection}
                         onCancel={cancelAddTemp}
-                        confirmLabel="Add"
-                        headerLabel={`New Temporary ${section.id === 'circumstances' ? 'Circumstance' : 'Motivator'}`}
+                        confirmLabel="添加"
+                        headerLabel={`新建临时${section.id === 'circumstances' ? '处境' : '动机'}`}
                       />
                     </div>
                   )}
@@ -2905,8 +2923,8 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                             setError={setEditingTempError}
                             onConfirm={confirmEditTemp}
                             onCancel={cancelEditTemp}
-                            confirmLabel="Save"
-                            headerLabel={`Edit Temporary ${entry.attribute_type === 'motivator' ? 'Motivator' : 'Circumstance'}`}
+                            confirmLabel="保存"
+                            headerLabel={`编辑临时${entry.attribute_type === 'motivator' ? '动机' : '处境'}`}
                           />
                         </div>
                       )
@@ -2921,14 +2939,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           <span
                             className="text-[10px] flex-1 truncate text-zinc-300 cursor-text hover:text-zinc-100"
                             onClick={() => openEditTemp(entry)}
-                            title={`Click to edit this Temporary ${entry.attribute_type === 'motivator' ? 'Motivator' : 'Circumstance'}`}
+                            title={`点击编辑此临时${entry.attribute_type === 'motivator' ? '动机' : '处境'}`}
                           >
-                            {entry.name?.trim() || (entry.description ? (entry.description.length > 28 ? entry.description.slice(0, 28) + '…' : entry.description) : '(unnamed)')}
+                            {entry.name?.trim() || (entry.description ? (entry.description.length > 28 ? entry.description.slice(0, 28) + '…' : entry.description) : '（未命名）')}
                           </span>
                           <button
                             onClick={() => handleConvertTempToOngoing(entry)}
                             className="flex items-center justify-center w-3.5 h-3.5 rounded-sm border border-zinc-700 bg-zinc-800 text-zinc-300 hover:border-accent-500 hover:bg-accent-900/30 hover:text-accent-300 leading-none flex-shrink-0"
-                            title={`Make this Temporary ${entry.attribute_type === 'motivator' ? 'Motivator' : 'Circumstance'} ongoing from this scene forward`}
+                            title={`将此临时${entry.attribute_type === 'motivator' ? '动机' : '处境'}从当前场景起转为持续状态`}
                           >
                             <span className="font-bold text-[9px] leading-none">↑</span>
                           </button>
@@ -2936,7 +2954,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           <button
                             onClick={() => handleRemoveTemp(entry)}
                             className="text-[9px] text-zinc-700 hover:text-red-400 leading-none"
-                            title={`Remove this Temporary ${entry.attribute_type === 'motivator' ? 'Motivator' : 'Circumstance'}`}
+                            title={`移除此临时${entry.attribute_type === 'motivator' ? '动机' : '处境'}`}
                           >
                             −
                           </button>
@@ -2944,7 +2962,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         <div
                           className="flex items-start gap-2 text-xs cursor-pointer hover:bg-zinc-800/40 rounded px-1 -mx-1 transition-colors"
                           onClick={() => openEditTemp(entry)}
-                          title={`Click to edit this Temporary ${entry.attribute_type === 'motivator' ? 'Motivator' : 'Circumstance'}`}
+                          title={`点击编辑此临时${entry.attribute_type === 'motivator' ? '动机' : '处境'}`}
                         >
                           <div className="flex flex-col items-center flex-shrink-0">
                             <IntensityBadge level={entry.intensity ?? null} size={20} temporary temporaryColour={sceneAccentColour} />
@@ -3152,7 +3170,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     {isAttrRow && (
                       <span
                         {...attrReorder.gripProps(attrRowIdx)}
-                        title="Drag to reorder this attribute"
+                        title="拖拽以调整此属性顺序"
                         className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing flex-shrink-0 select-none leading-none"
                         style={{ fontSize: 11 }}
                       >⠿</span>
@@ -3173,22 +3191,22 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           const k  = perspectiveEffectiveTargetKind
                           const id = perspectiveEffectiveTargetId
                           if (!k || !id) {
-                            return <span className="text-[10px] text-zinc-500 italic">(deleted target)</span>
+                            return <span className="text-[10px] text-zinc-500 italic">（对象已删除）</span>
                           }
                           if (k === 'knowledge') {
                             const kn = useProjectStore.getState().knowledges?.find((x) => x.id === id)
-                            return <KnowledgeLabelChip name={kn?.name || '(missing)'} />
+                            return <KnowledgeLabelChip name={kn?.name || '（已缺失）'} />
                           }
                           if (k === 'relationship') {
                             const r = useProjectStore.getState().relationships?.find((x) => x.id === id)
-                            let label = '(missing)'
+                            let label = '（已缺失）'
                             if (r) {
                               if (r.title?.trim()) label = r.title.trim()
                               else {
                                 const joins = (r.history?.participant_changes || []).filter((c) => c.action === 'join').map((c) => c.entity_id)
                                 const uniq  = Array.from(new Set(joins))
                                 const names = uniq.slice(0, 2).map((eid) => useEntitiesStore.getState().getEntityById(eid)?.name || '?')
-                                label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + ${uniq.length - 2} more`
+                                label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + 另有 ${uniq.length - 2} 个`
                               }
                             }
                             return <RelationshipLabelChip name={label} />
@@ -3196,7 +3214,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           const e = useEntitiesStore.getState().getEntityById(id)
                           return e
                             ? <EntityLabelChip entity={e} />
-                            : <span className="text-[10px] text-zinc-500 italic">(deleted target)</span>
+                            : <span className="text-[10px] text-zinc-500 italic">（对象已删除）</span>
                         })()}
                       </div>
                     ) : isEditingThisName ? (
@@ -3219,7 +3237,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       attr.attribute_type === 'preset' ? (
                         <span
                           className={`text-[10px] flex-1 truncate ${hasRemove ? 'text-zinc-600 line-through' : 'text-zinc-500'}`}
-                          title={hasRemove ? undefined : 'Preset name comes from the preset list'}
+                          title={hasRemove ? undefined : '预设属性名称来自所属预设列表'}
                         >
                           {displayAttrName}
                         </span>
@@ -3236,7 +3254,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                               setEditingAttrNameOriginal(displayAttrName)
                             }
                           }}
-                          title={!hasRemove ? 'Click to rename' : undefined}
+                          title={!hasRemove ? '点击重命名' : undefined}
                         >
                           {displayAttrName}
                         </span>
@@ -3259,7 +3277,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <PerspectiveTypeBadge size={14} />
                     ) : (
                       <span className={typePillClass}>
-                        {attr.attribute_type}
+                        {ATTR_TYPE_DISPLAY_LABELS[attr.attribute_type] || attr.attribute_type}
                       </span>
                     )}
                     {addedAtCurrentNode && <ChangeBadge action="add" />}
@@ -3270,7 +3288,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <button
                         onClick={() => clearAttrOverride(attr.id)}
                         className="text-[9px] text-zinc-600 hover:text-red-400"
-                        title="Clear override"
+                        title="清除覆写"
                       >
                         ✕
                       </button>
@@ -3279,7 +3297,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <button
                         onClick={() => clearAttrRename(attr.id)}
                         className="text-[9px] text-zinc-600 hover:text-red-400"
-                        title="Clear rename"
+                        title="清除重命名"
                       >
                         ✕
                       </button>
@@ -3288,7 +3306,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <button
                         onClick={() => undoAttrRemove(attr.id)}
                         className="text-[9px] text-amber-500 hover:text-amber-300"
-                        title="Undo remove"
+                        title="撤销移除"
                       >
                         ↩
                       </button>
@@ -3296,11 +3314,11 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <button
                         onClick={async () => {
                           const result = await confirm({
-                            title: 'Delete attribute',
-                            message: 'This will delete this attribute from this point in the chain — all downstream uses will also be removed.\n\nContinue?',
+                            title: '删除属性',
+                            message: '这将从链中的当前位置起删除此属性——下游所有相关使用与变更也将一并移除。\n\n是否继续？',
                             buttons: [
-                              { label: 'Delete', value: 'delete', style: 'danger'  },
-                              { label: 'Cancel', value: 'cancel', style: 'neutral' },
+                              { label: '删除', value: 'delete', style: 'danger'  },
+                              { label: '取消', value: 'cancel', style: 'neutral' },
                             ],
                           })
                           if (result !== 'delete') return
@@ -3339,11 +3357,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           }
                         }}
                         className="text-[9px] text-zinc-600 hover:text-red-400"
-                        title={`Revoke add — removes this ${
-                          attr.attribute_type === 'circumstance' ? 'circumstance'
-                          : attr.attribute_type === 'motivator' ? 'motivator'
-                          : 'attribute'
-                        } from this point forward`}
+                        title={`撤销添加 — 从此节点起移除此${
+                          attr.attribute_type === 'circumstance' ? '处境'
+                          : attr.attribute_type === 'motivator' ? '动机'
+                          : attr.attribute_type === 'perspective' ? '看法'
+                          : '属性'
+                        }`}
                       >
                         ✕
                       </button>
@@ -3353,10 +3372,11 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           onClick={() => removeAttrChange(attr.id)}
                           className="text-[9px] text-zinc-700 hover:text-red-400"
                           title={(() => {
-                            const kind = attr.attribute_type === 'circumstance' ? 'circumstance'
-                              : attr.attribute_type === 'motivator' ? 'motivator'
-                              : 'attribute'
-                            return isModifier ? `Remove ${kind} here` : `Remove ${kind} at this scene`
+                            const kind = attr.attribute_type === 'circumstance' ? '处境'
+                              : attr.attribute_type === 'motivator' ? '动机'
+                              : attr.attribute_type === 'perspective' ? '看法'
+                              : '属性'
+                            return isModifier ? `在此处移除${kind}` : `在此场景移除${kind}`
                           })()}
                         >
                           −
@@ -3366,7 +3386,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   </div>
 
                   {hasRemove ? (
-                    <p className="text-[9px] text-red-400 italic">Removed at this point</p>
+                    <p className="text-[9px] text-red-400 italic">已在此处移除</p>
                   ) : attr.attribute_type === 'text' ? (
                     <>
                       <ExpandableTextField
@@ -3395,7 +3415,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       />
                       {hasModify && inheritedAttr && (
                         <div className="text-[9px] text-zinc-600 italic mt-0.5">
-                          ↳ was: &ldquo;{inheritedAttr.value || '(empty)'}&rdquo;
+                          ↳ 原值：“{inheritedAttr.value || '（空）'}”
                         </div>
                       )}
                     </>
@@ -3408,14 +3428,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           hasModify ? 'border-zinc-500 text-zinc-100' : 'border-zinc-700 text-zinc-400'
                         }`}
                       >
-                        <option value="">— select —</option>
+                        <option value="">— 选择 —</option>
                         {(presetLists.find((pl) => pl.id === attr.preset_list_id)?.values || []).map((v) => (
                           <option key={v} value={v}>{v}</option>
                         ))}
                       </select>
                       {hasModify && inheritedAttr && (
                         <div className="text-[9px] text-zinc-600 italic mt-0.5">
-                          ↳ was: &ldquo;{inheritedAttr.value || '(none)'}&rdquo;
+                          ↳ 原值：“{inheritedAttr.value || '（无）'}”
                         </div>
                       )}
                     </>
@@ -3436,7 +3456,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       />
                       {numHasModify && inheritedAttr && (
                         <div className="text-[9px] text-zinc-600 italic mt-0.5">
-                          ↳ was: {inheritedAttr.number_value != null ? formatNumberForChip(inheritedAttr.number_value) : '(none)'}
+                          ↳ 原值：{inheritedAttr.number_value != null ? formatNumberForChip(inheritedAttr.number_value) : '（无）'}
                         </div>
                       )}
                     </>
@@ -3465,7 +3485,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           entityColour: effectiveState.colour,
                           profileImageRef: effectiveState.profile_image_ref,
                         })}
-                        title="Open in Media Preview Panel (click again to close)"
+                        title="在媒体预览面板中打开（再次点击关闭）"
                         className="flex-shrink-0 text-zinc-500 hover:text-accent-400 transition-colors"
                       >
                         <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -3475,12 +3495,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       </button>
                     ) : null
                     const replaceTitle = uploadingThis
-                      ? 'Uploading…'
+                      ? '上传中…'
                       : isOrigin
-                        ? 'Change media file'
+                        ? '更换媒体文件'
                         : isModifier
-                          ? 'Replace at this modifier node'
-                          : 'Replace at this chain position'
+                          ? '在此变更节点替换'
+                          : '在此链位置替换'
                     return (
                       <div className="flex items-center gap-1.5">
                         {displayFileRef ? (
@@ -3488,7 +3508,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                             {displayFileRef.split('/').pop()}
                           </span>
                         ) : (
-                          <span className="text-xs text-zinc-600 italic flex-1">no media</span>
+                          <span className="text-xs text-zinc-600 italic flex-1">无媒体</span>
                         )}
                         {eyeButton && hoverSrc && (
                           <ImageHoverPreview src={hoverSrc} borderColour={effectiveState.colour} size={120}>
@@ -3511,7 +3531,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           <button
                             onClick={() => clearAttrOverride(attr.id)}
                             className="text-[9px] text-zinc-600 hover:text-red-400 flex-shrink-0"
-                            title={inheritedFileRef ? `Revert to inherited: ${inheritedFileRef.split('/').pop()}` : 'Clear override'}
+                            title={inheritedFileRef ? `恢复为继承文件：${inheritedFileRef.split('/').pop()}` : '清除覆写'}
                           >
                             ↩
                           </button>
@@ -3563,8 +3583,8 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         setError={setEditingCMError}
                         onConfirm={confirmEditCM}
                         onCancel={cancelEditCM}
-                        confirmLabel="Save"
-                        headerLabel={attr.attribute_type === 'motivator' ? 'Edit Motivator' : 'Edit Circumstance'}
+                        confirmLabel="保存"
+                        headerLabel={attr.attribute_type === 'motivator' ? '编辑动机' : '编辑处境'}
                       />
                     ) : (
                       /* Read-only display row. Reads cmEffective* — the
@@ -3578,7 +3598,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           description: cmEffectiveDesc,
                           intensity:   cmEffectiveIntensity,
                         })}
-                        title="Click to edit"
+                        title="点击编辑"
                       >
                         <div className="flex flex-col items-center flex-shrink-0">
                           <IntensityBadge level={cmEffectiveIntensity} size={20} />
@@ -3607,10 +3627,10 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <div className="border border-zinc-600 rounded p-2 space-y-1.5">
                         <div className="flex items-center gap-1">
                           <PerspectiveTypeBadge size={14} />
-                          <span className="text-[10px] text-zinc-400 uppercase tracking-wider">Edit Perspective</span>
+                          <span className="text-[10px] text-zinc-400 uppercase tracking-wider">编辑看法</span>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-0.5">Perspective on</div>
+                          <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-0.5">看法对象</div>
                           {editingPerspective.perspective_target_id ? (
                             (() => {
                               const changeTarget = () => {
@@ -3621,18 +3641,18 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                               const id = editingPerspective.perspective_target_id
                               if (k === 'knowledge') {
                                 const kn = useProjectStore.getState().knowledges?.find((x) => x.id === id)
-                                return <KnowledgeLabelChip size="lg" name={kn?.name || '(missing)'} onClick={changeTarget} />
+                                return <KnowledgeLabelChip size="lg" name={kn?.name || '（已缺失）'} onClick={changeTarget} />
                               }
                               if (k === 'relationship') {
                                 const r = useProjectStore.getState().relationships?.find((x) => x.id === id)
-                                let label = '(missing)'
+                                let label = '（已缺失）'
                                 if (r) {
                                   if (r.title?.trim()) label = r.title.trim()
                                   else {
                                     const joins = (r.history?.participant_changes || []).filter((c) => c.action === 'join').map((c) => c.entity_id)
                                     const uniq  = Array.from(new Set(joins))
                                     const names = uniq.slice(0, 2).map((eid) => useEntitiesStore.getState().getEntityById(eid)?.name || '?')
-                                    label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + ${uniq.length - 2} more`
+                                    label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + 另有 ${uniq.length - 2} 个`
                                   }
                                 }
                                 return <RelationshipLabelChip size="lg" name={label} onClick={changeTarget} />
@@ -3640,7 +3660,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                               const e = useEntitiesStore.getState().getEntityById(id)
                               return e
                                 ? <EntityLabelChip size="lg" entity={e} onClick={changeTarget} />
-                                : <span className="text-[11px] text-zinc-500 italic">(missing)</span>
+                                : <span className="text-[11px] text-zinc-500 italic">（已缺失）</span>
                             })()
                           ) : (
                             <button
@@ -3648,7 +3668,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                               onClick={() => setEditingPerspectivePickerOpen((v) => !v)}
                               className={`w-full px-2 py-1 rounded border text-[11px] text-left transition-colors ${editingPerspectiveError === 'noTarget' ? 'border-red-500 text-red-300' : 'border-zinc-700 text-accent-400 hover:border-accent-500'}`}
                             >
-                              {editingPerspectivePickerOpen ? '× Close picker' : '+ Pick target…'}
+                              {editingPerspectivePickerOpen ? '× 关闭选择器' : '+ 选择对象…'}
                             </button>
                           )}
                           {editingPerspectivePickerOpen && !editingPerspective.perspective_target_id && (
@@ -3668,27 +3688,27 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           className={`w-full bg-zinc-800 border ${editingPerspectiveError === 'noDescription' ? 'border-red-500' : 'border-zinc-700'} rounded px-2 py-1 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 resize-y placeholder:italic placeholder:text-zinc-500`}
                           rows={3}
                           value={editingPerspective.description}
-                          placeholder="Description (the perspective)"
+                          placeholder="描述（具体的看法内容）"
                           onChange={(e) => { setEditingPerspective((p) => ({ ...p, description: e.target.value })); if (editingPerspectiveError === 'noDescription') setEditingPerspectiveError(null) }}
                         />
                         {editingPerspectiveError === 'noDescription' && (
-                          <p className="text-[9px] text-red-400 whitespace-nowrap">A perspective needs a description.</p>
+                          <p className="text-[9px] text-red-400 whitespace-nowrap">看法需要填写描述。</p>
                         )}
                         {editingPerspectiveError === 'noTarget' && (
-                          <p className="text-[9px] text-red-400 whitespace-nowrap">Pick a target for this perspective.</p>
+                          <p className="text-[9px] text-red-400 whitespace-nowrap">请为该看法选择一个对象。</p>
                         )}
                         <div className="flex gap-1.5">
                           <button
                             onClick={confirmEditPerspective}
                             className="flex-1 text-xs bg-accent-600 hover:bg-accent-500 text-white rounded px-2 py-1"
                           >
-                            Save
+                            保存
                           </button>
                           <button
                             onClick={cancelEditPerspective}
                             className="flex-1 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded px-2 py-1"
                           >
-                            Cancel
+                            取消
                           </button>
                         </div>
                       </div>
@@ -3706,16 +3726,16 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           perspective_target_kind: perspectiveEffectiveTargetKind,
                           perspective_target_id: perspectiveEffectiveTargetId,
                         })}
-                        title="Click to edit"
+                        title="点击编辑"
                       >
                         {perspectiveEffectiveDesc
                           ? <CollapsibleDescription text={perspectiveEffectiveDesc} />
-                          : <span className="text-zinc-500 italic whitespace-pre-wrap break-words">(no description)</span>}
+                          : <span className="text-zinc-500 italic whitespace-pre-wrap break-words">（无描述）</span>}
                       </div>
                     )
                   ) : (
                     <div className="text-xs text-zinc-500 italic">
-                      {attr.value || <em>no value</em>}
+                      {attr.value || <em>无值</em>}
                     </div>
                   )}
                 </div>
@@ -3786,18 +3806,18 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   <div key={ac.attribute.id} className="mb-2 border border-green-900/30 rounded p-1.5 space-y-1.5">
                     <div className="flex items-center gap-1">
                       <PerspectiveTypeBadge size={14} />
-                      <span className="text-[10px] text-zinc-400 uppercase tracking-wider flex-1">Perspective</span>
+                      <span className="text-[10px] text-zinc-400 uppercase tracking-wider flex-1">看法</span>
                       <ChangeBadge action="add" />
                       <button
                         onClick={dismiss}
                         className="text-[9px] text-zinc-600 hover:text-red-400"
-                        title="Remove this perspective"
+                        title="移除此看法"
                       >
                         ✕
                       </button>
                     </div>
                     <div>
-                      <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-0.5">Perspective on</div>
+                      <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-0.5">看法对象</div>
                       {draftId ? (
                         (() => {
                           const changeTarget = () => updateAddedAttr(ac.attribute.id, {
@@ -3806,18 +3826,18 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           })
                           if (draftKind === 'knowledge') {
                             const kn = useProjectStore.getState().knowledges?.find((x) => x.id === draftId)
-                            return <KnowledgeLabelChip size="lg" name={kn?.name || '(deleted target)'} onClick={changeTarget} />
+                            return <KnowledgeLabelChip size="lg" name={kn?.name || '（对象已删除）'} onClick={changeTarget} />
                           }
                           if (draftKind === 'relationship') {
                             const r = useProjectStore.getState().relationships?.find((x) => x.id === draftId)
-                            let label = '(deleted target)'
+                            let label = '（对象已删除）'
                             if (r) {
                               if (r.title?.trim()) label = r.title.trim()
                               else {
                                 const joins = (r.history?.participant_changes || []).filter((c) => c.action === 'join').map((c) => c.entity_id)
                                 const uniq  = Array.from(new Set(joins))
                                 const names = uniq.slice(0, 2).map((eid) => useEntitiesStore.getState().getEntityById(eid)?.name || '?')
-                                label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + ${uniq.length - 2} more`
+                                label = uniq.length <= 2 ? names.join(' ↔ ') : `${names.join(' ↔ ')} + 另有 ${uniq.length - 2} 个`
                               }
                             }
                             return <RelationshipLabelChip size="lg" name={label} onClick={changeTarget} />
@@ -3835,7 +3855,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                 onClick={changeTarget}
                                 className="px-2 py-1 rounded border border-amber-500/50 text-[11px] text-amber-300 hover:bg-amber-900/20 transition-colors"
                               >
-                                (deleted target) — click to rewire
+                                （对象已删除）— 点击重新关联
                               </button>
                             )
                         })()
@@ -3862,14 +3882,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           onClick={() => setDraftPerspectivePickerOpenId(ac.attribute.id)}
                           className="inline-flex items-center gap-1 pl-0.5 pr-1.5 py-0 rounded text-xs font-medium align-middle hover:brightness-125 cursor-pointer"
                           style={{ border: '1px solid #f59e0b66', backgroundColor: '#f59e0b18' }}
-                          title="No target picked — click to pick"
+                          title="未选择对象 — 点击选择"
                         >
                           <span
                             className="inline-flex items-center justify-center flex-shrink-0 text-amber-400"
                             style={{ width: 14, height: 14, fontSize: 14, lineHeight: 1 }}
                             aria-hidden="true"
                           >⚠</span>
-                          <span className="text-amber-300 truncate">No target</span>
+                          <span className="text-amber-300 truncate">未选择对象</span>
                         </button>
                       )}
                     </div>
@@ -3877,7 +3897,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-[11px] italic text-zinc-300 focus:outline-none focus:border-accent-500 resize-y placeholder:italic placeholder:text-zinc-500"
                       rows={3}
                       value={draftDesc}
-                      placeholder="Description (the perspective)"
+                      placeholder="描述（具体的看法内容）"
                       onChange={(e) => updateAddedAttr(ac.attribute.id, { description: e.target.value })}
                     />
                   </div>
@@ -3903,7 +3923,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   {isAddAttrRow && (
                     <span
                       {...attrReorder.gripProps(addReorderIdx)}
-                      title="Drag to reorder this attribute"
+                      title="拖拽以调整此属性顺序"
                       className="text-zinc-600 hover:text-zinc-300 cursor-grab active:cursor-grabbing flex-shrink-0 select-none leading-none"
                       style={{ fontSize: 11 }}
                     >⠿</span>
@@ -3912,7 +3932,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                     <input
                       className="flex-1 bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-xs text-zinc-300 focus:outline-none focus:border-accent-500 min-w-0"
                       value={ac.attribute.name}
-                      placeholder="Attribute name"
+                      placeholder="属性名称"
                       onChange={(e) => updateAddedAttr(ac.attribute.id, { name: e.target.value })}
                     />
                   ) : (
@@ -3927,7 +3947,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <MotivatorTypeBadge size={14} />
                     ) : (
                       <span className={`text-[9px] px-1 py-0.5 rounded flex-shrink-0 ${ATTR_TYPE_COLOURS[ac.attribute.attribute_type] || ''}`}>
-                        {ac.attribute.attribute_type}
+                        {ATTR_TYPE_DISPLAY_LABELS[ac.attribute.attribute_type] || ac.attribute.attribute_type}
                       </span>
                     )
                   )}
@@ -3956,7 +3976,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       }
                     }}
                     className="text-[9px] text-zinc-600 hover:text-red-400"
-                    title="Remove this addition"
+                    title="移除此新增项"
                   >
                     ✕
                   </button>
@@ -3967,7 +3987,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <ExpandableTextField
                         className="bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-accent-500"
                         value={ac.attribute.value || ''}
-                        placeholder="Value…"
+                        placeholder="值…"
                         extraProps={{
                           'data-ovum-teal-scarecrow':
                             (entity?.type === 'item'
@@ -3984,7 +4004,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         onChange={(e) => updateAddedAttr(ac.attribute.id, { value: e.target.value })}
                         className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-accent-500"
                       >
-                        <option value="">— select —</option>
+                        <option value="">— 选择 —</option>
                         {(presetLists.find((pl) => pl.id === ac.attribute.preset_list_id)?.values || []).map((v) => (
                           <option key={v} value={v}>{v}</option>
                         ))}
@@ -4010,7 +4030,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                               entityColour: effectiveState.colour,
                               profileImageRef: effectiveState.profile_image_ref,
                             })}
-                            title="Open in Media Preview Panel (click again to close)"
+                            title="在媒体预览面板中打开（再次点击关闭）"
                             className="flex-shrink-0 text-zinc-500 hover:text-accent-400 transition-colors"
                           >
                             <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -4075,14 +4095,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           setError={setEditingCMError}
                           onConfirm={confirmEditCM}
                           onCancel={cancelEditCM}
-                          confirmLabel="Save"
-                          headerLabel={ac.attribute.attribute_type === 'motivator' ? 'Edit Motivator' : 'Edit Circumstance'}
+                          confirmLabel="保存"
+                          headerLabel={ac.attribute.attribute_type === 'motivator' ? '编辑动机' : '编辑处境'}
                         />
                       ) : (
                         <div
                           className="flex items-start gap-2 text-xs cursor-pointer hover:bg-zinc-800/40 rounded px-1 -mx-1 transition-colors"
                           onClick={() => openEditCM(ac.attribute)}
-                          title="Click to edit"
+                          title="点击编辑"
                         >
                           <div className="flex flex-col items-center flex-shrink-0">
                             <IntensityBadge level={ac.attribute.intensity ?? null} size={20} />
@@ -4105,7 +4125,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <ExpandableTextField
                         className="bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-accent-500"
                         value={ac.attribute.value || ''}
-                        placeholder="Value…"
+                        placeholder="值…"
                         extraProps={{
                           'data-ovum-teal-scarecrow':
                             (entity?.type === 'item'
@@ -4122,7 +4142,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         onChange={(e) => updateAddedAttr(ac.attribute.id, { value: e.target.value })}
                         className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-accent-500"
                       >
-                        <option value="">— select —</option>
+                        <option value="">— 选择 —</option>
                         {(presetLists.find((pl) => pl.id === ac.attribute.preset_list_id)?.values || []).map((v) => (
                           <option key={v} value={v}>{v}</option>
                         ))}
@@ -4147,7 +4167,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                 entityColour: effectiveState.colour,
                                 profileImageRef: effectiveState.profile_image_ref,
                               })}
-                              title="Open in Media Preview Panel (click again to close)"
+                              title="在媒体预览面板中打开（再次点击关闭）"
                               className="flex-shrink-0 text-zinc-500 hover:text-accent-400 transition-colors"
                             >
                               <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -4157,7 +4177,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                             </button>
                           </>
                         ) : (
-                          <span className="text-xs text-zinc-600 italic">no media</span>
+                          <span className="text-xs text-zinc-600 italic">无媒体</span>
                         )}
                       </div>
                     )}
@@ -4189,14 +4209,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           setError={setEditingCMError}
                           onConfirm={confirmEditCM}
                           onCancel={cancelEditCM}
-                          confirmLabel="Save"
-                          headerLabel={ac.attribute.attribute_type === 'motivator' ? 'Edit Motivator' : 'Edit Circumstance'}
+                          confirmLabel="保存"
+                          headerLabel={ac.attribute.attribute_type === 'motivator' ? '编辑动机' : '编辑处境'}
                         />
                       ) : (
                         <div
                           className="flex items-start gap-2 text-xs cursor-pointer hover:bg-zinc-800/40 rounded px-1 -mx-1 transition-colors"
                           onClick={() => openEditCM(ac.attribute)}
-                          title="Click to edit"
+                          title="点击编辑"
                         >
                           <div className="flex flex-col items-center flex-shrink-0">
                             <IntensityBadge level={ac.attribute.intensity ?? null} size={20} />
@@ -4226,7 +4246,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       />
                     )}
                     {ac.attribute.attribute_type !== 'text' && ac.attribute.attribute_type !== 'preset' && ac.attribute.attribute_type !== 'file' && ac.attribute.attribute_type !== 'text_list' && ac.attribute.attribute_type !== 'entity_list' && ac.attribute.attribute_type !== 'circumstance' && ac.attribute.attribute_type !== 'motivator' && ac.attribute.attribute_type !== 'number' && (
-                      <div className="text-xs text-zinc-400">{ac.attribute.value || <em className="text-zinc-600">no value</em>}</div>
+                      <div className="text-xs text-zinc-400">{ac.attribute.value || <em className="text-zinc-600">无值</em>}</div>
                     )}
                   </>
                 )}
@@ -4259,7 +4279,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       <MotivatorTypeBadge size={14} />
                     ) : (
                       <span className={`text-[9px] px-1 py-0.5 rounded flex-shrink-0 ${ATTR_TYPE_COLOURS[ac.attribute.attribute_type] || ''}`}>
-                        {ac.attribute.attribute_type}
+                        {ATTR_TYPE_DISPLAY_LABELS[ac.attribute.attribute_type] || ac.attribute.attribute_type}
                       </span>
                     )}
                     <ChangeBadge action="remove" />
@@ -4276,12 +4296,12 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         }
                       })}
                       className="text-[9px] text-amber-500 hover:text-amber-300"
-                      title="Undo remove"
+                      title="撤销移除"
                     >
                       ↩
                     </button>
                   </div>
-                  <p className="text-[9px] text-red-400 italic">Will be removed on Save</p>
+                  <p className="text-[9px] text-red-400 italic">保存后将被移除</p>
                 </div>
               ))}
 
@@ -4303,19 +4323,19 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         <MotivatorTypeBadge size={14} />
                       ) : (
                         <span className={removedTypePillClass}>
-                          {removedAttr.attribute_type}
+                          {ATTR_TYPE_DISPLAY_LABELS[removedAttr.attribute_type] || removedAttr.attribute_type}
                         </span>
                       )}
                       <ChangeBadge action="remove" />
                       <button
                         onClick={() => undoAttrRemove(removedAttr.id)}
                         className="text-[9px] text-amber-500 hover:text-amber-300"
-                        title="Undo remove"
+                        title="撤销移除"
                       >
                         ↩
                       </button>
                     </div>
-                    <p className="text-[9px] text-red-400 italic">Removed at this point</p>
+                    <p className="text-[9px] text-red-400 italic">已在此处移除</p>
                   </div>
                 )
               })}
@@ -4349,14 +4369,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         <MotivatorTypeBadge size={14} />
                       ) : (
                         <span className={restoredTypePillClass}>
-                          {attr.attribute_type}
+                          {ATTR_TYPE_DISPLAY_LABELS[attr.attribute_type] || attr.attribute_type}
                         </span>
                       )}
                     </div>
                     <div className="text-xs text-zinc-400">{
                       attr.attribute_type === 'number'
-                        ? (restoredNumber != null ? formatNumberForChip(restoredNumber) : <em className="text-zinc-600">no value</em>)
-                        : (displayValue || <em className="text-zinc-600">no value</em>)
+                        ? (restoredNumber != null ? formatNumberForChip(restoredNumber) : <em className="text-zinc-600">无值</em>)
+                        : (displayValue || <em className="text-zinc-600">无值</em>)
                     }</div>
                   </div>
                 )
@@ -4401,7 +4421,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
               return (
                 <>
                   {entityRelIds.length === 0 ? (
-                    <p className="text-xs text-zinc-600 italic">No relationships at this point.</p>
+                    <p className="text-xs text-zinc-600 italic">此处暂无关系。</p>
                   ) : (
                     entityRelIds.map((rid) => {
                       const rel = allRelationships.find((r) => r.id === rid)
@@ -4423,7 +4443,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                           <div className="absolute top-0.5 right-1 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
                               className="px-1.5 py-0.5 text-zinc-500 hover:text-accent-400 text-[10px] bg-zinc-800/90 rounded"
-                              title="Open relationship detail"
+                              title="打开关系详情"
                               onClick={(e) => { e.stopPropagation(); tryProceed(() => openRelationshipDetail(rid, nodeId)) }}
                             >→</button>
                           </div>
@@ -4431,13 +4451,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                             <div className="px-2 pb-1.5 space-y-0.5">
                               {myPt?.alias_override && (
                                 <div className="flex items-center gap-1 text-[10px]">
-                                  <span className="text-zinc-600 w-12 flex-shrink-0">alias:</span>
+                                  <span className="text-zinc-600 w-12 flex-shrink-0">别名：</span>
                                   <span className="text-zinc-400 italic">{myPt.alias_override}</span>
                                 </div>
                               )}
                               {myRole?.value && (
                                 <div className="flex items-center gap-1 text-[10px]">
-                                  <span className="text-zinc-600 w-12 flex-shrink-0">role:</span>
+                                  <span className="text-zinc-600 w-12 flex-shrink-0">职责：</span>
                                   <span className="text-zinc-400">{myRole.value}</span>
                                 </div>
                               )}
@@ -4496,20 +4516,20 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                 .filter(Boolean)
 
               function getRelLabel(rel) {
-                if (!rel) return 'Unknown'
+                if (!rel) return '未知'
                 if (rel.name) return rel.name
                 if (rel.membership_of) {
                   const parent = allEntities.find((e) => e.id === rel.membership_of)
-                  return rel.hierarchy?.enabled ? `${parent?.name || 'Unknown'} hierarchy` : `${parent?.name || 'Unknown'} Members`
+                  return rel.hierarchy?.enabled ? `${parent?.name || '未知'}层级` : `${parent?.name || '未知'}成员`
                 }
                 const pts = Array.from(new Set(
                   (rel.history?.participant_changes || [])
                     .filter((c) => c.action === 'join')
                     .map((c) => c.entity_id)
                 )).map((eid) => ({ entity_id: eid }))
-                if (pts.length === 0) return 'New relationship'
-                const names = pts.slice(0, 2).map((p) => allEntities.find((e) => e.id === p.entity_id)?.name || 'Unknown')
-                return pts.length > 2 ? `${names.join(' + ')} + ${pts.length - 2} more` : names.join(' + ')
+                if (pts.length === 0) return '新建关系'
+                const names = pts.slice(0, 2).map((p) => allEntities.find((e) => e.id === p.entity_id)?.name || '未知')
+                return pts.length > 2 ? `${names.join(' + ')} + 另有 ${pts.length - 2} 个` : names.join(' + ')
               }
 
               return (
@@ -4517,7 +4537,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   {membershipRelIds.length > 0 && (
                     <div className="border border-zinc-600/50 rounded p-2 mb-3 bg-zinc-800/30">
                       <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5 font-semibold">
-                        {entity?.type === 'faction' ? 'Membership' : 'Contains'}
+                        {entity?.type === 'faction' ? '成员关系' : '包含内容'}
                       </div>
                       {membershipRelIds.map((rid) => {
                         const rel = allRelationships.find((r) => r.id === rid)
@@ -4555,7 +4575,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                 className="w-full text-[9px] text-accent-400/70 hover:text-accent-300 py-1 border border-dashed border-zinc-700 hover:border-zinc-500 rounded transition-colors"
                                 onClick={() => setShowAddMember(true)}
                               >
-                                + Add Member
+                                + 添加成员
                               </button>
                             ) : (
                               <EntityPickerPopover
@@ -4572,7 +4592,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                   )}
 
                   {regularRelIds.length === 0 && membershipRelIds.length === 0 && (
-                    <p className="text-xs text-zinc-600 italic mb-2">No relationships at this point.</p>
+                    <p className="text-xs text-zinc-600 italic mb-2">此处暂无关系。</p>
                   )}
                   {regularRelIds.map((rid) => {
                     const rel = allRelationships.find((r) => r.id === rid)
@@ -4615,7 +4635,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                 onChange={(e) => setRelNameVal(e.target.value)}
                                 onBlur={() => { setRelationshipName(rid, relNameVal.trim() || null, isOrigin ? null : nodeId); setEditingRelNameId(null) }}
                                 onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setEditingRelNameId(null) }}
-                                placeholder="Name this relationship…"
+                                placeholder="为此关系命名…"
                               />
                             ) : (() => {
                               const pts = Array.from(new Set(
@@ -4627,7 +4647,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                 <button
                                   className="flex-1 min-w-0 text-left text-[11px] font-medium text-zinc-200 hover:text-zinc-100 cursor-text"
                                   onClick={(e) => { e.stopPropagation(); setRelNameVal(rel.name || ''); setEditingRelNameId(rid) }}
-                                  title="Click to rename"
+                                  title="点击重命名"
                                 >
                                   {rel.name && pts.length > 0
                                     ? (
@@ -4644,13 +4664,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                 </button>
                               )
                             })()}
-                            {!isRelActive && <span className="text-[9px] text-red-400/70 bg-red-900/20 px-1 py-px rounded flex-shrink-0">ended</span>}
-                            {hasHierarchy && <span className="text-[9px] text-amber-400/70 bg-amber-900/20 px-1 py-px rounded flex-shrink-0">hierarchy</span>}
-                            {isMembership && !hasHierarchy && <span className="text-[9px] text-violet-400/70 bg-violet-900/20 px-1 py-px rounded flex-shrink-0">members</span>}
+                            {!isRelActive && <span className="text-[9px] text-red-400/70 bg-red-900/20 px-1 py-px rounded flex-shrink-0">已结束</span>}
+                            {hasHierarchy && <span className="text-[9px] text-amber-400/70 bg-amber-900/20 px-1 py-px rounded flex-shrink-0">层级</span>}
+                            {isMembership && !hasHierarchy && <span className="text-[9px] text-violet-400/70 bg-violet-900/20 px-1 py-px rounded flex-shrink-0">成员</span>}
                             <button
                               type="button"
                               className="flex-shrink-0 inline-flex items-center justify-center p-1 rounded border border-violet-400/25 bg-violet-900/15 hover:bg-violet-900/35 hover:border-violet-400/45 focus:outline-none transition-colors"
-                              title="Open relationship detail"
+                              title="打开关系详情"
                               onClick={(e) => { e.stopPropagation(); tryProceed(() => openRelationshipDetail(rid, isOrigin ? null : nodeId)) }}
                             >
                               <RelationshipIcon size={13} />
@@ -4680,7 +4700,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                     key={p.entity_id}
                                     type="button"
                                     className="p-0 bg-transparent border-0 inline-flex hover:opacity-75 focus:outline-none transition-opacity"
-                                    title={`View ${pEnt.name}'s relationships`}
+                                    title={`查看 ${pEnt.name} 的关系`}
                                     onClick={(e) => {
                                       e.stopPropagation()
                                       const targetChain = getEntityNarrativeChain(p.entity_id, nodes, edges)
@@ -4704,13 +4724,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                             <>
                               {myPt?.alias_override && (
                                 <div className="flex items-center gap-1 text-[10px]">
-                                  <span className="text-zinc-600 w-16 flex-shrink-0">alias:</span>
+                                  <span className="text-zinc-600 w-16 flex-shrink-0">别名：</span>
                                   <span className="text-zinc-400 italic">{myPt.alias_override}</span>
                                 </div>
                               )}
                               {myRole?.value && (
                                 <div className="flex items-center gap-1 text-[10px]">
-                                  <span className="text-zinc-600 w-16 flex-shrink-0">role:</span>
+                                  <span className="text-zinc-600 w-16 flex-shrink-0">职责：</span>
                                   <span className="text-zinc-400">{myRole.value}</span>
                                 </div>
                               )}
@@ -4724,14 +4744,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                 <div className="space-y-1 pt-0.5">
                                   <div className="flex flex-col gap-0.5">
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[9px] text-zinc-600 uppercase tracking-wider">Perception</span>
+                                      <span className="text-[9px] text-zinc-600 uppercase tracking-wider">观感</span>
                                       {fieldOverrides.perception && (
                                         <>
                                           <span className="text-[9px] text-amber-400 font-semibold leading-none">✱</span>
                                           <button
                                             className="text-[8px] text-zinc-500 hover:text-red-400 leading-none"
                                             onClick={() => { removeRelationshipChange(rid, { type: 'perception', entity_id: entityId }, nodeId); cancelRelDraft(rid) }}
-                                            title="Revert this change"
+                                            title="撤销此变更"
                                           >✕</button>
                                         </>
                                       )}
@@ -4741,46 +4761,46 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                       rows={2}
                                       value={relDraft[rid].perception}
                                       onChange={(e) => updateRelDraftField(rid, 'perception', e.target.value)}
-                                      placeholder="How this entity sees the relationship…"
+                                      placeholder="该实体如何看待此关系…"
                                     />
                                   </div>
                                   <div className="flex flex-col gap-0.5">
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[9px] text-zinc-600 uppercase tracking-wider">Alias</span>
+                                      <span className="text-[9px] text-zinc-600 uppercase tracking-wider">别名</span>
                                       {fieldOverrides.alias && (
                                         <>
                                           <span className="text-[9px] text-amber-400 font-semibold leading-none">✱</span>
                                           <button
                                             className="text-[8px] text-zinc-500 hover:text-red-400 leading-none"
                                             onClick={() => { removeRelationshipChange(rid, { type: 'alias', entity_id: entityId }, nodeId); cancelRelDraft(rid) }}
-                                            title="Revert this change"
+                                            title="撤销此变更"
                                           >✕</button>
                                         </>
                                       )}
                                     </div>
                                     {entityAliases.length === 0 ? (
-                                      <span className="text-[10px] text-zinc-700 italic px-0.5 py-0.5">No aliases defined</span>
+                                      <span className="text-[10px] text-zinc-700 italic px-0.5 py-0.5">未定义别名</span>
                                     ) : (
                                       <select
                                         className="text-[10px] bg-zinc-800 border border-zinc-600 focus:border-violet-400 rounded px-1 py-0.5 focus:outline-none text-zinc-200"
                                         value={relDraft[rid].alias || ''}
                                         onChange={(e) => updateRelDraftField(rid, 'alias', e.target.value)}
                                       >
-                                        <option value="">None</option>
+                                        <option value="">无</option>
                                         {entityAliases.map((a) => <option key={a} value={a}>{a}</option>)}
                                       </select>
                                     )}
                                   </div>
                                   <div className="flex flex-col gap-0.5">
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[9px] text-zinc-600 uppercase tracking-wider">Role</span>
+                                      <span className="text-[9px] text-zinc-600 uppercase tracking-wider">职责</span>
                                       {fieldOverrides.role && (
                                         <>
                                           <span className="text-[9px] text-amber-400 font-semibold leading-none">✱</span>
                                           <button
                                             className="text-[8px] text-zinc-500 hover:text-red-400 leading-none"
                                             onClick={() => { removeRelationshipChange(rid, { type: 'role', entity_id: entityId }, nodeId); cancelRelDraft(rid) }}
-                                            title="Revert this change"
+                                            title="撤销此变更"
                                           >✕</button>
                                         </>
                                       )}
@@ -4788,15 +4808,15 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                         <button
                                           className="ml-auto text-[8px] text-zinc-600 hover:text-zinc-400 leading-none"
                                           onClick={() => updateRelDraftField(rid, 'role', { value: relDraft[rid].role?.value || '', preset_list_id: null })}
-                                          title="Switch to free-form text"
-                                        >free-form</button>
+                                          title="切换为自由文本"
+                                        >自由文本</button>
                                       ) : (
                                         <button
                                           ref={(el) => { relRoleAnchorRefs.current[rid] = el }}
                                           className="ml-auto text-[8px] text-zinc-600 hover:text-zinc-400 leading-none"
                                           onClick={() => setRelRolePickerOpenId(rid)}
-                                          title="Choose a preset list"
-                                        >preset</button>
+                                          title="选择预设列表"
+                                        >预设</button>
                                       )}
                                     </div>
                                     {relDraft[rid].role?.preset_list_id ? (
@@ -4805,13 +4825,13 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                           ref={(el) => { relRoleAnchorRefs.current[rid] = el }}
                                           onClick={() => setRelRolePickerOpenId(rid)}
                                           className="text-[10px] bg-zinc-800 border border-zinc-600 hover:border-zinc-400 rounded px-1 py-0.5 text-left w-full focus:outline-none"
-                                          title="Change preset list"
+                                          title="更换预设列表"
                                         >
                                           {(() => {
                                             const list = presetLists.find((l) => l.id === relDraft[rid].role.preset_list_id)
                                             return list
                                               ? <span className="text-zinc-400 italic">{list.name}</span>
-                                              : <span className="text-zinc-500 italic">list not found</span>
+                                              : <span className="text-zinc-500 italic">未找到列表</span>
                                           })()}
                                         </button>
                                         {(() => {
@@ -4823,7 +4843,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                               value={relDraft[rid].role?.value || ''}
                                               onChange={(e) => updateRelDraftField(rid, 'role', { ...relDraft[rid].role, value: e.target.value })}
                                             >
-                                              <option value="">— select value —</option>
+                                              <option value="">— 选择值 —</option>
                                               {(list.values || []).map((v) => <option key={v} value={v}>{v}</option>)}
                                             </select>
                                           )
@@ -4834,7 +4854,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                         className="text-[10px] bg-zinc-800 border border-zinc-600 focus:border-violet-400 rounded px-1 py-0.5 focus:outline-none text-zinc-200 w-full"
                                         value={relDraft[rid].role?.value || ''}
                                         onChange={(e) => updateRelDraftField(rid, 'role', { value: e.target.value, preset_list_id: null })}
-                                        placeholder="Role in this relationship…"
+                                        placeholder="在此关系中的职责…"
                                       />
                                     )}
                                     <PresetListPicker
@@ -4849,7 +4869,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                     {myPt && (
                                       <button
                                         className="text-[9px] text-zinc-600 hover:text-amber-400 px-1.5 py-0.5 rounded hover:bg-zinc-700/40 transition-colors"
-                                        title="Remove this entity from the relationship from this scene forward"
+                                        title="从此场景起将该实体移出此关系"
                                         onClick={async (e) => { e.stopPropagation()
                                           const getEntityFromAll = (id) => allEntities.find((ent) => ent.id === id)
                                           const entityMap = new Map(allEntities.map((ent) => [ent.id, ent]))
@@ -4857,7 +4877,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                             ? { ...entity, name: effectiveState?.name || entity.name, colour: effectiveState?.colour || entity.colour }
                                             : null
                                           const ok = await confirm({
-                                            title: 'Leave relationship',
+                                            title: '退出关系',
                                             message: buildLeaveRelationshipMessage({
                                               entity: displayEntity,
                                               aliasOverride: myPt?.alias_override || null,
@@ -4867,15 +4887,15 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                               nodes,
                                               entityMap,
                                             }),
-                                            buttons: [{ label: 'Leave', value: 'remove', style: 'danger' }, { label: 'Cancel', value: 'cancel', style: 'default' }],
+                                            buttons: [{ label: '退出', value: 'remove', style: 'danger' }, { label: '取消', value: 'cancel', style: 'default' }],
                                           })
                                           if (ok === 'remove') removeParticipantInChip(rid, entityId, nodeId)
                                         }}
-                                      >Leave</button>
+                                      >退出</button>
                                     )}
                                     <button
                                       className="text-[9px] text-zinc-600 hover:text-red-400 px-1.5 py-0.5 rounded hover:bg-zinc-700/40 transition-colors"
-                                      title={isRelCreationNode ? 'Delete the entire relationship from the story' : 'End this relationship at this scene'}
+                                      title={isRelCreationNode ? '从整个故事中删除此关系' : '在此场景结束此关系'}
                                       onClick={async (e) => { e.stopPropagation();
                                         const getEntityFromAll = (id) => allEntities.find((ent) => ent.id === id)
                                         const entityMap = new Map(allEntities.map((ent) => [ent.id, ent]))
@@ -4887,14 +4907,14 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                         }
                                         if (isRelCreationNode) {
                                           const ok = await confirm({
-                                            title: 'Delete relationship',
+                                            title: '删除关系',
                                             message: buildDeleteRelationshipMessage({ rel, getEntity: getEntityFromAll, resolveName: resolveNameAtScene }),
-                                            buttons: [{ label: 'Delete', value: 'delete', style: 'danger' }, { label: 'Cancel', value: 'cancel', style: 'default' }],
+                                            buttons: [{ label: '删除', value: 'delete', style: 'danger' }, { label: '取消', value: 'cancel', style: 'default' }],
                                           })
                                           if (ok === 'delete') deleteObjectInChip('relationship', rid)
                                         } else {
                                           const ok = await confirm({
-                                            title: 'End relationship',
+                                            title: '结束关系',
                                             message: buildEndRelationshipMessage({
                                               rel,
                                               getEntity: getEntityFromAll,
@@ -4903,21 +4923,21 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                               entityMap,
                                               resolveName: resolveNameAtScene,
                                             }),
-                                            buttons: [{ label: 'End here', value: 'end', style: 'danger' }, { label: 'Cancel', value: 'cancel', style: 'default' }],
+                                            buttons: [{ label: '在此结束', value: 'end', style: 'danger' }, { label: '取消', value: 'cancel', style: 'default' }],
                                           })
                                           if (ok === 'end') recordRelationshipChange(rid, { type: 'existence', data: { action: 'deactivate', node_id: nodeId } })
                                         }
                                       }}
-                                    >{isRelCreationNode ? 'Delete rel.' : 'End here'}</button>
+                                    >{isRelCreationNode ? '删除关系' : '在此结束'}</button>
                                     <div className="flex items-center gap-1.5 ml-auto">
                                       <button
                                         className="text-[9px] text-zinc-500 hover:text-zinc-300 px-1.5 py-0.5 rounded"
                                         onClick={() => cancelRelDraft(rid)}
-                                      >Cancel</button>
+                                      >取消</button>
                                       <button
                                         className="text-[9px] px-2 py-0.5 rounded bg-accent-500 hover:bg-accent-400 text-zinc-900 font-medium"
                                         onClick={() => saveRelDraft(rid, storedPerception, myRole, myPt?.alias_override || '')}
-                                      >Save</button>
+                                      >保存</button>
                                     </div>
                                   </div>
                                 </div>
@@ -4927,24 +4947,24 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                   onClick={() => openRelDraft(rid, storedPerception, myRole, myPt?.alias_override || '')}
                                 >
                                   <div className="flex items-start gap-1 text-[10px]">
-                                    <span className="text-zinc-600 w-16 flex-shrink-0 pt-px">perception:</span>
+                                    <span className="text-zinc-600 w-16 flex-shrink-0 pt-px">观感：</span>
                                     {storedPerception
                                       ? <span className="text-zinc-400 italic line-clamp-2">"{storedPerception}"</span>
-                                      : <span className="text-zinc-700 italic">add perception…</span>
+                                      : <span className="text-zinc-700 italic">添加观感…</span>
                                     }
                                   </div>
                                   <div className="flex items-center gap-1 text-[10px]">
-                                    <span className="text-zinc-600 w-16 flex-shrink-0">role:</span>
+                                    <span className="text-zinc-600 w-16 flex-shrink-0">职责：</span>
                                     {myRole?.value
                                       ? <span className="text-zinc-400">{myRole.value}</span>
-                                      : <span className="text-zinc-700 italic">add role…</span>
+                                      : <span className="text-zinc-700 italic">添加职责…</span>
                                     }
                                   </div>
                                   <div className="flex items-center gap-1 text-[10px]">
-                                    <span className="text-zinc-600 w-16 flex-shrink-0">alias:</span>
+                                    <span className="text-zinc-600 w-16 flex-shrink-0">别名：</span>
                                     {myPt?.alias_override
                                       ? <span className="text-zinc-400 italic">{myPt.alias_override}</span>
-                                      : <span className="text-zinc-700 italic">add alias…</span>
+                                      : <span className="text-zinc-700 italic">添加别名…</span>
                                     }
                                   </div>
                                 </div>
@@ -4969,7 +4989,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                       onClick={() => setShowCreateRel(true)}
                       className="w-full text-[9px] text-accent-400/70 hover:text-accent-300 py-1 border border-dashed border-zinc-700 hover:border-zinc-500 rounded transition-colors mt-1"
                     >
-                      + Add Relationship
+                      + 添加关系
                     </button>
                   )}
                   {showCreateRel && (() => {
@@ -5018,7 +5038,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         <input
                           autoFocus
                           className="w-full bg-zinc-800 border border-zinc-600 rounded px-2 py-0.5 text-xs text-zinc-300 focus:outline-none focus:border-accent-500 placeholder:text-zinc-600"
-                          placeholder="Relationship name (optional)…"
+                          placeholder="关系名称（可选）…"
                           value={newRelName}
                           onChange={(e) => setNewRelName(e.target.value)}
                         />
@@ -5032,7 +5052,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                   <button
                                     className="text-zinc-500 hover:text-red-400"
                                     onClick={() => setNewRelSelectedPartnerIds((ids) => ids.filter((id) => id !== p.id))}
-                                    title="Remove from selection"
+                                    title="从选择中移除"
                                   >×</button>
                                 </span>
                               )
@@ -5041,7 +5061,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                         )}
                         <input
                           className="w-full bg-zinc-800 border border-zinc-600 rounded px-2 py-0.5 text-xs text-zinc-300 focus:outline-none focus:border-accent-500 placeholder:text-zinc-600"
-                          placeholder="Filter entities…"
+                          placeholder="筛选实体…"
                           value={newRelPartnerSearch}
                           onChange={(e) => setNewRelPartnerSearch(e.target.value)}
                         />
@@ -5067,26 +5087,26 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
                                   return assetName ? <ImageHoverPreview src={`/api/project/assets/${assetName}`} borderColour={colour} size={80}>{chip}</ImageHoverPreview> : chip
                                 })()}
                                 <span className="truncate">{e.name}</span>
-                                <span className="text-zinc-600 ml-auto">{e.type}</span>
+                                <span className="text-zinc-600 ml-auto">{ENTITY_TYPE_LABELS[e.type] || e.type}</span>
                               </button>
                             ))}
                           </div>
                         ) : (
-                          <p className="text-[9px] text-zinc-600 italic px-1">No matching entities</p>
+                          <p className="text-[9px] text-zinc-600 italic px-1">无匹配实体</p>
                         )}
                         <div className="flex gap-2 justify-end">
-                          <button className="text-xs text-zinc-400 hover:text-zinc-200" onClick={closePicker}>Cancel</button>
+                          <button className="text-xs text-zinc-400 hover:text-zinc-200" onClick={closePicker}>取消</button>
                           <button
                             className="text-xs px-2 py-0.5 rounded bg-accent-700/30 border border-accent-700/50 text-accent-300 hover:bg-accent-700/50 disabled:opacity-40 disabled:cursor-not-allowed"
                             disabled={newRelSelectedPartnerIds.length === 0}
                             onClick={handleCreate}
-                          >Create</button>
+                          >创建</button>
                         </div>
                       </div>
                     )
                   })()}
                   {!isOrigin && (
-                    <p className="text-[10px] text-zinc-700 italic mt-2">Wire entity chips on the canvas to link participants at a scene.</p>
+                    <p className="text-[10px] text-zinc-700 italic mt-2">在画布上连接实体卡，即可在场景中关联参与者。</p>
                   )}
                 </>
               )
@@ -5129,7 +5149,7 @@ function EntityDetailView({ anchorKind = 'chip', subTab, setSubTab, showAddAttr,
               }
               const label = rel.name || (pts.length > 0
                 ? participantsFallbackLabel(pts, (id) => allEntities.find((e) => e.id === id), 2, rel, resolveNameHere)
-                : 'Relationship')
+                : '关系')
               return (
                 <>
                   <div className="text-xs text-zinc-300 font-medium mb-3 truncate">{label}</div>

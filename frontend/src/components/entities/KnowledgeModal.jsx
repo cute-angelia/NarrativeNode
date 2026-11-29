@@ -66,7 +66,7 @@ export default function KnowledgeModal() {
 
   async function handleCreate() {
     const trimmed = form.name.trim()
-    if (!trimmed) { setError('Name is required.'); return }
+    if (!trimmed) { setError('请输入名称。'); return }
     // Duplicate-name guard: prompt before creating a second Knowledge
     // whose origin name matches an existing one. Compares against each
     // Knowledge's baseline `name` (its origin value) — chain-renamed
@@ -76,11 +76,11 @@ export default function KnowledgeModal() {
     const collision = (allKnowledges || []).some((k) => (k?.name || '').trim().toLowerCase() === lower)
     if (collision) {
       const choice = await confirm({
-        title: 'Knowledge name already exists',
-        message: `Another Knowledge named "${trimmed}" already exists. Create a second one with the same name?`,
+        title: '知识名称已存在',
+        message: `已存在名为“${trimmed}”的知识。是否仍要创建一个同名知识？`,
         buttons: [
-          { label: 'Cancel', value: 'cancel', style: 'secondary' },
-          { label: 'Create anyway', value: 'create', style: 'primary' },
+          { label: '取消', value: 'cancel', style: 'secondary' },
+          { label: '仍然创建', value: 'create', style: 'primary' },
         ],
         cancelValue: 'cancel',
       })
@@ -120,7 +120,7 @@ export default function KnowledgeModal() {
       }
       closeKnowledgeModal()
     } catch {
-      setError('Failed to create knowledge.')
+      setError('创建知识失败。')
     } finally {
       setSaving(false)
     }
@@ -131,7 +131,7 @@ export default function KnowledgeModal() {
       <div data-help-region="knowledge-modal:modal" className="bg-zinc-800 border border-zinc-600 rounded-lg shadow-2xl w-[480px] max-h-[85vh] flex flex-col">
         {/* Header */}
         <div data-help-region="knowledge-modal:header" className="flex items-center justify-between px-4 py-3 border-b border-zinc-700 flex-shrink-0">
-          <h2 className="text-sm font-semibold text-zinc-100">New Knowledge</h2>
+          <h2 className="text-sm font-semibold text-zinc-100">新建知识</h2>
           <button onClick={closeKnowledgeModal} className="text-zinc-400 hover:text-zinc-200">✕</button>
         </div>
 
@@ -167,7 +167,7 @@ export default function KnowledgeModal() {
                   nodeId={ev.node_id}
                   nodes={projectNodes}
                   entityMap={entityMap}
-                  fieldLabel={display.fieldLabel || 'Change'}
+                  fieldLabel={display.fieldLabel || '变更'}
                   action={display.action || 'modify'}
                   oldValue={display.oldValue}
                   newValue={display.newValue}
@@ -184,19 +184,19 @@ export default function KnowledgeModal() {
           )}
 
           <div data-help-region="knowledge-modal:name">
-            <label className="block text-xs text-zinc-400 mb-1">Name</label>
+            <label className="block text-xs text-zinc-400 mb-1">名称</label>
             <input
               autoFocus
               value={form.name}
               onChange={(e) => patch({ name: e.target.value })}
               onKeyDown={(e) => { e.stopPropagation() }}
-              placeholder="Knowledge name..."
+              placeholder="知识名称…"
               className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
             />
           </div>
 
           <div data-help-region="knowledge-modal:colour">
-            <label className="block text-xs text-zinc-400 mb-1">Colour</label>
+            <label className="block text-xs text-zinc-400 mb-1">颜色</label>
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -204,7 +204,7 @@ export default function KnowledgeModal() {
                 onClick={() => setColourPickerOpen((o) => !o)}
                 className="w-10 h-8 rounded border border-zinc-600 cursor-pointer flex-shrink-0"
                 style={{ background: form.colour }}
-                aria-label={`Colour: ${form.colour}. Click to open picker.`}
+                aria-label={`颜色：${form.colour}。点击打开选择器。`}
               />
               <EntityColorPicker
                 value={form.colour}
@@ -224,11 +224,11 @@ export default function KnowledgeModal() {
           </div>
 
           <div data-help-region="knowledge-modal:description">
-            <label className="block text-xs text-zinc-400 mb-1">Description</label>
+            <label className="block text-xs text-zinc-400 mb-1">描述</label>
             <textarea
               value={form.description}
               onChange={(e) => patch({ description: e.target.value })}
-              placeholder="Brief description..."
+              placeholder="简要描述…"
               rows={3}
               className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 resize-none"
             />
@@ -241,7 +241,7 @@ export default function KnowledgeModal() {
               surface="knowledge"
               scale={form.awareness_scale === 'binary' ? SCALE_BINARY : SCALE_ALIAS}
               parentEntityId={null}
-              context={{ parentName: form.name?.trim() || 'this knowledge' }}
+              context={{ parentName: form.name?.trim() || '该知识' }}
             />
             {/* Phase 1.21c — precision toggle. Only visible when tracking
                 is on (form.awareness != null). The 4-level "full" scale
@@ -251,7 +251,7 @@ export default function KnowledgeModal() {
                 simpler secrets. Default: full. */}
             {form.awareness != null && (
               <div data-help-region="knowledge-modal:precision" className="flex items-center gap-2 text-[11px] pl-1">
-                <span className="text-zinc-400">Precision:</span>
+                <span className="text-zinc-400">精度：</span>
                 <div className="inline-flex rounded border border-zinc-700 overflow-hidden">
                   <button
                     type="button"
@@ -261,7 +261,7 @@ export default function KnowledgeModal() {
                         ? 'bg-accent-500/30 text-accent-300'
                         : 'text-zinc-400 hover:bg-zinc-800'
                     }`}
-                  >Full (4 levels)</button>
+                  >完整（4 个等级）</button>
                   <button
                     type="button"
                     onClick={() => patch({ awareness_scale: 'binary' })}
@@ -270,7 +270,7 @@ export default function KnowledgeModal() {
                         ? 'bg-accent-500/30 text-accent-300'
                         : 'text-zinc-400 hover:bg-zinc-800'
                     }`}
-                  >Binary (2 levels)</button>
+                  >二元（2 个等级）</button>
                 </div>
               </div>
             )}
@@ -283,14 +283,14 @@ export default function KnowledgeModal() {
             onClick={closeKnowledgeModal}
             className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100"
           >
-            Cancel
+            取消
           </button>
           <button
             onClick={handleCreate}
             disabled={saving}
             className="px-4 py-1.5 text-sm bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-50"
           >
-            {saving ? 'Creating...' : 'Create'}
+            {saving ? '创建中…' : '创建'}
           </button>
         </div>
       </div>

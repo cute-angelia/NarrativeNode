@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useEntitiesStore } from '../../store/entitiesStore'
 import { useProjectStore } from '../../store/projectStore'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_LABELS, ENTITY_TYPE_PLURAL_LABELS } from '../../utils/zhLabels'
 import { EntityAvatar, KnowledgeIcon, KNOWLEDGE_COLOUR, RelationshipIcon } from '../ui/IdentityBadges'
 
 /**
@@ -46,15 +47,21 @@ import { EntityAvatar, KnowledgeIcon, KNOWLEDGE_COLOUR, RelationshipIcon } from 
 //     visual identity readable regardless of the tab's active /
 //     inactive text colour.
 const TARGET_KINDS = [
-  { key: 'all',          renderIcon: () => '⊕',                  label: 'All target kinds' },
-  { key: 'character',    renderIcon: () => TYPE_ICONS.character, label: 'Characters' },
-  { key: 'location',     renderIcon: () => TYPE_ICONS.location,  label: 'Locations' },
-  { key: 'item',         renderIcon: () => TYPE_ICONS.item,      label: 'Items' },
-  { key: 'faction',      renderIcon: () => TYPE_ICONS.faction,   label: 'Factions' },
-  { key: 'custom',       renderIcon: () => TYPE_ICONS.custom,    label: 'Custom entities' },
-  { key: 'knowledge',    renderIcon: () => TYPE_ICONS.knowledge, label: 'Knowledge' },
-  { key: 'relationship', renderIcon: () => <RelationshipIcon size={15} />, label: 'Relationship' },
+  { key: 'all',          renderIcon: () => '⊕',                  label: '全部目标类型' },
+  { key: 'character',    renderIcon: () => TYPE_ICONS.character, label: ENTITY_TYPE_PLURAL_LABELS.character },
+  { key: 'location',     renderIcon: () => TYPE_ICONS.location,  label: ENTITY_TYPE_PLURAL_LABELS.location },
+  { key: 'item',         renderIcon: () => TYPE_ICONS.item,      label: ENTITY_TYPE_PLURAL_LABELS.item },
+  { key: 'faction',      renderIcon: () => TYPE_ICONS.faction,   label: ENTITY_TYPE_PLURAL_LABELS.faction },
+  { key: 'custom',       renderIcon: () => TYPE_ICONS.custom,    label: ENTITY_TYPE_PLURAL_LABELS.custom },
+  { key: 'knowledge',    renderIcon: () => TYPE_ICONS.knowledge, label: ENTITY_TYPE_PLURAL_LABELS.knowledge },
+  { key: 'relationship', renderIcon: () => <RelationshipIcon size={15} />, label: ENTITY_TYPE_PLURAL_LABELS.relationship },
 ]
+
+const KIND_LABELS = {
+  ...ENTITY_TYPE_LABELS,
+  knowledge: '知识',
+  relationship: '关系',
+}
 
 // Compute a display label for a relationship row. Uses `title` when
 // set; falls back to "<A> ↔ <B>" derived from the participants in
@@ -67,10 +74,10 @@ function relationshipLabel(rel, getEntity) {
     .filter((c) => c.action === 'join')
     .map((c) => c.entity_id)
   const uniq = Array.from(new Set(joinIds))
-  if (uniq.length === 0) return '(empty relationship)'
+  if (uniq.length === 0) return '(空关系)'
   const names = uniq.slice(0, 2).map((id) => getEntity(id)?.name || '?')
   if (uniq.length <= 2) return names.join(' ↔ ')
-  return `${names.join(' ↔ ')} + ${uniq.length - 2} more`
+  return `${names.join(' ↔ ')} + 另有 ${uniq.length - 2} 项`
 }
 
 export default function PerspectiveTargetPicker({ onPick, onClose }) {
@@ -98,17 +105,17 @@ export default function PerspectiveTargetPicker({ onPick, onClose }) {
 
     const out = []
     if (includeEntity('character'))
-      (characters || []).forEach((e) => out.push({ kind: 'character', id: e.id, name: e.name || '(unnamed)', entity: e }))
+      (characters || []).forEach((e) => out.push({ kind: 'character', id: e.id, name: e.name || '(未命名)', entity: e }))
     if (includeEntity('location'))
-      (locations || []).forEach((e) => out.push({ kind: 'location', id: e.id, name: e.name || '(unnamed)', entity: e }))
+      (locations || []).forEach((e) => out.push({ kind: 'location', id: e.id, name: e.name || '(未命名)', entity: e }))
     if (includeEntity('item'))
-      (items || []).forEach((e) => out.push({ kind: 'item', id: e.id, name: e.name || '(unnamed)', entity: e }))
+      (items || []).forEach((e) => out.push({ kind: 'item', id: e.id, name: e.name || '(未命名)', entity: e }))
     if (includeEntity('faction'))
-      (factions || []).forEach((e) => out.push({ kind: 'faction', id: e.id, name: e.name || '(unnamed)', entity: e }))
+      (factions || []).forEach((e) => out.push({ kind: 'faction', id: e.id, name: e.name || '(未命名)', entity: e }))
     if (includeEntity('custom'))
-      (customs || []).forEach((e) => out.push({ kind: 'custom', id: e.id, name: e.name || '(unnamed)', entity: e }))
+      (customs || []).forEach((e) => out.push({ kind: 'custom', id: e.id, name: e.name || '(未命名)', entity: e }))
     if (includeKnowledge)
-      (knowledges || []).forEach((k) => out.push({ kind: 'knowledge', id: k.id, name: k.name || '(unnamed)' }))
+      (knowledges || []).forEach((k) => out.push({ kind: 'knowledge', id: k.id, name: k.name || '(未命名)' }))
     if (includeRel)
       (relationships || []).forEach((r) => out.push({ kind: 'relationship', id: r.id, name: relationshipLabel(r, getEntityById) }))
 
@@ -158,12 +165,12 @@ export default function PerspectiveTargetPicker({ onPick, onClose }) {
           autoFocus
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search…"
+          placeholder="搜索…"
           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
         />
         <div className="max-h-40 overflow-y-auto space-y-0.5" data-help-region="perspective-target-picker:results">
           {rows.length === 0 && (
-            <p className="text-[10px] text-zinc-600 italic px-1">No matches.</p>
+            <p className="text-[10px] text-zinc-600 italic px-1">无匹配项。</p>
           )}
           {rows.map((row) => (
             <button
@@ -174,7 +181,7 @@ export default function PerspectiveTargetPicker({ onPick, onClose }) {
             >
               {renderRowIcon(row)}
               <span className="text-[10px] text-zinc-200 truncate flex-1">{row.name}</span>
-              <span className="text-[10px] text-zinc-500 flex-shrink-0 flex items-center" title={row.kind}>
+              <span className="text-[10px] text-zinc-500 flex-shrink-0 flex items-center" title={KIND_LABELS[row.kind] || row.kind}>
                 {row.kind === 'knowledge'
                   ? <KnowledgeIcon size={12} colour={KNOWLEDGE_COLOUR} />
                   : row.kind === 'relationship'
@@ -189,7 +196,7 @@ export default function PerspectiveTargetPicker({ onPick, onClose }) {
           onClick={onClose}
           className="w-full text-[9px] text-zinc-500 hover:text-zinc-300 text-center"
         >
-          Close picker
+          关闭选择器
         </button>
       </div>
     </div>

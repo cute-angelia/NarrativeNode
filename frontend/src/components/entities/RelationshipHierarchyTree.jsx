@@ -132,7 +132,7 @@ export default function RelationshipHierarchyTree({
     // depending on whether inline members are present).
     const dragSourceProps = {
       draggable: true,
-      title: 'Drag to reparent',
+      title: '拖拽调整父级',
       onDragStart: (e) => {
         dragIdRef.current = id
         setDragId(id)
@@ -197,7 +197,7 @@ export default function RelationshipHierarchyTree({
           <button
             className="w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-red-400 hover:bg-zinc-700 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0 text-[10px] rounded"
             onClick={(e) => { e.stopPropagation(); onDeleteNode(id) }}
-            title="Remove from hierarchy"
+            title="从层级中移除"
           >
             ×
           </button>
@@ -283,7 +283,7 @@ export default function RelationshipHierarchyTree({
           clearDragState()
         }}
       >
-        Drop here to move to top level
+        拖放至此以移至顶层
       </div>
 
       {(roots || []).map((root, i) => renderNode(root, 0, i === (roots || []).length - 1, []))}

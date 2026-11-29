@@ -124,7 +124,7 @@ export default function EntityListAttribute({
           {displayItems.map((refEntityId) => {
             const refEntity = allEntities.find((e) => e.id === refEntityId)
             const effective = refEntity ? computeEffectiveState(refEntity, nodes, edges, atNodeId || null) : null
-            const name = effective?.name ?? refEntity?.name ?? '(deleted entity)'
+            const name = effective?.name ?? refEntity?.name ?? '(已删除实体)'
             const colour = effective?.colour ?? refEntity?.colour ?? '#888888'
             const profileRef = effective?.profile_image_ref ?? refEntity?.profile_image_ref ?? null
             const assetName = profileRef ? profileRef.replace(/^assets\//, '') : null
@@ -174,7 +174,7 @@ export default function EntityListAttribute({
                   disabled={!refEntity || !onNavigate}
                   className={`text-[10px] truncate max-w-[120px] ${isPendingRemove ? 'text-zinc-500 line-through' : 'text-zinc-200'} ${refEntity && onNavigate ? 'hover:text-accent-300 cursor-pointer' : 'cursor-default'}`}
                   style={{ color: isPendingRemove ? undefined : colour }}
-                  title={refEntity ? `Navigate to ${name}` : 'Entity no longer exists'}
+                  title={refEntity ? `跳转至 ${name}` : '实体已不存在'}
                 >
                   {name}
                 </button>
@@ -184,14 +184,14 @@ export default function EntityListAttribute({
                       type="button"
                       onClick={() => onRemove?.(refEntityId)}
                       className="text-amber-500 hover:text-amber-300 leading-none text-[10px] ml-0.5"
-                      title="Undo remove"
+                      title="撤销移除"
                     >↩</button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => onRemove?.(refEntityId)}
                       className="text-zinc-500 hover:text-red-400 leading-none ml-0.5"
-                      title="Remove from list"
+                      title="从列表中移除"
                     >×</button>
                   )
                 )}
@@ -205,7 +205,7 @@ export default function EntityListAttribute({
         <div className="flex items-center gap-1">
           {displayItems.length === 0 && (
             <span className="text-[10px] text-zinc-600 italic flex-1">
-              Drop an entity here or use the picker →
+              将实体拖放至此，或使用选择器 →
             </span>
           )}
           <button
@@ -214,7 +214,7 @@ export default function EntityListAttribute({
             onClick={() => setShowPicker((v) => !v)}
             className="text-[10px] text-accent-400 hover:text-accent-300 px-1 py-0.5 ml-auto"
           >
-            {showPicker ? '× Close' : '+ Add entity…'}
+            {showPicker ? '× 关闭' : '+ 添加实体…'}
           </button>
         </div>
       )}
@@ -229,7 +229,7 @@ export default function EntityListAttribute({
       )}
 
       {displayItems.length === 0 && readOnly && (
-        <span className="text-xs text-zinc-600 italic">empty list</span>
+        <span className="text-xs text-zinc-600 italic">空列表</span>
       )}
     </div>
   )

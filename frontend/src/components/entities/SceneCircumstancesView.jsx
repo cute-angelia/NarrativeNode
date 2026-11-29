@@ -11,6 +11,8 @@ import CircumstanceMotivatorForm from './CircumstanceMotivatorForm'
 import { useAccentColor } from '../../utils/povConstants'
 import { orderedCMEntriesFromScene } from '../../utils/cmSubchipOrder'
 
+const INTENSITY_ZH_LABELS = ['微弱', '轻微', '中等', '强烈', '极强']
+
 /**
  * Phase 1.22e — Scene Detail Panel "Circumstances" sub-tab.
  *
@@ -179,11 +181,11 @@ export default function SceneCircumstancesView({ nodeId }) {
   }
   async function handleRemove(c) {
     const result = await confirm({
-      title: 'Remove circumstance',
-      message: `Remove "${c.name || c.description || '(unnamed)'}" from this scene?`,
+      title: '移除处境',
+      message: `确定从此场景中移除“${c.name || c.description || '（未命名）'}”吗？`,
       buttons: [
-        { label: 'Remove', value: 'remove', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'neutral' },
+        { label: '移除', value: 'remove', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'neutral' },
       ],
     })
     if (result === 'remove') removeSceneCircumstance(nodeId, c.id)
@@ -196,22 +198,22 @@ export default function SceneCircumstancesView({ nodeId }) {
     setDetailPanel('entityChip', nodeId, entityId, idx)
   }
 
-  if (!node) return <div className="p-3 text-xs text-zinc-600 italic">No scene selected.</div>
+  if (!node) return <div className="p-3 text-xs text-zinc-600 italic">未选中场景。</div>
 
   return (
     <div className="px-3 py-2 space-y-4 overflow-y-auto" data-help-region="detail-scene:circumstances_body">
       {/* ── At the scene level ──────────────────────────────── */}
       <section data-help-region="detail-scene:circumstances_scene_level">
         <div className="flex items-center justify-between gap-1 px-1 py-1 mb-1 border-b border-zinc-800">
-          <span className="text-[10px] uppercase tracking-wider text-zinc-400">At the scene level</span>
+          <span className="text-[10px] uppercase tracking-wider text-zinc-400">场景级</span>
           <button
             type="button"
             data-help-region="detail-scene:circumstances_add"
             onClick={() => { setShowAdd(true); resetNewForm() }}
             className="flex items-center gap-0.5 px-1.5 h-5 rounded border text-[10px] leading-none flex-shrink-0 transition-colors border-zinc-700 bg-zinc-800 text-accent-400 hover:border-accent-500 hover:bg-accent-900/30 hover:text-accent-300"
-            title="Add a scene-level circumstance"
+            title="添加场景级处境"
           >
-            <span>+ Add</span>
+            <span>+ 添加</span>
             <CircumstanceTypeBadge size={11} />
           </button>
         </div>
@@ -225,13 +227,13 @@ export default function SceneCircumstancesView({ nodeId }) {
             setError={setNewError}
             onConfirm={confirmAdd}
             onCancel={() => { setShowAdd(false); resetNewForm() }}
-            confirmLabel="Add"
-            headerLabel="New Scene Circumstance"
+            confirmLabel="添加"
+            headerLabel="新建场景处境"
           />
         )}
 
         {pool.sceneLevel.length === 0 && !showAdd && (
-          <p className="text-[10px] text-zinc-600 italic px-1 py-1">No scene-level circumstances yet.</p>
+          <p className="text-[10px] text-zinc-600 italic px-1 py-1">暂无场景级处境。</p>
         )}
 
         <div className="space-y-1">
@@ -240,12 +242,12 @@ export default function SceneCircumstancesView({ nodeId }) {
               <div className="flex items-center gap-1 px-2 py-1 border-b border-zinc-800/50">
                 <CircumstanceTypeBadge size={14} />
                 <span className="text-[11px] text-zinc-200 flex-1 truncate">
-                  {c.name || (c.description ? (c.description.length > 28 ? c.description.slice(0, 28) + '…' : c.description) : '(unnamed)')}
+                  {c.name || (c.description ? (c.description.length > 28 ? c.description.slice(0, 28) + '…' : c.description) : '（未命名）')}
                 </span>
                 <button
                   onClick={() => handleRemove(c)}
                   className="text-[10px] text-zinc-600 hover:text-red-400"
-                  title="Remove from scene"
+                  title="从场景中移除"
                 >
                   ×
                 </button>
@@ -260,14 +262,14 @@ export default function SceneCircumstancesView({ nodeId }) {
                     setError={setEditingError}
                     onConfirm={confirmEdit}
                     onCancel={cancelEdit}
-                    confirmLabel="Save"
-                    headerLabel="Edit Scene Circumstance"
+                    confirmLabel="保存"
+                    headerLabel="编辑场景处境"
                   />
                 ) : (
                   <div
                     className="flex items-start gap-2 text-xs cursor-pointer hover:bg-zinc-800/40 rounded px-1 -mx-1 transition-colors"
                     onClick={() => openEdit(c)}
-                    title="Click to edit"
+                    title="点击编辑"
                   >
                     <IntensityBadge level={c.intensity ?? null} size={20} />
                     <div className="flex-1 min-w-0">
@@ -275,7 +277,7 @@ export default function SceneCircumstancesView({ nodeId }) {
                         ? <span className="text-zinc-300 whitespace-pre-wrap break-words">{c.description}</span>
                         : null}
                       {c.intensity != null && (
-                        <span className="text-[9px] text-zinc-500 ml-1">({INTENSITY_LABELS[c.intensity]})</span>
+                        <span className="text-[9px] text-zinc-500 ml-1">（{INTENSITY_ZH_LABELS[c.intensity] ?? INTENSITY_LABELS[c.intensity]}）</span>
                       )}
                     </div>
                   </div>
@@ -289,10 +291,10 @@ export default function SceneCircumstancesView({ nodeId }) {
       {/* ── Per entity (read-only rollup) ───────────────────── */}
       <section data-help-region="detail-scene:circumstances_per_entity">
         <div className="flex items-center justify-between gap-1 px-1 py-1 mb-1 border-b border-zinc-800">
-          <span className="text-[10px] uppercase tracking-wider text-zinc-400">Per entity</span>
+          <span className="text-[10px] uppercase tracking-wider text-zinc-400">按实体</span>
         </div>
         {pool.perEntity.length === 0 ? (
-          <p className="text-[10px] text-zinc-600 italic px-1 py-1">No entities at this scene.</p>
+          <p className="text-[10px] text-zinc-600 italic px-1 py-1">此场景暂无实体。</p>
         ) : (
           <div className="space-y-2">
             {pool.perEntity.map((bucketEntry) => {
@@ -342,7 +344,7 @@ export default function SceneCircumstancesView({ nodeId }) {
                     type="button"
                     onClick={() => navigateToEntityChip(bucketEntry.entityId, 'attributes')}
                     className="w-full flex items-center gap-2 px-2 py-1 border-b border-zinc-800/50 hover:bg-zinc-800/40 transition-colors text-left"
-                    title="Open this entity's Attributes tab at this scene"
+                    title="在此场景中打开该实体的「属性」标签页"
                   >
                     {assetName ? (
                       <img
@@ -359,12 +361,12 @@ export default function SceneCircumstancesView({ nodeId }) {
                         {TYPE_ICONS[entity.type] || '?'}
                       </span>
                     )}
-                    <span className="text-[11px] flex-1 truncate" style={{ color: colour }}>{displayName || '(unnamed)'}</span>
+                    <span className="text-[11px] flex-1 truncate" style={{ color: colour }}>{displayName || '（未命名）'}</span>
                     <span className="text-[9px] text-zinc-500">→</span>
                   </button>
                   <div className="px-2 py-1.5 space-y-1.5">
                     {!hasAny && (
-                      <p className="text-[10px] text-zinc-600 italic">(none)</p>
+                      <p className="text-[10px] text-zinc-600 italic">（无）</p>
                     )}
                     {orderedCircs.map((attr) => {
                       const isTemp = !!attr._isTemp
@@ -391,13 +393,13 @@ export default function SceneCircumstancesView({ nodeId }) {
                           <IntensityBadge level={attr.intensity ?? null} size={16} temporary={isTemp} temporaryColour={isTemp ? sceneAccentColour : undefined} />
                           <div className="flex-1 min-w-0">
                             <div className="text-zinc-200 truncate">
-                              {attr.name || attr.description || '(unnamed)'}
+                              {attr.name || attr.description || '（未命名）'}
                             </div>
                             {attr.description && attr.name && (
                               <div className="text-[10px] text-zinc-400 whitespace-pre-wrap break-words">{attr.description}</div>
                             )}
                             {attr.intensity != null && (
-                              <span className="text-[9px] text-zinc-500">({INTENSITY_LABELS[attr.intensity]})</span>
+                              <span className="text-[9px] text-zinc-500">（{INTENSITY_ZH_LABELS[attr.intensity] ?? INTENSITY_LABELS[attr.intensity]}）</span>
                             )}
                           </div>
                         </div>
@@ -435,13 +437,13 @@ export default function SceneCircumstancesView({ nodeId }) {
                           <IntensityBadge level={attr.intensity ?? null} size={16} temporary={isTemp} temporaryColour={isTemp ? sceneAccentColour : undefined} />
                           <div className="flex-1 min-w-0">
                             <div className="text-zinc-200 truncate">
-                              {attr.name || attr.description || '(unnamed)'}
+                              {attr.name || attr.description || '（未命名）'}
                             </div>
                             {attr.description && attr.name && (
                               <div className="text-[10px] text-zinc-400 whitespace-pre-wrap break-words">{attr.description}</div>
                             )}
                             {attr.intensity != null && (
-                              <span className="text-[9px] text-zinc-500">({INTENSITY_LABELS[attr.intensity]})</span>
+                              <span className="text-[9px] text-zinc-500">（{INTENSITY_ZH_LABELS[attr.intensity] ?? INTENSITY_LABELS[attr.intensity]}）</span>
                             )}
                           </div>
                       </div>
