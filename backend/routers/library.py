@@ -8,7 +8,6 @@ Writes (registration) happen on save / open via `library_service`
 (Phase 5.3b); shelf-layout endpoints + library actions (open, add,
 hide, remove, rename) arrive as the library view grows.
 """
-import asyncio
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
@@ -16,7 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from models.library import ShelfLayout
-from services import library_service, file_service
+from services import library_service, file_service, native_dialog
 
 router = APIRouter(prefix="/library", tags=["library"])
 
@@ -161,26 +160,13 @@ async def locate_library_entry(uuid: str):
     if uuid not in library_service.read_index().entries:
         raise HTTPException(status_code=404, detail="Unknown story")
 
-    def _pick():
-        try:
-            import tkinter as tk
-            from tkinter import filedialog
-            root = tk.Tk()
-            root.withdraw()
-            root.attributes("-topmost", True)
-            chosen = filedialog.askopenfilename(
-                title="Locate NarrativeNode Project",
-                filetypes=[
-                    ("NarrativeNode Project", ("*.nnz", "*.nnplot")),
-                    ("All files", "*.*"),
-                ],
-            )
-            root.destroy()
-            return str(chosen) if chosen else None
-        except Exception:
-            return None
-
-    chosen = await asyncio.to_thread(_pick)
+    chosen = await native_dialog.open_file_dialog(
+        title="定位 NarrativeNode 项目",
+        filetypes=[
+            ("NarrativeNode 项目", ("*.nnz", "*.nnplot")),
+            ("所有文件", "*.*"),
+        ],
+    )
     if not chosen:
         return {"located": False, "cancelled": True}
 

@@ -1,4 +1,3 @@
-import asyncio
 import logging
 import traceback
 from pathlib import Path
@@ -8,7 +7,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from models.story import Story
 from models.seeds import SeedsFile
-from services import file_service, error_log, library_service
+from services import file_service, error_log, library_service, native_dialog
 from services.file_service import (
     CorruptSaveError,
     IncompatibleSaveError,
@@ -22,12 +21,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/project", tags=["project"])
 
 
-# Resolved at import time so each dialog spawn doesn't re-walk the
-# filesystem. `__file__` lives at `backend/routers/project.py`; the
-# repo's `assets/NN.ico` is two levels up.
-_NN_ICON_PATH = Path(__file__).resolve().parents[2] / "assets" / "NN.ico"
-
-
 def _suggested_save_filename(override_title: Optional[str] = None) -> str:
     """Phase 1.22j — derive a default `.nnz` filename from the current
     story's title. Used by both the `/default-save-path` endpoint
@@ -37,8 +30,8 @@ def _suggested_save_filename(override_title: Optional[str] = None) -> str:
     Sanitises Windows-illegal characters (`<>:"/\\|?*`), trims
     whitespace, collapses internal whitespace runs to a single space,
     and falls back to `"Untitled"` when the resulting stem is empty
-    OR equals the placeholder `"Untitled Story"`. Always appends the
-    `.nnz` extension.
+    OR equals the placeholder `"Untitled Story"` / `"未命名故事"`. Always
+    appends the `.nnz` extension.
 
     `override_title` lets callers pass the LIVE frontend title (which
     may diverge from the backend's last-synced story state — backend
@@ -49,7 +42,7 @@ def _suggested_save_filename(override_title: Optional[str] = None) -> str:
     else:
         story = state.get_story()
         title = (story.title or "").strip() if story is not None else ""
-    if not title or title == "Untitled Story":
+    if not title or title in ("Untitled Story", "未命名故事"):
         return "Untitled.nnz"
     # Drop / replace characters illegal in Windows filenames; keep
     # everything else verbatim including spaces.
@@ -58,20 +51,6 @@ def _suggested_save_filename(override_title: Optional[str] = None) -> str:
     if not cleaned:
         return "Untitled.nnz"
     return f"{cleaned}.nnz"
-
-
-def _apply_dialog_icon(root) -> None:
-    """Apply the NarrativeNode `.ico` to a hidden tkinter root so the
-    spawned filedialog inherits its title-bar icon (Windows shows it
-    in the dialog's top-left corner). Best-effort — tkinter raises if
-    the path is missing or the file isn't a valid `.ico`, but we
-    swallow that since the dialog still works fine with the default
-    feather icon as fallback."""
-    try:
-        if _NN_ICON_PATH.is_file():
-            root.iconbitmap(default=str(_NN_ICON_PATH))
-    except Exception:
-        pass
 
 
 def _unpack_or_raise(data: bytes) -> tuple[dict, SeedsFile]:
@@ -300,27 +279,13 @@ async def native_open_project(pick_only: bool = False):
     the file uses the current extension and the user never sees the
     old extension again for that file.
     """
-    def _pick():
-        try:
-            import tkinter as tk
-            from tkinter import filedialog
-            root = tk.Tk()
-            _apply_dialog_icon(root)
-            root.withdraw()
-            root.attributes("-topmost", True)
-            chosen = filedialog.askopenfilename(
-                title="Open NarrativeNode Project",
-                filetypes=[
-                    ("NarrativeNode Project", ("*.nnz", "*.nnplot")),
-                    ("All files", "*.*"),
-                ],
-            )
-            root.destroy()
-            return str(chosen) if chosen else None
-        except Exception:
-            return None
-
-    chosen = await asyncio.to_thread(_pick)
+    chosen = await native_dialog.open_file_dialog(
+        title="打开 NarrativeNode 项目",
+        filetypes=[
+            ("NarrativeNode 项目", ("*.nnz", "*.nnplot")),
+            ("所有文件", "*.*"),
+        ],
+    )
     if not chosen:
         return {"path": None, "story": None}
 
@@ -372,54 +337,40 @@ async def native_save_as(suggested_title: Optional[str] = None):
     load path, so by the time Save As runs the current active path is
     already using the new extension.
     """
-    def _pick():
-        try:
-            import tkinter as tk
-            from tkinter import filedialog
-            root = tk.Tk()
-            _apply_dialog_icon(root)
-            root.withdraw()
-            root.attributes("-topmost", True)
-            # Pre-fill the initial filename from the currently-active path,
-            # if any, so Save As on an already-loaded project pre-populates
-            # the dialog with the file's current name.
-            current_path = state.get_active_file_path()
-            # Phase 1.22j — when there's no active path yet (first save
-            # via Save As), pre-populate the filename with the story's
-            # title (sanitised) so the user doesn't have to retype it.
-            # `suggested_title` query param carries the LIVE frontend
-            # title — backend `state.get_story()` only updates on save
-            # / load, so a freshly-typed title in the centered top-bar
-            # input wouldn't influence the dialog without this. Falls
-            # back to Untitled.nnz when title is empty / placeholder.
-            # When a path IS already set, keep the current filename so
-            # the user is renaming what they have.
-            initialfile = Path(current_path).name if current_path else _suggested_save_filename(suggested_title)
-            initialdir = str(Path(current_path).parent) if current_path else None
-            chosen = filedialog.asksaveasfilename(
-                title="Save NarrativeNode Project As",
-                defaultextension=".nnz",
-                filetypes=[("NarrativeNode Project", "*.nnz"), ("All files", "*.*")],
-                initialfile=initialfile,
-                **({"initialdir": initialdir} if initialdir else {}),
-            )
-            root.destroy()
-            if not chosen:
-                return None
-            # Guarantee the `.nnz` extension — on some platforms the
-            # native dialog's `defaultextension` kwarg only appends when
-            # the user types a name with NO extension, and won't enforce
-            # the extension if they type something else. We pin it here
-            # so the resulting file is always openable by the load path.
-            chosen_path = str(chosen)
-            if not chosen_path.lower().endswith(".nnz"):
-                chosen_path = chosen_path + ".nnz"
-            return chosen_path
-        except Exception:
-            return None
-
-    chosen = await asyncio.to_thread(_pick)
-    return {"path": chosen}
+    # Pre-fill the initial filename from the currently-active path,
+    # if any, so Save As on an already-loaded project pre-populates
+    # the dialog with the file's current name.
+    current_path = state.get_active_file_path()
+    # Phase 1.22j — when there's no active path yet (first save
+    # via Save As), pre-populate the filename with the story's
+    # title (sanitised) so the user doesn't have to retype it.
+    # `suggested_title` query param carries the LIVE frontend
+    # title — backend `state.get_story()` only updates on save
+    # / load, so a freshly-typed title in the centered top-bar
+    # input wouldn't influence the dialog without this. Falls
+    # back to Untitled.nnz when title is empty / placeholder.
+    # When a path IS already set, keep the current filename so
+    # the user is renaming what they have.
+    initialfile = Path(current_path).name if current_path else _suggested_save_filename(suggested_title)
+    initialdir = str(Path(current_path).parent) if current_path else None
+    chosen = await native_dialog.save_file_dialog(
+        title="另存为 NarrativeNode 项目",
+        defaultextension=".nnz",
+        filetypes=[("NarrativeNode 项目", "*.nnz"), ("所有文件", "*.*")],
+        initialfile=initialfile,
+        initialdir=initialdir,
+    )
+    if not chosen:
+        return {"path": None}
+    # Guarantee the `.nnz` extension — on some platforms the
+    # native dialog's `defaultextension` kwarg only appends when
+    # the user types a name with NO extension, and won't enforce
+    # the extension if they type something else. We pin it here
+    # so the resulting file is always openable by the load path.
+    chosen_path = str(chosen)
+    if not chosen_path.lower().endswith(".nnz"):
+        chosen_path = chosen_path + ".nnz"
+    return {"path": chosen_path}
 
 
 # ── Export ───────────────────────────────────────────────────────────────────
