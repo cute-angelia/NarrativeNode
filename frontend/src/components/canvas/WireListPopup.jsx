@@ -235,13 +235,13 @@ export default function WireListPopup() {
     >
       <div className="px-3 py-2 border-b border-zinc-700 flex items-center justify-between">
         <span className="font-medium text-zinc-300">
-          {rows.length} {rows.length === 1 ? 'connection' : 'connections'}
+          {rows.length} 条连线
         </span>
         <button
           data-help-region="wire-list:close"
           onClick={closeWireListPopup}
           className="text-zinc-500 hover:text-zinc-200 px-1 leading-none"
-          title="Close"
+          title="关闭"
         >
           ✕
         </button>
@@ -253,7 +253,7 @@ export default function WireListPopup() {
           if (isConcept) {
             const farId = edge.source === popup.nodeId ? edge.target : edge.source
             const farNode = nodes.find((n) => n.id === farId) || null
-            const farTitle = farNode?.data?.title || '(untitled concept)'
+            const farTitle = farNode?.data?.title || '（未命名概念）'
             const farColour = farNode?.data?.colour || '#a3e635'
             return (
               <li
@@ -267,14 +267,14 @@ export default function WireListPopup() {
                 <button
                   onClick={() => handleGoToSource(farId)}
                   className="flex-shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 leading-none"
-                  title="Centre canvas on the connected node"
+                  title="将画布居中定位到相连节点"
                 >
                   <span className="text-sm">👁</span>
                 </button>
                 <button
                   onClick={() => handleSever(edge)}
                   className="flex-shrink-0 w-6 h-6 inline-flex items-center justify-center rounded border border-red-700 text-red-400 hover:text-red-200 hover:bg-red-900/50 leading-none"
-                  title="Remove this concept wire"
+                  title="移除此概念连线"
                 >
                   <span className="text-sm font-semibold">✕</span>
                 </button>
@@ -317,7 +317,7 @@ export default function WireListPopup() {
                 data-help-region="wire-list:go_to_source"
                 onClick={() => handleGoToSource(edge.source)}
                 className="flex-shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700 leading-none"
-                title="Centre canvas on the upstream node"
+                title="将画布居中定位到上游节点"
               >
                 <span className="text-sm">👁</span>
               </button>
@@ -325,7 +325,7 @@ export default function WireListPopup() {
                 data-help-region="wire-list:sever"
                 onClick={() => handleSever(edge)}
                 className="flex-shrink-0 w-6 h-6 inline-flex items-center justify-center rounded border border-amber-700 text-amber-400 hover:text-amber-200 hover:bg-amber-900/40 leading-none"
-                title="Sever this connection. Removes only the wire. Anything it brought into this scene stays."
+                title="断开此连线。仅移除连线本身，由此引入该场景的内容将保留。"
               >
                 {/* ↛ rightwards arrow with stroke (U+219B). Inline SVG
                     instead of the Unicode glyph so it renders as a
@@ -354,7 +354,7 @@ export default function WireListPopup() {
                 data-help-region="wire-list:delete"
                 onClick={() => handleDelete(edge)}
                 className="flex-shrink-0 w-6 h-6 inline-flex items-center justify-center rounded border border-red-700 text-red-400 hover:text-red-200 hover:bg-red-900/50 leading-none"
-                title="Delete this connection and everything it brought into this scene."
+                title="删除此连线及由此引入该场景的所有内容。"
               >
                 <span className="text-sm font-semibold">✕</span>
               </button>

@@ -165,8 +165,8 @@ export default function ChatToggleCorner() {
         data-help-region="dock:chat_toggle"
         onMouseDown={handleMouseDown}
         onContextMenu={handleContextMenu}
-        title={`${chatPanelOpen ? 'Hide AI Chat panel' : 'Show AI Chat panel'}\n(drag or right click for layout)`}
-        aria-label="Toggle AI Chat panel"
+        title={`${chatPanelOpen ? '隐藏 AI 对话面板' : '显示 AI 对话面板'}\n（拖拽或右键调整停靠布局）`}
+        aria-label="切换 AI 对话面板"
         className="absolute group transition-colors"
         style={{
           ...tabStyle,

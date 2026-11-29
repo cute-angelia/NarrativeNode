@@ -189,8 +189,10 @@ export default function ChapterColumnsOverlay() {
     const v = s.story?.chapter_x_offset
     return typeof v === 'number' ? v : 10
   })
-  const chapterLabel = useProjectStore((s) => s.story?.chapter_label) || 'Chapter'
-  const actLabel = useProjectStore((s) => s.story?.act_label) || 'Act'
+  const rawChapterLabel = useProjectStore((s) => s.story?.chapter_label)
+  const rawActLabel = useProjectStore((s) => s.story?.act_label)
+  const chapterLabel = (!rawChapterLabel || rawChapterLabel === 'Chapter') ? '章节' : rawChapterLabel
+  const actLabel = (!rawActLabel || rawActLabel === 'Act') ? '幕' : rawActLabel
   const addChapter = useProjectStore((s) => s.addChapter)
   const insertChapterAt = useProjectStore((s) => s.insertChapterAt)
   const addChapterRow = useProjectStore((s) => s.addChapterRow)
@@ -1382,7 +1384,7 @@ export default function ChapterColumnsOverlay() {
               onMouseDown={(ev) => ev.preventDefault()}
               onClick={() => setChapterColourPickerOpen((o) => !o)}
               onContextMenu={handleChipResetContextMenu}
-              title="Right-click to reset to default"
+              title="右键点击恢复默认颜色"
               style={{
                 position: 'absolute',
                 left: 6,
@@ -1397,7 +1399,7 @@ export default function ChapterColumnsOverlay() {
                 padding: 0,
                 pointerEvents: 'auto',
               }}
-              aria-label={`Chapter colour: ${draftColour}. Click to open picker.`}
+              aria-label={`${chapterLabel}颜色：${draftColour}。点击打开颜色选择器。`}
             />
             <EntityColorPicker
               value={draftColour}
@@ -1409,7 +1411,7 @@ export default function ChapterColumnsOverlay() {
             <div
               onMouseDown={(ev) => ev.preventDefault()}
               onClick={handleDeleteChapter}
-              title={`Delete ${chapterLabel.toLowerCase()}`}
+              title={`删除${chapterLabel}`}
               style={{
                 position: 'absolute',
                 right: 6,
@@ -1460,7 +1462,7 @@ export default function ChapterColumnsOverlay() {
             value={draftTitle}
             onChange={(ev) => setDraftTitle(ev.target.value)}
             onKeyDown={handleTitleKeyDown}
-            placeholder="Custom title"
+            placeholder="自定义标题"
             style={{
               marginTop: 2,
               width: '85%',
@@ -1574,7 +1576,7 @@ export default function ChapterColumnsOverlay() {
               onMouseDown={(ev) => ev.preventDefault()}
               onClick={() => setActColourPickerOpen((o) => !o)}
               onContextMenu={handleActChipResetContextMenu}
-              title="Right-click to reset to default"
+              title="右键点击恢复默认颜色"
               style={{
                 position: 'absolute', left: 6, top: (ROW_HEIGHT_PX - 26) / 2,
                 width: 26, height: 26, backgroundColor: draftActColour,
@@ -1582,7 +1584,7 @@ export default function ChapterColumnsOverlay() {
                 cursor: 'pointer', boxShadow: '0 1px 2px rgba(0, 0, 0, 0.4)',
                 padding: 0, pointerEvents: 'auto',
               }}
-              aria-label={`Act colour: ${draftActColour}. Click to open picker.`}
+              aria-label={`${actLabel}颜色：${draftActColour}。点击打开颜色选择器。`}
             />
             <EntityColorPicker
               value={draftActColour}
@@ -1594,7 +1596,7 @@ export default function ChapterColumnsOverlay() {
             <div
               onMouseDown={(ev) => ev.preventDefault()}
               onClick={handleDeleteAct}
-              title="Delete act"
+              title={`删除${actLabel}`}
               style={{
                 position: 'absolute', right: 6, top: (ROW_HEIGHT_PX - 26) / 2,
                 width: 26, height: 26, backgroundColor: 'rgba(63, 63, 70, 1)',
@@ -1632,7 +1634,7 @@ export default function ChapterColumnsOverlay() {
             value={draftActTitle}
             onChange={(ev) => setDraftActTitle(ev.target.value)}
             onKeyDown={handleActTitleKeyDown}
-            placeholder={`${actLabel} title`}
+            placeholder={`${actLabel}标题`}
             style={{
               position: 'relative', marginTop: 1, width: '60%', maxWidth: '60%',
               padding: '1px 6px', fontSize: 11, lineHeight: 1, color: '#e4e4e7',
@@ -1667,7 +1669,7 @@ export default function ChapterColumnsOverlay() {
       key={key}
       type="button"
       onClick={() => toggleMultirowActsExpanded()}
-      title={multirowActsExpanded ? `Hide ${actLabel.toLowerCase()}s row` : `Show ${actLabel.toLowerCase()}s row`}
+      title={multirowActsExpanded ? `隐藏${actLabel}行` : `显示${actLabel}行`}
       style={{
         position: 'absolute',
         right: 8,
@@ -1875,7 +1877,7 @@ export default function ChapterColumnsOverlay() {
               onDoubleClick={(ev) => {
                 if (ev.target === ev.currentTarget) handleAddAct()
               }}
-              title="Double-click empty acts row to add an act"
+              title={`双击${actLabel}行空白处可添加新${actLabel}`}
               style={{
                 position: 'absolute',
                 inset: 0,
@@ -1908,7 +1910,7 @@ export default function ChapterColumnsOverlay() {
                   WebkitUserSelect: 'none',
                 }}
               >
-                No {actLabel.toLowerCase()}s yet. Double-click anywhere on the row to add one.
+                暂无{actLabel}，双击此行任意空白处即可添加。
               </div>
             )}
             {actRanges.map((a) => {
@@ -1948,7 +1950,7 @@ export default function ChapterColumnsOverlay() {
                     userSelect: 'none',
                     cursor: isEditing ? 'text' : 'pointer',
                   }}
-                  title={isEditing ? '' : `${a.title || `${actLabel} ${a.index}`}. Click to fit viewport, double-click to edit.`}
+                  title={isEditing ? '' : `${a.title || `${actLabel} ${a.index}`}。单击适配视口，双击编辑。`}
                 >
                   {/* Coloured strip background — sits behind the content. */}
                   <div
@@ -2020,7 +2022,7 @@ export default function ChapterColumnsOverlay() {
                 <React.Fragment key={`act-handles-${a.id}`}>
                   <ResizeHandle
                     onMouseDown={(ev) => startActResize(ev, actObject, 'left')}
-                    title="Drag to resize act"
+                    title={`拖拽调整${actLabel}范围`}
                     active={isLeftActive}
                     outer={leftIndicator === 'outer'}
                     dataHelpRegion="chapter-header:act_resize"
@@ -2039,7 +2041,7 @@ export default function ChapterColumnsOverlay() {
                   {rightIndicator ? (
                     <ResizeHandle
                       onMouseDown={(ev) => startActResize(ev, actObject, 'right')}
-                      title="Drag to resize act"
+                      title={`拖拽调整${actLabel}范围`}
                       active={isRightActive}
                       outer
                       style={{
@@ -2057,7 +2059,7 @@ export default function ChapterColumnsOverlay() {
                   ) : (
                     <div
                       onMouseDown={(ev) => startActResize(ev, actObject, 'right')}
-                      title="Drag to resize act"
+                      title={`拖拽调整${actLabel}范围`}
                       style={{
                         position: 'absolute',
                         left: actScreenRight - 4,
@@ -2161,7 +2163,7 @@ export default function ChapterColumnsOverlay() {
             onDoubleClick={(ev) => {
               if (ev.target === ev.currentTarget) addChapter()
             }}
-            title="Double-click empty chapter row to add a chapter"
+            title={`双击${chapterLabel}行空白处可添加新${chapterLabel}`}
             style={{
               position: 'absolute',
               inset: 0,
@@ -2205,7 +2207,7 @@ export default function ChapterColumnsOverlay() {
                   userSelect: 'none',
                   cursor: isEditing ? 'text' : 'pointer',
                 }}
-                title={isEditing ? '' : `${chapter.title || `${chapterLabel} ${i + 1}`}. Click to fit viewport, double-click to edit.`}
+                title={isEditing ? '' : `${chapter.title || `${chapterLabel} ${i + 1}`}。单击适配视口，双击编辑。`}
               >
                 {renderChapterVisibleBox(chapter, i + 1, isEditing, screenLeft, screenWidth)}
               </div>
@@ -2226,8 +2228,8 @@ export default function ChapterColumnsOverlay() {
                 type="button"
                 data-help-region="chapter-header:add_chapter"
                 onClick={() => addChapter()}
-                title={`Add ${chapterLabel.toLowerCase()} at the end`}
-                aria-label={`Add ${chapterLabel.toLowerCase()} at the end`}
+                title={`在末尾添加${chapterLabel}`}
+                aria-label={`在末尾添加${chapterLabel}`}
                 style={{
                   position: 'absolute',
                   left: screenRight + 6,
@@ -2298,7 +2300,7 @@ export default function ChapterColumnsOverlay() {
                   ev.preventDefault()
                   setDividerMenu({ x: ev.clientX, y: ev.clientY, index: i + 1 })
                 }}
-                title="Drag to resize. Double-click or right-click to insert a chapter."
+                title={`拖拽调整宽度。双击或右键点击可插入${chapterLabel}。`}
                 active={isActive}
                 outer={isOuterRight}
                 style={{
@@ -2322,7 +2324,7 @@ export default function ChapterColumnsOverlay() {
             <ResizeHandle
               key="divider-handle-first-left"
               onMouseDown={(ev) => startResize(ev, chapters[0], 'left-first')}
-              title="Drag to resize (moves the chapter's left edge)"
+              title={`拖拽调整宽度（移动${chapterLabel}左边界）`}
               active={isFirstLeftActive}
               outer
               style={{
@@ -2359,7 +2361,7 @@ export default function ChapterColumnsOverlay() {
                 WebkitUserSelect: 'none',
               }}
             >
-              No {chapterLabel.toLowerCase()}s yet. Double-click anywhere on the row to add one.
+              暂无{chapterLabel}，双击此行任意空白处即可添加。
             </div>
           )}
         </div>
@@ -2380,7 +2382,7 @@ export default function ChapterColumnsOverlay() {
           <button
             data-help-region="chapter-header:acts_toggle"
             onClick={toggleActs}
-            title="Hide Acts row"
+            title={`隐藏${actLabel}行`}
             style={{
               ...cornerButtonStyle(ROW_BUTTON_MARGIN),
               right: 8,
@@ -2412,7 +2414,7 @@ export default function ChapterColumnsOverlay() {
           <button
             data-help-region="chapter-header:acts_toggle"
             onClick={toggleActs}
-            title="Show Acts row"
+            title={`显示${actLabel}行`}
             style={{
               ...cornerButtonStyle(chapterRowTop + ROW_BUTTON_MARGIN),
               right: 8,
@@ -2446,7 +2448,7 @@ export default function ChapterColumnsOverlay() {
           <button
             data-help-region="chapter-header:header_collapse"
             onClick={toggleChapterHeaderCollapsed}
-            title="Hide chapter header"
+            title={`隐藏${chapterLabel}标题栏`}
             style={{
               ...cornerButtonStyle(chapterRowTop + ROW_BUTTON_MARGIN),
               right: 8,
@@ -2602,7 +2604,7 @@ export default function ChapterColumnsOverlay() {
                     openActEditor({ id: seg.id, title: seg.title, colour: seg.colour })
                     setEditingActSegKey(seg.key)
                   }}
-                  title={isEditingThis ? '' : `${seg.title || `${actLabel} ${seg.index}`}. Click to fit, double-click to edit.`}
+                  title={isEditingThis ? '' : `${seg.title || `${actLabel} ${seg.index}`}。单击适配视口，双击编辑。`}
                   style={{
                     position: 'absolute',
                     left: cellLeftPx,
@@ -2657,7 +2659,7 @@ export default function ChapterColumnsOverlay() {
                   {seg.isFirstSeg && (
                     <ResizeHandle
                       onMouseDown={(ev) => startActResize(ev, actObject, 'left')}
-                      title="Drag to resize act"
+                      title={`拖拽调整${actLabel}范围`}
                       active={isLeftActive}
                       style={{ ...handleStyle, left: fx(seg.left) - 4 }}
                     />
@@ -2665,7 +2667,7 @@ export default function ChapterColumnsOverlay() {
                   {seg.isLastSeg && (
                     <ResizeHandle
                       onMouseDown={(ev) => startActResize(ev, actObject, 'right')}
-                      title="Drag to resize act"
+                      title={`拖拽调整${actLabel}范围`}
                       active={isRightActive}
                       style={{ ...handleStyle, left: fx(seg.left + seg.width) - 4 }}
                     />
@@ -2713,7 +2715,7 @@ export default function ChapterColumnsOverlay() {
                     userSelect: 'none',
                     cursor: isEditing ? 'text' : 'pointer',
                   }}
-                  title={isEditing ? '' : `${chapter.title || `${chapterLabel} ${displayIndex}`}. Click to fit, double-click to edit.`}
+                  title={isEditing ? '' : `${chapter.title || `${chapterLabel} ${displayIndex}`}。单击适配视口，双击编辑。`}
                 >
                   {renderChapterVisibleBox(chapter, displayIndex, isEditing, fx(cell.left), cell.width * viewport.zoom)}
                   {/* Edge-shuffle (§5): the row's FIRST chapter can go up to
@@ -2725,7 +2727,7 @@ export default function ChapterColumnsOverlay() {
                       type="button"
                       data-help-region="chapter-header:chapter_shuffle"
                       onClick={(ev) => { ev.stopPropagation(); moveChapterBetweenRows(cell.id, 'up') }}
-                      title={`Move ${chapterLabel.toLowerCase()} to the end of the previous row`}
+                      title={`将${chapterLabel}移至上一行末尾`}
                       style={{ ...rowShuffleBtnStyle, left: 2 }}
                       onMouseEnter={(e) => { e.currentTarget.style.color = '#fafafa'; e.currentTarget.style.backgroundColor = 'rgba(82,82,91,1)' }}
                       onMouseLeave={(e) => { e.currentTarget.style.color = '#a1a1aa'; e.currentTarget.style.backgroundColor = 'rgba(63,63,70,0.9)' }}
@@ -2737,7 +2739,7 @@ export default function ChapterColumnsOverlay() {
                     <button
                       type="button"
                       onClick={(ev) => { ev.stopPropagation(); moveChapterBetweenRows(cell.id, 'down') }}
-                      title={`Move ${chapterLabel.toLowerCase()} to the start of the next row`}
+                      title={`将${chapterLabel}移至下一行开头`}
                       style={{ ...rowShuffleBtnStyle, right: 2 }}
                       onMouseEnter={(e) => { e.currentTarget.style.color = '#fafafa'; e.currentTarget.style.backgroundColor = 'rgba(82,82,91,1)' }}
                       onMouseLeave={(e) => { e.currentTarget.style.color = '#a1a1aa'; e.currentTarget.style.backgroundColor = 'rgba(63,63,70,0.9)' }}
@@ -2761,8 +2763,8 @@ export default function ChapterColumnsOverlay() {
                   type="button"
                   data-help-region="chapter-header:add_chapter"
                   onClick={() => addChapter()}
-                  title={`Add ${chapterLabel.toLowerCase()} at the end`}
-                  aria-label={`Add ${chapterLabel.toLowerCase()} at the end`}
+                  title={`在末尾添加${chapterLabel}`}
+                  aria-label={`在末尾添加${chapterLabel}`}
                   style={{
                     position: 'absolute',
                     left: fx(last.left + last.width) + 6,
@@ -2811,8 +2813,8 @@ export default function ChapterColumnsOverlay() {
                 type="button"
                 data-help-region="chapter-header:add_act"
                 onClick={handleAddAct}
-                title={`Add ${actLabel.toLowerCase()}`}
-                aria-label={`Add ${actLabel.toLowerCase()}`}
+                title={`添加${actLabel}`}
+                aria-label={`添加${actLabel}`}
                 style={{
                   position: 'absolute',
                   right: 32,
@@ -2850,7 +2852,7 @@ export default function ChapterColumnsOverlay() {
                 key={`mrrowresize-${band.rowId}`}
                 data-help-region="chapter-header:row_resize"
                 onMouseDown={(ev) => startRowResize(ev, band)}
-                title="Drag to resize row height"
+                title="拖拽调整行高"
                 style={{
                   position: 'absolute',
                   left: stripLeftPx,
@@ -2888,7 +2890,7 @@ export default function ChapterColumnsOverlay() {
                     ev.preventDefault()
                     setDividerMenu({ x: ev.clientX, y: ev.clientY, index: dividerIndex })
                   }}
-                  title="Drag to resize. Double-click or right-click to insert a chapter."
+                  title={`拖拽调整宽度。双击或右键点击可插入${chapterLabel}。`}
                   active={isRightActiveFor(cell.id)}
                   outer={cell.isRowLast}
                   style={{
@@ -2928,13 +2930,13 @@ export default function ChapterColumnsOverlay() {
                   }}
                 >
                   <span style={{ fontSize: 12, color: '#71717a', fontStyle: 'italic', userSelect: 'none', whiteSpace: 'nowrap' }}>
-                    Empty row
+                    空行
                   </span>
                   <button
                     type="button"
                     data-help-region="chapter-header:delete_row"
                     onClick={() => deleteChapterRow(band.rowId)}
-                    title="Delete this empty row"
+                    title="删除此空行"
                     style={{
                       height: 22,
                       padding: '0 8px',
@@ -2948,7 +2950,7 @@ export default function ChapterColumnsOverlay() {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    Delete row
+                    删除行
                   </button>
                 </div>
               )
@@ -2961,7 +2963,7 @@ export default function ChapterColumnsOverlay() {
                 type="button"
                 data-help-region="chapter-header:add_row"
                 onClick={() => addChapterRow()}
-                title="Add a new row"
+                title="添加新行"
                 style={{
                   position: 'absolute',
                   left: fx(effectiveXOffset),
@@ -2980,7 +2982,7 @@ export default function ChapterColumnsOverlay() {
                   boxShadow: '0 1px 2px rgba(0, 0, 0, 0.4)',
                 }}
               >
-                + Add row
+                + 添加行
               </button>
             )}
 
@@ -3050,7 +3052,7 @@ export default function ChapterColumnsOverlay() {
                     <div
                       key={`mrsticky-${cell.id}`}
                       onClick={(ev) => { ev.stopPropagation(); scheduleHeaderFit(cell.left, cell.left + cell.width) }}
-                      title={`${chapter.title || `${chapterLabel} ${displayIndex}`}. Click to jump.`}
+                      title={`${chapter.title || `${chapterLabel} ${displayIndex}`}。点击跳转。`}
                       style={{
                         position: 'absolute',
                         left: fx(cell.left),
@@ -3088,7 +3090,7 @@ export default function ChapterColumnsOverlay() {
                       userSelect: 'none',
                     }}
                   >
-                    Empty row
+                    空行
                   </span>
                 )}
                 {/* Sticky acts chevron — top header row (the act row when
@@ -3128,7 +3130,7 @@ export default function ChapterColumnsOverlay() {
             }}
             className="block w-full text-left px-3 py-1.5 text-zinc-200 hover:bg-zinc-700 transition-colors"
           >
-            Insert {chapterLabel.toLowerCase()}
+            插入{chapterLabel}
           </button>
         </div>
       )}

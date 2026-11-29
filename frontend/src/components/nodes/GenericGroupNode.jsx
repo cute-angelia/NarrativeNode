@@ -171,7 +171,7 @@ export default function GenericGroupNode({ id, data, selected, width, height }) 
           ref={colourAnchorRef}
           className="nodrag"
           onClick={() => setColourPickerOpen((o) => !o)}
-          title="Set group colour"
+          title="设置分组颜色"
           style={{
             flexShrink: 0,
             cursor: 'pointer',
@@ -182,7 +182,7 @@ export default function GenericGroupNode({ id, data, selected, width, height }) 
             backgroundColor: colour,
             padding: 0,
           }}
-          aria-label={`Group colour: ${colour}. Click to open picker.`}
+          aria-label={`分组颜色：${colour}。点击打开取色器。`}
         />
         <EntityColorPicker
           value={colour}
@@ -201,7 +201,7 @@ export default function GenericGroupNode({ id, data, selected, width, height }) 
             className="nodrag"
             autoFocus
             value={titleDraft}
-            placeholder="Group title…"
+            placeholder="分组标题…"
             onFocus={() => { titleEditedRef.current = false; titleEscapedRef.current = false; setTitleDraft(title) }}
             onChange={(e) => { titleEditedRef.current = true; setTitleDraft(e.target.value) }}
             onBlur={commitTitleIfChanged}
@@ -233,9 +233,9 @@ export default function GenericGroupNode({ id, data, selected, width, height }) 
               opacity: title ? 1 : 0.6,
               fontStyle: title ? 'normal' : 'italic',
             }}
-            title="Double-click to edit"
+            title="双击编辑"
           >
-            {title || 'Group'}
+            {title || '分组'}
           </span>
         )}
 
@@ -247,8 +247,8 @@ export default function GenericGroupNode({ id, data, selected, width, height }) 
           className="nodrag"
           onClick={(e) => { e.stopPropagation(); updateNodeData(id, { concept_group: !isConceptGroup }) }}
           title={isConceptGroup
-            ? 'Concept group (ports on). Click to make it an organisation-only group.'
-            : 'Organisation group (ports off). Click to turn concept mode on.'}
+            ? '概念分组（已开启连接端口）。点击切换为仅整理用分组。'
+            : '整理分组（未开启连接端口）。点击开启概念模式。'}
           style={{
             flexShrink: 0,
             background: 'transparent',
@@ -261,7 +261,7 @@ export default function GenericGroupNode({ id, data, selected, width, height }) 
             opacity: hovered ? 0.75 : 0,
             transition: 'opacity 0.15s',
           }}
-          aria-label={isConceptGroup ? 'Concept group; click to switch to organisation only' : 'Organisation group; click to enable concept mode'}
+          aria-label={isConceptGroup ? '概念分组；点击切换为仅整理用分组' : '整理分组；点击开启概念模式'}
         >
           {isConceptGroup ? '◈' : '▭'}
         </button>
@@ -270,7 +270,7 @@ export default function GenericGroupNode({ id, data, selected, width, height }) 
         <button
           className="nodrag"
           onClick={(e) => { e.stopPropagation(); deleteNode(id) }}
-          title="Delete group (contents stay on the canvas)"
+          title="删除分组（分组内节点保留在画布上）"
           style={{
             flexShrink: 0,
             background: 'transparent',

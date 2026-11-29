@@ -107,7 +107,7 @@ export default function ReferenceNode({ id, data, selected }) {
   // rich-text body of a note ('media' is the only sub_type with the
   // upload/player body) and shows its own badge. Note-like gates below
   // therefore test `subType !== 'media'` so concept follows the note path.
-  const badgeLabel = subType === 'concept' ? 'CONCEPT' : subType === 'media' ? 'MEDIA' : 'NOTE'
+  const badgeLabel = subType === 'concept' ? '概念' : subType === 'media' ? '媒体' : '笔记'
   const title = data.title || ''
   const colour = data.colour || '#40afd0'
   const content = data.content || ''
@@ -241,11 +241,11 @@ export default function ReferenceNode({ id, data, selected }) {
   const handleConvertToPlainText = useCallback(async () => {
     setContextMenu(null)
     const result = await confirm({
-      title: 'Convert to plain text',
-      message: 'Convert to plain text? All formatting will be lost.',
+      title: '转换为纯文本',
+      message: '确定要转换为纯文本吗？所有格式都将会丢失。',
       buttons: [
-        { label: 'Convert', value: 'convert', style: 'primary' },
-        { label: 'Cancel',  value: 'cancel',  style: 'neutral' },
+        { label: '转换', value: 'convert', style: 'primary' },
+        { label: '取消', value: 'cancel',  style: 'neutral' },
       ],
     })
     if (result !== 'convert') return
@@ -297,11 +297,11 @@ export default function ReferenceNode({ id, data, selected }) {
     ).length
     if (conceptWireCount > 0) {
       const decision = await confirm({
-        title: 'Convert concept to note?',
-        message: `This concept has ${conceptWireCount} concept ${conceptWireCount === 1 ? 'wire' : 'wires'}. Converting it to a note removes ${conceptWireCount === 1 ? 'it' : 'them'} (a note has no concept ports). Undo restores everything.`,
+        title: '将概念转换为笔记？',
+        message: `该概念当前有 ${conceptWireCount} 条概念连线。将其转换为笔记后，这些连线将被移除（笔记节点没有概念端口）。可通过撤销恢复全部内容。`,
         buttons: [
-          { label: 'Cancel', value: 'cancel' },
-          { label: 'Convert to note', value: 'ok', style: 'primary' },
+          { label: '取消', value: 'cancel' },
+          { label: '转换为笔记', value: 'ok', style: 'primary' },
         ],
         cancelValue: 'cancel',
       })
@@ -408,8 +408,8 @@ export default function ReferenceNode({ id, data, selected }) {
           className="nodrag w-3.5 h-3.5 rounded-sm border border-zinc-500 flex-shrink-0 cursor-pointer p-0"
           style={{ backgroundColor: colour }}
           onClick={() => setColourPickerOpen((o) => !o)}
-          title="Set node colour"
-          aria-label={`Node colour: ${colour}. Click to open picker.`}
+          title="设置节点颜色"
+          aria-label={`节点颜色：${colour}。点击打开取色器。`}
         />
         <EntityColorPicker
           value={colour}
@@ -440,7 +440,7 @@ export default function ReferenceNode({ id, data, selected }) {
                 onChange={handleTitleChange}
                 onBlur={handleTitleBlur}
                 onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-                placeholder="Title"
+                placeholder="标题"
                 spellCheck={false}
               />
             )}
@@ -457,7 +457,7 @@ export default function ReferenceNode({ id, data, selected }) {
             kind="concept"
             id={id}
             size={12}
-            title="Add this concept as context to the open conversation"
+            title="将此概念作为上下文添加到当前打开的会话"
             stopPropagation
             className={`nodrag flex-shrink-0 ${hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           />
@@ -469,7 +469,7 @@ export default function ReferenceNode({ id, data, selected }) {
               hovered ? 'text-zinc-500 hover:text-accent-400 opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             onClick={handleOpenInEditor}
-            title="Open in text editor"
+            title="在文本编辑器中打开"
           >
             ✎
           </button>
@@ -513,11 +513,11 @@ export default function ReferenceNode({ id, data, selected }) {
                 type: 'reference_node',
                 nodeId: id,
                 fileRef,
-                title: title || 'Untitled',
+                title: title || '未命名',
                 colour,
               }, initialState)
             }}
-            title="Open in Media Preview Panel (click again to close)"
+            title="在媒体预览面板中打开（再次点击关闭）"
             onMouseEnter={(e) => { e.currentTarget.style.color = '#d4d4d8' }}
             onMouseLeave={(e) => { e.currentTarget.style.color = '#52525b' }}
           >
@@ -541,7 +541,7 @@ export default function ReferenceNode({ id, data, selected }) {
               border: opaque ? '1px solid #52525b' : '1px solid #52525b',
             }}
             onClick={() => updateNodeData(id, { opaque: !opaque })}
-            title={opaque ? 'Semi-transparent background' : 'Opaque background'}
+            title={opaque ? '切换为半透明背景' : '切换为不透明背景'}
           >
             {opaque ? '\u25CF' : '\u25CC'}
           </button>
@@ -557,7 +557,7 @@ export default function ReferenceNode({ id, data, selected }) {
             border: '1px solid #52525b',
           }}
           onClick={() => toggleReferenceCollapse(id)}
-          title={collapsed ? 'Expand' : 'Collapse'}
+          title={collapsed ? '展开' : '折叠'}
           onMouseEnter={(e) => { e.currentTarget.style.color = '#d4d4d8' }}
           onMouseLeave={(e) => { e.currentTarget.style.color = '#52525b' }}
         >
@@ -570,7 +570,7 @@ export default function ReferenceNode({ id, data, selected }) {
               hovered ? 'text-zinc-600 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             onClick={() => deleteNode(id)}
-            title="Delete reference node"
+            title="删除参考节点"
           >
             &times;
           </button>
@@ -598,9 +598,9 @@ export default function ReferenceNode({ id, data, selected }) {
                 type="button"
                 onClick={() => setTagsExpanded(false)}
                 className="flex items-center justify-between w-full text-[9px] uppercase tracking-wider text-zinc-500 hover:text-zinc-300 mb-1"
-                title="Collapse tags"
+                title="折叠标签"
               >
-                <span>Tags</span><span>▾</span>
+                <span>标签</span><span>▾</span>
               </button>
               <ProjectTagPicker
                 currentTagIds={data.tag_ids || []}
@@ -643,16 +643,16 @@ export default function ReferenceNode({ id, data, selected }) {
                   type="button"
                   onClick={() => setTagsExpanded(true)}
                   className="text-[10px] text-zinc-500 italic flex-1 text-left hover:text-zinc-300"
-                  title="Add a tag"
+                  title="添加标签"
                 >
-                  + Add tag
+                  + 添加标签
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setTagsExpanded(true)}
                 className="text-[9px] text-zinc-500 hover:text-zinc-300 flex-shrink-0 px-0.5"
-                title="Expand tags to add or remove"
+                title="展开标签以添加或移除"
               >
                 ▸
               </button>
@@ -671,7 +671,7 @@ export default function ReferenceNode({ id, data, selected }) {
               style={{ minHeight: 40 }}
               dangerouslySetInnerHTML={{ __html: richTextPreview }}
               onDoubleClick={handleOpenInEditor}
-              title="Double-click to edit in text editor"
+              title="双击在文本编辑器中编辑"
             />
           ) : (
             /* Plain text mode — editable textarea */
@@ -691,7 +691,7 @@ export default function ReferenceNode({ id, data, selected }) {
                   requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = start + 1 })
                 }
               }}
-              placeholder="Type your notes here..."
+              placeholder="在此输入笔记内容…"
               spellCheck={false}
               style={{ minHeight: 40, tabSize: 4 }}
             />
@@ -707,7 +707,7 @@ export default function ReferenceNode({ id, data, selected }) {
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
                 >
-                  {uploading ? 'Uploading...' : 'Upload Media'}
+                  {uploading ? '正在上传…' : '上传媒体'}
                 </button>
                 <input
                   ref={fileInputRef}
@@ -723,7 +723,7 @@ export default function ReferenceNode({ id, data, selected }) {
                 {IMAGE_EXTS.test(assetName) && (
                   <img
                     src={`/api/project/assets/${assetName}`}
-                    alt={title || 'Reference image'}
+                    alt={title || '参考图片'}
                     className="nodrag"
                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                     draggable={false}
@@ -755,7 +755,7 @@ export default function ReferenceNode({ id, data, selected }) {
                     hovered ? 'text-zinc-400 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                   onClick={handleRemoveMedia}
-                  title="Remove media"
+                  title="移除媒体"
                 >
                   {'\u{1F5D1}'}
                 </button>
@@ -778,7 +778,7 @@ export default function ReferenceNode({ id, data, selected }) {
               className="w-full text-left px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
               onClick={handleConvertToConcept}
             >
-              Convert to concept
+              转换为概念
             </button>
           )}
           {subType === 'concept' && (
@@ -786,7 +786,7 @@ export default function ReferenceNode({ id, data, selected }) {
               className="w-full text-left px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
               onClick={handleConvertToNote}
             >
-              Convert to note
+              转换为笔记
             </button>
           )}
           {isRichText && subType !== 'media' && (
@@ -794,7 +794,7 @@ export default function ReferenceNode({ id, data, selected }) {
               className="w-full text-left px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
               onClick={handleConvertToPlainText}
             >
-              Convert to plain text
+              转换为纯文本
             </button>
           )}
         </div>,

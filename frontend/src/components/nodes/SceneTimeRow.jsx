@@ -369,7 +369,7 @@ export function SceneTimeChipContent({
   if (duration) {
     segments.push(
       <span key="dur" className="inline-block align-middle whitespace-nowrap">
-        <span className="text-zinc-500">Duration: </span>
+        <span className="text-zinc-500">时长：</span>
         <span className="text-zinc-300">{duration}</span>
       </span>
     )
@@ -445,7 +445,7 @@ export default function SceneTimeRow({ sceneId, sceneData }) {
       <button
         type="button"
         onClick={open}
-        title="Edit scene time"
+        title="编辑场景时间"
         className={
           'nodrag w-full flex items-start gap-1.5 text-left rounded px-1.5 py-0.5 transition-colors ' +
           (hasData
@@ -456,7 +456,7 @@ export default function SceneTimeRow({ sceneId, sceneData }) {
         <span className="flex-shrink-0 inline-flex flex-col items-center gap-0.5 mt-[2px]">
           <ClockIcon style={{ color: accentColour }} />
           {isTimeTravelling && (
-            <span title="Time Traveling" className="inline-flex">
+            <span title="时间倒流" className="inline-flex">
               <TimeTravelingIcon size={14} style={{ color: accentColour }} />
             </span>
           )}
@@ -469,7 +469,7 @@ export default function SceneTimeRow({ sceneId, sceneData }) {
             showGapFromPrior
           />
         ) : (
-          <span className="flex-1 text-[10px] italic text-center">Set scene time…</span>
+          <span className="flex-1 text-[10px] italic text-center">设置场景时间…</span>
         )}
       </button>
     </div>

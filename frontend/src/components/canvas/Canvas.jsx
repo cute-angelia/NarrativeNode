@@ -56,6 +56,7 @@ import { computeBlockedTargets } from '../../utils/portDragState'
 import useCanvasMediaAutoMigrate from '../../hooks/useCanvasMediaAutoMigrate'
 import { useAccentColor } from '../../utils/povConstants'
 import { AccentColorProvider } from './canvasContexts'
+import { ENTITY_TYPE_LABELS, ENTITY_TYPE_PLURAL_LABELS } from '../../utils/zhLabels'
 import axios from 'axios'
 
 
@@ -95,11 +96,11 @@ const edgeTypes = {
 }
 
 const ENTITY_TABS = [
-  { key: 'character', label: 'Characters' },
-  { key: 'location',  label: 'Locations'  },
-  { key: 'item',      label: 'Items'      },
-  { key: 'faction',   label: 'Factions'   },
-  { key: 'custom',    label: 'Custom'     },
+  { key: 'character', label: '角色' },
+  { key: 'location',  label: '地点' },
+  { key: 'item',      label: '物品' },
+  { key: 'faction',   label: '阵营' },
+  { key: 'custom',    label: '自定义' },
 ]
 
 const NODE_TYPE_ICONS = { character: '👤', location: '📍', item: '🎒', faction: '🚩', custom: '🔧' }
@@ -247,12 +248,12 @@ function NodeEntityPicker({ nodeId, type, screenX, screenY, onClose }) {
           autoFocus
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filter…"
+          placeholder="筛选…"
           className="w-full bg-zinc-700 text-xs text-zinc-100 px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-accent-500"
         />
       </div>
       {entities.length === 0 ? (
-        <p className="px-3 py-1.5 text-xs text-zinc-600 italic">None found.</p>
+        <p className="px-3 py-1.5 text-xs text-zinc-600 italic">未找到匹配项。</p>
       ) : entities.map((entity) => (
         <button
           key={entity.id}
@@ -303,7 +304,7 @@ function NodeContextMenu({ nodeId, x, y, onClose }) {
         className="fixed z-50 bg-zinc-800 border border-zinc-600 rounded shadow-xl py-1 min-w-[160px] text-xs"
         style={{ left: x, top: y }}
       >
-        <div className="px-3 py-1 text-[10px] text-zinc-500 uppercase tracking-wide">Add Entity</div>
+        <div className="px-3 py-1 text-[10px] text-zinc-500 uppercase tracking-wide">添加实体</div>
         {ENTITY_TABS.map(({ key, label }) => (
           <button
             key={key}
@@ -322,7 +323,7 @@ function NodeContextMenu({ nodeId, x, y, onClose }) {
           onClick={() => { onClose(); deleteNode(nodeId) }}
         >
           <span>✕</span>
-          Delete scene
+          删除场景
         </button>
       </div>
       {pickerType && (
@@ -394,7 +395,7 @@ function EntityNodeContextMenu({ nodeId, x, y, onClose, onDelete }) {
         onClick={handleAddAttribute}
       >
         <span>+</span>
-        Add Attribute
+        添加属性
       </button>
       {hasHierarchy && (
         <button
@@ -402,12 +403,12 @@ function EntityNodeContextMenu({ nodeId, x, y, onClose, onDelete }) {
           onClick={() => { onClose(); openHierarchyEditor(entity.type) }}
         >
           <span>⊞</span>
-          Edit Hierarchy...
+          编辑层级...
         </button>
       )}
       {isOrigin && entity && ['character', 'location', 'item', 'faction', 'custom'].includes(entity.type) && (
         <>
-          <div className="px-3 pt-1.5 pb-0.5 text-[10px] uppercase tracking-wider text-zinc-500">Convert to</div>
+          <div className="px-3 pt-1.5 pb-0.5 text-[10px] uppercase tracking-wider text-zinc-500">转换为</div>
           {['character', 'location', 'item', 'faction', 'custom'].filter((t) => t !== entity.type).map((t) => (
             <button
               key={t}
@@ -424,7 +425,7 @@ function EntityNodeContextMenu({ nodeId, x, y, onClose, onDelete }) {
               }}
             >
               <span className="w-4 text-center">{NODE_TYPE_ICONS[t]}</span>
-              <span className="capitalize">{t}</span>
+              <span className="capitalize">{ENTITY_TYPE_LABELS[t] || t}</span>
             </button>
           ))}
         </>
@@ -435,7 +436,7 @@ function EntityNodeContextMenu({ nodeId, x, y, onClose, onDelete }) {
           onClick={() => { onClose(); onDelete(nodeId) }}
         >
           <span>🗑</span>
-          Delete...
+          删除...
         </button>
       )}
       {isModifier && (
@@ -444,7 +445,7 @@ function EntityNodeContextMenu({ nodeId, x, y, onClose, onDelete }) {
           onClick={() => { onClose(); deleteNode(nodeId) }}
         >
           <span>🗑</span>
-          Delete modifier node
+          删除变更节点
         </button>
       )}
     </div>
@@ -489,7 +490,7 @@ function KnowledgeNodeContextMenu({ nodeId, x, y, onClose }) {
       className="fixed z-50 bg-zinc-800 border border-zinc-600 rounded shadow-xl py-1 min-w-[180px] text-xs"
       style={{ left: x, top: y }}
     >
-      <div className="px-3 pt-1.5 pb-0.5 text-[10px] uppercase tracking-wider text-zinc-500">Convert to</div>
+      <div className="px-3 pt-1.5 pb-0.5 text-[10px] uppercase tracking-wider text-zinc-500">转换为</div>
       {['character', 'location', 'item', 'faction', 'custom'].map((t) => (
         <button
           key={t}
@@ -507,7 +508,7 @@ function KnowledgeNodeContextMenu({ nodeId, x, y, onClose }) {
           }}
         >
           <span className="w-4 text-center">{NODE_TYPE_ICONS[t]}</span>
-          <span className="capitalize">{t}</span>
+          <span className="capitalize">{ENTITY_TYPE_LABELS[t] || t}</span>
         </button>
       ))}
     </div>
@@ -597,8 +598,8 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
   // will anchor to the right-clicked node or fall back to the extreme
   // among selected, so the behaviour isn't silently mode-dependent.
   const alignTitle = anchorNodeId
-    ? 'Align selected nodes to the right-clicked node\'s edge.'
-    : 'Align selected nodes to the extreme edge among the selection.'
+    ? '将所选节点对齐至右键点击节点的边缘。'
+    : '将所选节点对齐至选区最外侧边缘。'
 
   return (
     <div
@@ -607,20 +608,20 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
       style={{ left: x, top: y }}
     >
       <div className="px-3 py-1 text-[10px] text-zinc-500 uppercase tracking-wide border-b border-zinc-700 mb-1">
-        {count} nodes selected
+        已选中 {count} 个节点
       </div>
       <button
         className="w-full text-left px-3 py-1.5 text-zinc-200 hover:bg-zinc-700 flex items-center gap-2"
         onClick={() => { createGroupFromSelection(); onClose() }}
       >
         <span className="text-zinc-500">⬚</span>
-        Create New Group
+        创建新分组
       </button>
 
       {batch && (
         <>
           <div className="px-3 pt-1.5 pb-0.5 text-[10px] uppercase tracking-wider text-zinc-500">
-            Convert {batch.ids.length} {batch.sourceType}{batch.ids.length === 1 ? '' : 's'} to
+            将 {batch.ids.length} 个{ENTITY_TYPE_PLURAL_LABELS[batch.sourceType] || batch.sourceType}转换为
           </div>
           {batchTargets.map((t) => (
             <button
@@ -635,13 +636,13 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
                   sourceKind: batch.kind,
                   sourceType: batch.sourceType,
                   targetType: t,
-                  entityName: `${batch.ids.length} ${batch.sourceType}${batch.ids.length === 1 ? '' : 's'}`,
+                  entityName: `${batch.ids.length} 个${ENTITY_TYPE_PLURAL_LABELS[batch.sourceType] || batch.sourceType}`,
                   entityColour: '#888888',
                 })
               }}
             >
               <span className="w-4 text-center">{NODE_TYPE_ICONS[t]}</span>
-              <span className="capitalize">{t}</span>
+              <span className="capitalize">{ENTITY_TYPE_LABELS[t] || t}</span>
             </button>
           ))}
         </>
@@ -663,7 +664,7 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
           type="button"
         >
           <span className="text-zinc-500">⊞</span>
-          Align nodes
+          对齐节点
           <span className="ml-auto text-zinc-500">›</span>
         </button>
         {alignOpen && (
@@ -683,7 +684,7 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
               <button
                 type="button"
                 onClick={() => handleAlign('top')}
-                title="Align top edges"
+                title="顶边对齐"
                 className="flex items-center justify-center text-zinc-200 hover:bg-zinc-700 rounded text-sm leading-none"
               >
                 ↑
@@ -693,7 +694,7 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
               <button
                 type="button"
                 onClick={() => handleAlign('left')}
-                title="Align left edges"
+                title="左边对齐"
                 className="flex items-center justify-center text-zinc-200 hover:bg-zinc-700 rounded text-sm leading-none"
               >
                 ←
@@ -702,7 +703,7 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
               <button
                 type="button"
                 onClick={() => handleAlign('right')}
-                title="Align right edges"
+                title="右边对齐"
                 className="flex items-center justify-center text-zinc-200 hover:bg-zinc-700 rounded text-sm leading-none"
               >
                 →
@@ -712,7 +713,7 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
               <button
                 type="button"
                 onClick={() => handleAlign('bottom')}
-                title="Align bottom edges"
+                title="底边对齐"
                 className="flex items-center justify-center text-zinc-200 hover:bg-zinc-700 rounded text-sm leading-none"
               >
                 ↓
@@ -741,11 +742,11 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
               : 'text-zinc-600 cursor-not-allowed'
           }`}
           title={canDistribute
-            ? 'Distribute selected nodes evenly along an axis. The first and last node stay put; the rest slide into equal gaps.'
-            : 'Select at least 3 nodes to distribute.'}
+            ? '沿指定方向等距分布所选节点。首尾节点保持不动，其余节点按等间距排列。'
+            : '请至少选择 3 个节点以进行分布。'}
         >
           <span className="text-zinc-500">⇹</span>
-          Distribute nodes
+          分布节点
           <span className="ml-auto text-zinc-500">›</span>
         </button>
         {canDistribute && distributeOpen && (
@@ -756,20 +757,20 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
             <button
               type="button"
               onClick={() => handleDistribute('horizontal')}
-              title="Distribute horizontally — equal gaps along the x-axis"
+              title="水平分布——沿 X 轴保持等间距"
               className="text-left px-3 py-1.5 text-zinc-200 hover:bg-zinc-700 rounded flex items-center gap-2 text-xs"
             >
               <span className="text-zinc-500">↔</span>
-              Horizontally
+              水平分布
             </button>
             <button
               type="button"
               onClick={() => handleDistribute('vertical')}
-              title="Distribute vertically — equal gaps along the y-axis"
+              title="垂直分布——沿 Y 轴保持等间距"
               className="text-left px-3 py-1.5 text-zinc-200 hover:bg-zinc-700 rounded flex items-center gap-2 text-xs"
             >
               <span className="text-zinc-500">↕</span>
-              Vertically
+              垂直分布
             </button>
           </div>
         )}
@@ -780,7 +781,7 @@ function MultiSelectContextMenu({ x, y, count, anchorNodeId, onClose }) {
         onClick={() => { deleteSelectedNodes(); onClose() }}
       >
         <span>✕</span>
-        Delete Selected
+        删除所选
       </button>
     </div>
   )
@@ -1473,18 +1474,15 @@ function CanvasInner() {
 
   const handleReorganize = useCallback(async () => {
     const decision = await confirm({
-      title: 'Reorganize canvas?',
+      title: '确认整理画布？',
       message: (
-        'This will rearrange every scene and entity-origin node on the ' +
-        'canvas. Scenes pack inside their current chapter in overall ' +
-        'story order; entity origins land by first appearance; chapters ' +
-        'widen as needed. Your wires, chapter order, and per-scene ' +
-        'chapter assignments are preserved.\n\n' +
-        'No data is lost — Undo restores the pre-reorganize layout.'
+        '此操作将重新排列画布上的所有场景与实体初始节点。场景将按整体故事顺序收整到当前所在章节内，' +
+        '实体初始节点将按首次出现位置排列，章节宽度也会按需自动调整。您的连线、章节顺序以及各场景的章节归属均会保留。\n\n' +
+        '不会丢失任何数据——可通过“撤销”一步恢复整理前的布局。'
       ),
       buttons: [
-        { label: 'Cancel', value: 'cancel' },
-        { label: 'Reorganize', value: 'ok', style: 'primary' },
+        { label: '取消', value: 'cancel' },
+        { label: '整理画布', value: 'ok', style: 'primary' },
       ],
       cancelValue: 'cancel',
     })
@@ -2135,7 +2133,7 @@ function CanvasInner() {
       e.preventDefault()
       const dropPos = screenToFlowPosition({ x: e.clientX, y: e.clientY })
       const { addReferenceNode, updateNodeData } = useProjectStore.getState()
-      const newId = addReferenceNode(dropPos, 'media', { title: 'image' })
+      const newId = addReferenceNode(dropPos, 'media', { title: '图片' })
       // Convert the data URL into a Blob so the same upload endpoint
       // we use for OS-file drops can persist it as an asset.
       ;(async () => {
@@ -2177,7 +2175,7 @@ function CanvasInner() {
         // Mixed drop with a project file in the bunch — ambiguous,
         // refuse rather than silently picking one interpretation.
         showTransientAlert(
-          'Drop a single .nnz file on its own to open a project, or drop media files (without a .nnz) to attach them.',
+          '请单独拖入单个 .nnz 文件以打开项目，或仅拖入媒体文件（不要包含 .nnz 文件）以添加参考媒体。',
         )
         return
       }
@@ -2191,7 +2189,7 @@ function CanvasInner() {
         try {
           cardResult = await useEntitiesStore.getState().importCharacterCardFile(droppedFiles[0])
         } catch {
-          showTransientAlert('Could not import that character card.')
+          showTransientAlert('无法导入该角色卡。')
           return
         }
         if (cardResult) {
@@ -2205,12 +2203,11 @@ function CanvasInner() {
       const supported = droppedFiles.filter((f) => REFERENCE_MEDIA_EXTS.test(f.name || ''))
       const rejected = droppedFiles.filter((f) => !REFERENCE_MEDIA_EXTS.test(f.name || ''))
       if (rejected.length > 0) {
-        const names = rejected.map((f) => f.name || 'unnamed').join(', ')
+        const names = rejected.map((f) => f.name || '未命名').join('、')
         const tail = supported.length > 0
-          ? ' The supported ones were attached.'
+          ? '支持的媒体文件已自动添加。'
           : ''
-        const noun = rejected.length === 1 ? 'file' : 'files'
-        showTransientAlert(`Unsupported ${noun}: ${names}. Reference media accepts images, videos, and audio only.${tail}`)
+        showTransientAlert(`不支持的文件：${names}。参考媒体仅支持图片、视频和音频文件。${tail}`)
       }
       if (supported.length === 0) return
       const dropPos = screenToFlowPosition({ x: e.clientX, y: e.clientY })
@@ -2396,7 +2393,7 @@ function CanvasInner() {
     }
     if (isOvumRedEntity(entity)) {
       payload.extraOption = {
-        label: "Don't let this happen again this session",
+        label: '本次会话不再触发此效果',
         onChange: (checked) => setOvumRedSessionDisabled(checked),
       }
     }
@@ -2429,7 +2426,7 @@ function CanvasInner() {
             className="text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded bg-zinc-900/85 border transition-colors"
             style={{ color: accentColor, borderColor: accentColor }}
           >
-            {dragOverCanvas ? 'Drop to create a media reference' : 'Drop here to create a media reference'}
+            {dragOverCanvas ? '松开以创建参考媒体' : '拖放到此处以创建参考媒体'}
           </span>
         </div>
       )}
@@ -2515,8 +2512,8 @@ function CanvasInner() {
             onClick={handleSnapButtonClick}
             title={
               snapToGrid
-                ? 'Snap to grid: ON. Click to disable. Ctrl+click to snap all nodes to grid now.'
-                : 'Snap to grid: OFF. Click to enable. Ctrl+click to snap all nodes to grid now.'
+                ? '吸附到网格：已开启。点击关闭。按住 Ctrl+点击立即将所有节点吸附到网格。'
+                : '吸附到网格：已关闭。点击开启。按住 Ctrl+点击立即将所有节点吸附到网格。'
             }
           >
             {/* Filled horseshoe-magnet silhouette. The path traces
@@ -2541,7 +2538,7 @@ function CanvasInner() {
           <ControlButton
             data-help-region="canvas-overview:reorganize"
             onClick={handleReorganize}
-            title="Reorganize canvas: pack scenes into their chapter columns + place entity origins by first appearance"
+            title="整理画布：将场景收整到对应章节列内，并按首次出现位置排列实体初始节点"
           >
             {/* Three-column block icon: suggests "arrange into chapter columns" */}
             <svg
@@ -2560,7 +2557,7 @@ function CanvasInner() {
               <rect x="10" y="3" width="2.5" height="8" />
             </svg>
           </ControlButton>
-          <ControlButton onClick={toggleMinimap} title="Minimap" data-help-region="canvas-overview:minimap_toggle">
+          <ControlButton onClick={toggleMinimap} title="小地图" data-help-region="canvas-overview:minimap_toggle">
             <span style={{ fontSize: 14, lineHeight: 1, opacity: showMinimap ? 1 : 0.5 }}>◲</span>
           </ControlButton>
         </Controls>
@@ -2589,11 +2586,11 @@ function CanvasInner() {
           style={{ cursor: 'progress' }}
         >
           <div className="w-[340px] rounded-lg border border-zinc-700 bg-zinc-900 shadow-2xl px-5 py-4">
-            <div className="text-sm font-semibold text-zinc-100 mb-1">Organizing canvas</div>
+            <div className="text-sm font-semibold text-zinc-100 mb-1">正在整理画布</div>
             <div className="text-xs text-zinc-400 mb-3">
               {reorganizeProgress.phase === 'arranging'
-                ? 'Arranging nodes…'
-                : `Measuring nodes… ${reorganizeProgress.done} / ${reorganizeProgress.total}`}
+                ? '正在排列节点…'
+                : `正在测量节点尺寸… ${reorganizeProgress.done} / ${reorganizeProgress.total}`}
             </div>
             <div className="h-2 w-full rounded-full bg-zinc-700 overflow-hidden">
               <div
@@ -2638,7 +2635,7 @@ function CanvasInner() {
           data-minimap-resize
           data-help-region="canvas-overview:minimap_resize"
           onPointerDown={onMinimapResizeStart}
-          title="Drag to resize the minimap"
+          title="拖拽以调整小地图尺寸"
           style={{
             position: 'absolute',
             top: 0,

@@ -141,8 +141,8 @@ export default function OvumWhiteCompanionNode({ data }) {
             if (typeof onPlayPause === 'function') onPlayPause()
           }}
           onMouseDown={(e) => e.stopPropagation()}
-          aria-label={paused ? 'Play' : 'Pause'}
-          title={paused ? 'Play' : 'Pause'}
+          aria-label={paused ? '播放' : '暂停'}
+          title={paused ? '播放' : '暂停'}
           style={buttonStyle}
         >
           <PlayPauseIcon paused={paused} />
@@ -154,8 +154,8 @@ export default function OvumWhiteCompanionNode({ data }) {
             if (typeof onMute === 'function') onMute()
           }}
           onMouseDown={(e) => e.stopPropagation()}
-          aria-label={muted ? 'Unmute' : 'Mute'}
-          title={muted ? 'Unmute' : 'Mute'}
+          aria-label={muted ? '取消静音' : '静音'}
+          title={muted ? '取消静音' : '静音'}
           style={buttonStyle}
         >
           <MuteIcon muted={muted} />

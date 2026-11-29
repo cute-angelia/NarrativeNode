@@ -111,7 +111,7 @@ function TrashIcon({ className = '' }) {
 function formatMtime(ts) {
   if (ts === null || ts === undefined) return ''
   try {
-    return new Date(ts * 1000).toLocaleString()
+    return new Date(ts * 1000).toLocaleString('zh-CN')
   } catch {
     return ''
   }
@@ -120,7 +120,7 @@ function formatMtime(ts) {
 function formatDate(ts) {
   if (ts === null || ts === undefined) return ''
   try {
-    return new Date(ts * 1000).toLocaleDateString()
+    return new Date(ts * 1000).toLocaleDateString('zh-CN')
   } catch {
     return ''
   }
@@ -150,7 +150,7 @@ function CardCover({ coverUrl, missing, hidden = false, alt, accentColor, flushR
       {showImg ? (
         <img
           src={coverUrl}
-          alt={alt || 'Story cover'}
+          alt={alt || '故事封面'}
           draggable={false}
           className={`w-full h-full object-cover ${dim}`}
           onError={() => setImgError(true)}
@@ -163,7 +163,7 @@ function CardCover({ coverUrl, missing, hidden = false, alt, accentColor, flushR
       {missing && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50">
           <span className="text-[10px] font-medium text-red-100 bg-red-900/80 border border-red-500/50 rounded px-1.5 py-0.5">
-            File not found
+            文件未找到
           </span>
         </div>
       )}
@@ -189,7 +189,7 @@ function FavStar({ favourite, onToggle, forceVisible = false }) {
       type="button"
       data-help-region="projects:card_favourite"
       onClick={(e) => { e.stopPropagation(); onToggle?.() }}
-      title={favourite ? 'Remove from favourites' : 'Add to favourites'}
+      title={favourite ? '取消收藏' : '添加到收藏'}
       className={`absolute top-1 right-1 p-0.5 rounded drop-shadow transition-opacity ${
         favourite ? 'text-amber-400 opacity-100' : `text-white hover:text-amber-300 ${restState}`
       }`}
@@ -211,7 +211,7 @@ export default function ProjectCard({
   onLocate,
 }) {
   const {
-    title = 'Untitled',
+    title = '未命名',
     series,
     seriesNumber,
     tags = [],
@@ -266,7 +266,7 @@ export default function ProjectCard({
         }`}
         onClick={() => onToggleExpand?.()}
         role="button"
-        title={showPanel ? 'Collapse' : title}
+        title={showPanel ? '收起' : title}
       >
         <CardCover coverUrl={coverUrl} missing={missing} hidden={hidden} alt={title} accentColor={accent} flushRight={showPanel} />
 
@@ -285,14 +285,14 @@ export default function ProjectCard({
                   onClick={(e) => { e.stopPropagation(); onLocate?.() }}
                   className="pointer-events-auto text-xs px-2.5 py-1 rounded bg-accent-600 hover:bg-accent-500 active:bg-accent-700 active:scale-95 transition text-white"
                 >
-                  Locate
+                  定位文件
                 </button>
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onRemove?.() }}
                   className="pointer-events-auto text-xs px-2.5 py-1 rounded border border-red-500/60 text-red-200 bg-black/40 hover:bg-red-900/50 active:bg-red-900/70 active:scale-95 transition"
                 >
-                  Remove
+                  移除
                 </button>
               </>
             ) : (
@@ -302,7 +302,7 @@ export default function ProjectCard({
                 disabled={!canOpen}
                 className="pointer-events-auto text-xs px-3 py-1 rounded bg-accent-600 hover:bg-accent-500 active:bg-accent-700 active:scale-95 transition text-white disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Open
+                打开
               </button>
             )}
             </div>
@@ -354,21 +354,21 @@ export default function ProjectCard({
                   value={selectedPath}
                   onChange={(e) => setSelectedPath(e.target.value)}
                   className="w-full text-[11px] bg-zinc-900 border border-zinc-700 rounded px-1.5 py-1 text-zinc-200"
-                  title="Choose which file to open"
+                  title="选择要打开的文件"
                 >
                   {paths.map((p) => (
                     <option key={p.path} value={p.path}>
                       {p.path}
-                      {p.isAutosave ? '  (autosave)' : ''}
+                      {p.isAutosave ? '  （自动保存）' : ''}
                       {p.lastModified ? `  ·  ${formatMtime(p.lastModified)}` : ''}
                     </option>
                   ))}
                 </select>
               ) : (
-                <div className="text-[11px] text-red-300">No file found at any known path.</div>
+                <div className="text-[11px] text-red-300">所有已知路径下均未找到文件。</div>
               )}
               {warning && canOpen && (
-                <div className="text-[11px] text-amber-300">Preferred path missing; using a fallback.</div>
+                <div className="text-[11px] text-amber-300">首选路径缺失，正在使用备用路径。</div>
               )}
 
               <div className="flex items-center gap-2 pt-0.5">
@@ -379,14 +379,14 @@ export default function ProjectCard({
                   disabled={!canOpen}
                   className="text-xs px-3 py-1 rounded bg-accent-600 hover:bg-accent-500 text-white disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  Open
+                  打开
                 </button>
                 {onRemoveFromCollection && (
                   <button
                     type="button"
                     data-help-region="projects:card_remove_from_collection"
                     onClick={(e) => { e.stopPropagation(); onRemoveFromCollection() }}
-                    title="Remove from this collection. The project stays in your library and on its other shelves."
+                    title="从此合集中移除。该项目仍会保留在项目库及其他书架中。"
                     className="ml-auto text-xs px-2 py-1 rounded border border-zinc-600 text-zinc-300 hover:text-zinc-100 leading-none"
                   >
                     −
@@ -397,8 +397,8 @@ export default function ProjectCard({
                   data-help-region="projects:card_hide"
                   onClick={(e) => { e.stopPropagation(); onHide?.() }}
                   title={hidden
-                    ? 'Show this project in the library again'
-                    : 'Hide this project from the library views. The project is not deleted; you can show it again later.'}
+                    ? '在项目库中重新显示此项目'
+                    : '从项目库视图中隐藏此项目。文件不会被删除，随时可再次显示。'}
                   className={`p-1 rounded border border-zinc-600 text-zinc-300 hover:text-zinc-100 ${onRemoveFromCollection ? '' : 'ml-auto'}`}
                 >
                   {hidden ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
@@ -407,7 +407,7 @@ export default function ProjectCard({
                   type="button"
                   data-help-region="projects:card_remove"
                   onClick={(e) => { e.stopPropagation(); onRemove?.() }}
-                  title="Remove this project from the NarrativeNode library. The project file on disk is NOT deleted."
+                  title="从 NarrativeNode 项目库中移除此项目。磁盘上的项目文件不会被删除。"
                   className="p-1 rounded border border-red-700/60 text-red-300 hover:bg-red-900/40 hover:text-red-200"
                 >
                   <TrashIcon className="w-4 h-4" />

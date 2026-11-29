@@ -498,7 +498,7 @@ export default function TransitionEdge({
                   updateEdgeData(id, { label_waypoint_type: labelWpType === 'curve' ? 'sharp' : 'curve' })
                 }}
                 className="flex-shrink-0 cursor-pointer select-none self-start"
-                title={`Wire bend: ${labelWpType} (click to toggle)`}
+                title={`连线弯折：${labelWpType === 'sharp' ? '折角' : '曲线'}（点击切换）`}
                 style={{
                   width: 8,
                   height: 8,
@@ -536,13 +536,13 @@ export default function TransitionEdge({
                 }}
                 ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }}
                 className="bg-transparent text-xs text-zinc-200 focus:outline-none w-36 resize-none overflow-hidden leading-snug"
-                placeholder="Transition note..."
+                placeholder="过渡备注…"
               />
               <div className="flex flex-col gap-0.5 flex-shrink-0 self-start">
                 <button
                   onClick={handleCollapse}
                   className="text-zinc-500 hover:text-zinc-200 text-xs border border-zinc-600 hover:border-zinc-400 rounded px-1 py-0.5 leading-none"
-                  title="Collapse"
+                  title="收起"
                 >
                   ▾
                 </button>
@@ -555,7 +555,7 @@ export default function TransitionEdge({
               onClick={handleDotClick}
               onMouseEnter={() => setDotHovered(true)}
               onMouseLeave={() => setDotHovered(false)}
-              title={hasText ? data.transition_text : 'Add transition note'}
+              title={hasText ? data.transition_text : '添加过渡备注'}
               className="flex-shrink-0 cursor-grab active:cursor-grabbing"
               style={{
                 width: dotHovered ? (hasText ? 20 : 16) : (hasText ? 10 : 8),

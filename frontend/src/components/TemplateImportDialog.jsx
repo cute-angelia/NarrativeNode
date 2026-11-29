@@ -162,7 +162,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
       setErrors(data.errors || [])
       setSummary(data.summary || null)
     } catch (e) {
-      setServerError(e?.response?.data?.detail || e?.message || 'Re-parse failed.')
+      setServerError(e?.response?.data?.detail || e?.message || '重新解析失败。')
     } finally {
       setBusy(false)
     }
@@ -196,7 +196,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
       setSummary(data.summary || null)
       setStage('preview')
     } catch (e) {
-      setServerError(e?.response?.data?.detail || e?.message || 'Upload failed.')
+      setServerError(e?.response?.data?.detail || e?.message || '上传失败。')
     } finally {
       setBusy(false)
     }
@@ -209,7 +209,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
       // project has unsaved changes, the standard guard prompts the
       // writer to save / discard / cancel before we proceed.
       const guard = guardUnsavedChanges
-        ? await guardUnsavedChanges('Starting a new project from this template')
+        ? await guardUnsavedChanges('从该模板新建项目')
         : 'proceed'
       if (guard !== 'proceed') return
     }
@@ -227,7 +227,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
       setStage('done')
       try { await onApplied?.(mode) } catch { /* ignore */ }
     } catch (e) {
-      setServerError(e?.response?.data?.detail || e?.message || 'Apply failed.')
+      setServerError(e?.response?.data?.detail || e?.message || '应用失败。')
       setStage('preview')
     } finally {
       setBusy(false)
@@ -252,7 +252,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
         setFile(null)
         setStage('pick')
       } catch (e) {
-        setServerError('Could not read file for editing: ' + (e?.message || e))
+        setServerError('无法读取文件以进行编辑：' + (e?.message || e))
       }
     }
   }
@@ -272,11 +272,11 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
       <div data-help-region="template-import:modal" className="bg-zinc-900 border border-zinc-700 rounded-lg shadow-xl w-[640px] max-w-[90vw] max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700">
-          <h2 className="text-zinc-100 font-semibold">Import from Template</h2>
+          <h2 className="text-zinc-100 font-semibold">从模板导入</h2>
           <button
             onClick={onClose}
             className="text-zinc-400 hover:text-zinc-100 text-xl leading-none"
-            aria-label="Close"
+            aria-label="关闭"
           >
             ✕
           </button>
@@ -287,9 +287,8 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
           {stage === 'pick' && (
             <>
               <p className="text-zinc-300 leading-relaxed">
-                Hand a populated NarrativeNode story template (markdown) to the importer.
-                Need a blank template to give an LLM? Download the canonical one and paste it
-                into your conversation:
+                请向导入器提供已填写内容的 NarrativeNode 故事模板（Markdown）。
+                如果需要空白模板发给大语言模型（LLM），可下载标准模板并粘贴到对话中：
               </p>
               <p>
                 <a
@@ -297,7 +296,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                   download="narrativenode-story-template.md"
                   className="text-accent-400 hover:text-accent-300 underline"
                 >
-                  Download story template (.md)
+                  下载故事模板 (.md)
                 </a>
               </p>
 
@@ -305,12 +304,12 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
               <div data-help-region="template-import:source" className="border border-zinc-700 rounded bg-zinc-950/40">
                 <div className="flex border-b border-zinc-700">
                   <SourceTab
-                    label="Paste text"
+                    label="粘贴文本"
                     active={source === 'paste'}
                     onClick={() => setSource('paste')}
                   />
                   <SourceTab
-                    label="Upload file"
+                    label="上传文件"
                     active={source === 'file'}
                     onClick={() => setSource('file')}
                   />
@@ -331,11 +330,11 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                         value={pasteText}
                         onChange={(e) => setPasteText(e.target.value)}
                         spellCheck={false}
-                        placeholder="Paste your populated template here…"
+                        placeholder="在此粘贴已填写的模板内容…"
                         className="w-full h-56 bg-zinc-950 border border-zinc-700 rounded px-2 py-1.5 text-xs text-zinc-100 font-mono focus:outline-none focus:border-accent-500 resize-y"
                       />
                       <div className="text-xs text-zinc-500 mt-1">
-                        {pasteText.length.toLocaleString()} character{pasteText.length === 1 ? '' : 's'}
+                        {pasteText.length.toLocaleString()} 个字符
                       </div>
                     </>
                   )}
@@ -343,7 +342,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
               </div>
 
               <div data-help-region="template-import:mode" className="border border-zinc-700 rounded p-3 bg-zinc-950/40 space-y-2">
-                <div className="text-zinc-300">Mode</div>
+                <div className="text-zinc-300">导入模式</div>
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input
                     type="radio"
@@ -354,8 +353,8 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                     className="mt-0.5 accent-accent-500"
                   />
                   <span>
-                    <span className="text-zinc-100">New project</span>
-                    <span className="text-zinc-400"> — start a fresh project from the template. If the active project has unsaved changes, you'll be prompted to save first.</span>
+                    <span className="text-zinc-100">新建项目</span>
+                    <span className="text-zinc-400"> —— 基于模板创建一个全新项目。如果当前项目有未保存的更改，会先提示你保存。</span>
                   </span>
                 </label>
                 <label className="flex items-start gap-2 cursor-pointer">
@@ -368,8 +367,8 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                     className="mt-0.5 accent-accent-500"
                   />
                   <span>
-                    <span className="text-zinc-100">Merge</span>
-                    <span className="text-zinc-400"> — append into the active project. Name collisions are renamed (e.g. "Alice" → "Alice (2)").</span>
+                    <span className="text-zinc-100">合并</span>
+                    <span className="text-zinc-400"> —— 追加合并到当前项目中。重名实体会自动重命名（例如“Alice”→“Alice (2)”）。</span>
                   </span>
                 </label>
 
@@ -382,7 +381,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                       htmlFor="template-layout-mode"
                       className="block text-zinc-300"
                     >
-                      Origin layout
+                      初始节点布局
                     </label>
                     <select
                       id="template-layout-mode"
@@ -390,13 +389,13 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                       onChange={(e) => setLayoutMode(e.target.value)}
                       className="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-zinc-100 focus:outline-none focus:border-accent-500"
                     >
-                      <option value="columns">Group origins before chapters</option>
-                      <option value="first_appearance">Place origins by first appearance</option>
+                      <option value="columns">按类型分列置于第一章之前</option>
+                      <option value="first_appearance">按首次出场章节放置初始节点</option>
                     </select>
                     <div className="text-xs text-zinc-500 pl-0.5">
                       {layoutMode === 'columns'
-                        ? 'All entity origin nodes sit in per-type columns to the left of chapter 1.'
-                        : 'Each origin lands in the chapter of the scene where it first appears as a chip; chapters widen on the left to fit. Entities never appearing as a chip fall back to columns.'}
+                        ? '所有实体的初始节点按类型分列放置在第一章左侧。'
+                        : '每个初始节点都会放置在其首次以实体卡形式出场的场景所属章节中，章节左侧会自动加宽以容纳；从未出场的实体则退回到分列位置。'}
                     </div>
                   </div>
                 )}
@@ -412,10 +411,10 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                       onChange={(e) => setCleanChapterActTitles(e.target.checked)}
                       className="accent-accent-500"
                     />
-                    Clean Chapter / Act titles
+                    清理章节 / 幕标题前缀
                   </label>
                   <div className="text-xs text-zinc-500 pl-0.5">
-                    Removes a leading &quot;Chapter One&quot;, &quot;Act 1:&quot;, &quot;Ch. 3 -&quot; style prefix from imported chapter and act titles, keeping the rest of the title. Turn off to import titles exactly as written.
+                    自动移除导入的章节与幕标题开头如「Chapter One」「Act 1:」「Ch. 3 -」之类的前缀，仅保留后续标题正文。关闭则按原文完整导入标题。
                   </div>
                 </div>
               </div>
@@ -431,25 +430,25 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
           {stage === 'preview' && summary && (
             <>
               <div className="text-zinc-300">
-                Parsed <span className="text-zinc-100">{payloadFilename()}</span> in <span className="text-zinc-100">{mode}</span> mode.
+                已以<span className="text-zinc-100">{mode === 'new' ? '新建项目' : '合并'}</span>模式解析 <span className="text-zinc-100">{source === 'file' ? payloadFilename() : '粘贴的模板'}</span>。
               </div>
               <div data-help-region="template-import:preview_summary" className="grid grid-cols-2 gap-2 text-sm">
-                <SummaryRow label="Characters"        value={summary.characters} />
-                <SummaryRow label="Locations"         value={summary.locations} />
-                <SummaryRow label="Items"             value={summary.items} />
-                <SummaryRow label="Factions"          value={summary.factions} />
-                <SummaryRow label="Customs"           value={summary.customs} />
-                <SummaryRow label="Relationships"     value={summary.relationships} />
-                <SummaryRow label="Knowledge"         value={summary.knowledges} />
-                <SummaryRow label="Scenes"            value={summary.scenes} />
-                <SummaryRow label="Chapters"          value={summary.chapters} />
-                <SummaryRow label="Preset Lists"      value={summary.preset_lists} />
-                <SummaryRow label="Custom Categories" value={summary.custom_categories} />
+                <SummaryRow label="角色"       value={summary.characters} />
+                <SummaryRow label="地点"       value={summary.locations} />
+                <SummaryRow label="物品"       value={summary.items} />
+                <SummaryRow label="阵营"       value={summary.factions} />
+                <SummaryRow label="自定义实体" value={summary.customs} />
+                <SummaryRow label="关系"       value={summary.relationships} />
+                <SummaryRow label="知识"       value={summary.knowledges} />
+                <SummaryRow label="场景"       value={summary.scenes} />
+                <SummaryRow label="章节"       value={summary.chapters} />
+                <SummaryRow label="预设列表"   value={summary.preset_lists} />
+                <SummaryRow label="自定义分类" value={summary.custom_categories} />
               </div>
               {hardErrors.length > 0 && (
                 <div data-help-region="template-import:diagnostics_errors" className="border border-red-800/50 bg-red-950/30 rounded p-2 max-h-80 overflow-y-auto">
                   <div className="text-red-300 font-semibold mb-1">
-                    {hardErrors.length} parse error{hardErrors.length === 1 ? '' : 's'} (blocking) — click a row to fix or skip
+                    {hardErrors.length} 个阻塞解析错误 — 点击对应行可修复或跳过
                   </div>
                   <ul className="space-y-1 text-xs text-red-200">
                     {errors.map((e, i) => {
@@ -463,22 +462,22 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                             onClick={() => isEditing ? cancelEditError() : startEditError(i)}
                             className="text-left w-full hover:bg-red-900/30 rounded px-1 py-0.5"
                           >
-                            <span className="text-red-100">L{e.line}</span>{' '}
-                            expected <span className="text-zinc-100">{e.expected}</span>;{' '}
-                            found <span className="text-zinc-300">{e.found}</span>
+                            <span className="text-red-100">第 {e.line} 行</span>{' '}
+                            期望 <span className="text-zinc-100">{e.expected}</span>；{' '}
+                            实际为 <span className="text-zinc-300">{e.found}</span>
                             {e.hint && <span className="text-zinc-500"> — {e.hint}</span>}
-                            <span className="ml-1 text-zinc-500">[{isEditing ? 'close' : 'fix …'}]</span>
+                            <span className="ml-1 text-zinc-500">[{isEditing ? '收起' : '修复…'}]</span>
                           </button>
                           {isEditing && (
                             <div className="mt-1 pl-2 border-l-2 border-red-700/60 space-y-2">
                               <div>
-                                <label className="block text-[11px] text-zinc-400 mb-0.5">Line {e.line} — original (problem highlighted):</label>
+                                <label className="block text-[11px] text-zinc-400 mb-0.5">第 {e.line} 行 — 原文（问题部分已高亮）：</label>
                                 <div className="bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-300 font-mono whitespace-pre-wrap break-words">
                                   {renderHighlightedLine(sourceText.split('\n')[e.line - 1] ?? '', e.found)}
                                 </div>
                               </div>
                               <div>
-                                <label className="block text-[11px] text-zinc-400 mb-0.5">Edit:</label>
+                                <label className="block text-[11px] text-zinc-400 mb-0.5">编辑：</label>
                                 <textarea
                                   value={editDraft}
                                   onChange={(ev) => setEditDraft(ev.target.value)}
@@ -489,7 +488,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                               </div>
                               {Array.isArray(e.suggestions) && e.suggestions.length > 0 && (
                                 <div>
-                                  <label className="block text-[11px] text-zinc-400 mb-0.5">Suggestions (click to substitute):</label>
+                                  <label className="block text-[11px] text-zinc-400 mb-0.5">修复建议（点击替换）：</label>
                                   <div className="flex flex-wrap gap-1">
                                     {e.suggestions.map((sug, si) => (
                                       <button
@@ -497,7 +496,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                                         type="button"
                                         onClick={() => setEditDraft(applySuggestion(editDraft, e.found, sug))}
                                         className="px-2 py-0.5 rounded border border-emerald-700 bg-emerald-900/30 hover:bg-emerald-900/50 text-emerald-100 text-[11px] font-mono"
-                                        title={`Replace "${e.found}" with "${sug}" in the line above`}
+                                        title={`将上方内容中的 "${e.found}" 替换为 "${sug}"`}
                                       >
                                         {sug}
                                       </button>
@@ -512,16 +511,16 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                                   disabled={busy}
                                   className="px-2 py-0.5 rounded border border-zinc-600 text-zinc-300 hover:bg-zinc-800 text-[11px]"
                                 >
-                                  Cancel
+                                  取消
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => skipErrorLine(i)}
                                   disabled={busy}
                                   className="px-2 py-0.5 rounded border border-amber-700 text-amber-100 hover:bg-amber-900/40 text-[11px]"
-                                  title="Remove this line entirely from the template and re-parse."
+                                  title="从模板中整行删除并重新解析。"
                                 >
-                                  Skip this line
+                                  跳过此行
                                 </button>
                                 <button
                                   type="button"
@@ -529,7 +528,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                                   disabled={busy}
                                   className="px-2 py-0.5 rounded bg-accent-700 hover:bg-accent-600 text-white text-[11px]"
                                 >
-                                  {busy ? 'Re-parsing…' : 'Save & re-parse'}
+                                  {busy ? '重新解析中…' : '保存并重新解析'}
                                 </button>
                               </div>
                             </div>
@@ -542,13 +541,13 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
               )}
               {warnings.length > 0 && (
                 <div data-help-region="template-import:diagnostics_warnings" className="border border-amber-800/50 bg-amber-950/30 rounded p-2 max-h-64 overflow-y-auto">
-                  <div className="text-amber-300 font-semibold mb-1">{warnings.length} warning{warnings.length === 1 ? '' : 's'} (auto-corrected or skipped — apply will proceed)</div>
+                  <div className="text-amber-300 font-semibold mb-1">{warnings.length} 条警告（已自动修正或跳过 — 仍可继续应用）</div>
                   <ul className="space-y-1 text-xs text-amber-200">
                     {warnings.map((e, i) => (
                       <li key={i}>
-                        <span className="text-amber-100">L{e.line}</span>{' '}
-                        expected <span className="text-zinc-100">{e.expected}</span>;{' '}
-                        found <span className="text-zinc-300">{e.found}</span>
+                        <span className="text-amber-100">第 {e.line} 行</span>{' '}
+                        期望 <span className="text-zinc-100">{e.expected}</span>；{' '}
+                        实际为 <span className="text-zinc-300">{e.found}</span>
                         {e.hint && <span className="text-zinc-500"> — {e.hint}</span>}
                       </li>
                     ))}
@@ -564,15 +563,15 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
           )}
 
           {stage === 'applying' && (
-            <div className="text-zinc-300">Applying import…</div>
+            <div className="text-zinc-300">正在应用导入…</div>
           )}
 
           {stage === 'done' && summary && (
             <>
-              <div className="text-zinc-100 font-semibold">Import complete.</div>
+              <div className="text-zinc-100 font-semibold">导入完成。</div>
               <div className="text-zinc-300 text-sm">
-                Created {summary.entities ?? 0} entities, {summary.relationships ?? 0} relationships,
-                {' '}{summary.knowledges ?? 0} knowledge entries, and {summary.scenes ?? 0} scenes.
+                已创建 {summary.entities ?? 0} 个实体、{summary.relationships ?? 0} 条关系、
+                {summary.knowledges ?? 0} 条知识以及 {summary.scenes ?? 0} 个场景。
               </div>
             </>
           )}
@@ -586,14 +585,14 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                 onClick={onClose}
                 className="px-3 py-1.5 rounded border border-zinc-600 text-zinc-300 hover:bg-zinc-800"
               >
-                Cancel
+                取消
               </button>
               <button
                 onClick={runPreview}
                 disabled={!hasPayload() || busy}
                 className="px-3 py-1.5 rounded bg-accent-700 hover:bg-accent-600 text-white disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {busy ? 'Parsing…' : 'Preview'}
+                {busy ? '解析中…' : '预览'}
               </button>
             </>
           )}
@@ -603,24 +602,24 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                 onClick={() => setStage('pick')}
                 className="px-3 py-1.5 rounded border border-zinc-600 text-zinc-300 hover:bg-zinc-800"
               >
-                Back
+                返回
               </button>
               {hardErrors.length > 0 && (
                 <>
                   <button
                     onClick={openForEdit}
                     className="px-3 py-1.5 rounded border border-zinc-600 text-zinc-200 hover:bg-zinc-800"
-                    title="Open the template text in the editor so you can fix the flagged lines."
+                    title="在编辑器中打开模板文本，以便手动修改报错行。"
                   >
-                    Edit & re-parse
+                    编辑并重新解析
                   </button>
                   <button
                     onClick={() => applyImport({ skipErrors: true })}
                     disabled={busy || !summary}
                     className="px-3 py-1.5 rounded border border-amber-700 text-amber-100 hover:bg-amber-900/40 disabled:opacity-40 disabled:cursor-not-allowed"
-                    title={`Apply the import anyway. The ${hardErrors.length} flagged line${hardErrors.length === 1 ? '' : 's'} will be skipped; everything else lands as previewed.`}
+                    title={`强制继续导入。标记的 ${hardErrors.length} 行错误将被跳过，其余内容按预览结果导入。`}
                   >
-                    {busy ? 'Applying…' : 'Apply anyway (skip errors)'}
+                    {busy ? '正在应用…' : '忽略错误并导入'}
                   </button>
                 </>
               )}
@@ -628,9 +627,9 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
                 onClick={() => applyImport()}
                 disabled={!canApply || busy}
                 className="px-3 py-1.5 rounded bg-accent-700 hover:bg-accent-600 text-white disabled:opacity-40 disabled:cursor-not-allowed"
-                title={hardErrors.length ? 'Fix parse errors first, or use "Apply anyway" to skip the flagged lines.' : null}
+                title={hardErrors.length ? '请先修复解析错误，或点击“忽略错误并导入”跳过报错行。' : null}
               >
-                {busy ? 'Applying…' : (mode === 'new' ? 'Start new project' : 'Merge into project')}
+                {busy ? '正在应用…' : (mode === 'new' ? '新建项目' : '合并到当前项目')}
               </button>
             </>
           )}
@@ -639,7 +638,7 @@ export default function TemplateImportDialog({ open, onClose, onApplied, guardUn
               onClick={onClose}
               className="px-3 py-1.5 rounded bg-accent-700 hover:bg-accent-600 text-white"
             >
-              Done
+              完成
             </button>
           )}
         </div>

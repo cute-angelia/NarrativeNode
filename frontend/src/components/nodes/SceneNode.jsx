@@ -123,7 +123,7 @@ function ChipContextMenu({ x, y, onClose, onAddAttribute }) {
         onClick={onAddAttribute}
       >
         <span>+</span>
-        Add Attribute
+        添加属性
       </button>
     </div>
   )
@@ -459,7 +459,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
           onDragStart={(e) => onDragStart(entityRef.entity_id, e)}
           onDragEnd={onDragEnd}
           onClick={(e) => e.stopPropagation()}
-          title="Drag to reorder"
+          title="拖动以调整顺序"
           style={{ fontSize: 10, lineHeight: 1, left: 2, top: '50%', transform: 'translateY(-50%)' }}
         >⠿</span>
 
@@ -468,7 +468,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
           <button
             className="nodrag text-zinc-500 hover:text-zinc-200 text-[10px] leading-none flex-shrink-0"
             onClick={(e) => { e.stopPropagation(); setHierarchyExpanded((v) => !v) }}
-            title={hierarchyExpanded ? 'Collapse hierarchy' : 'Show location hierarchy'}
+            title={hierarchyExpanded ? '收起地点层级' : '展开地点层级'}
           >
             {hierarchyExpanded ? '▴' : '▾'}
           </button>
@@ -483,7 +483,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
             outlineOffset: 2,
             borderRadius: 2,
           } : undefined}
-          title={avatarDrop.isDragOver ? 'Drop to apply as avatar at this scene' : undefined}
+          title={avatarDrop.isDragOver ? '松开以应用为此场景的头像' : undefined}
         >
         <ImageHoverPreview
           src={assetName ? `/api/project/assets/${assetName}` : null}
@@ -549,7 +549,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
                 <div className="space-y-1">
                   <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-zinc-400">
                     <CircumstanceTypeBadge size={11} />
-                    <span>Circumstances</span>
+                    <span>处境</span>
                   </div>
                   <div className="space-y-1">
                     {/* Temporaries sorted to top within their type */}
@@ -580,7 +580,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
                 <div className="space-y-1">
                   <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-zinc-400">
                     <MotivatorTypeBadge size={11} />
-                    <span>Motivators</span>
+                    <span>动机</span>
                   </div>
                   <div className="space-y-1">
                     {tempMots.map((e) => (
@@ -618,7 +618,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
               <span
                 className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-zinc-800/80 hover:bg-zinc-800 nodrag"
                 style={{ border: `1px solid ${effectiveColour}` }}
-                title="Active circumstances + motivators at this scene — click to open"
+                title="当前场景生效的处境与动机 — 点击打开"
               >
                 {totalCircs > 0 && (
                   <span className="inline-flex items-center gap-0.5">
@@ -643,7 +643,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
         {isOrphaned && (
           <span
             className="text-amber-500 text-[10px]"
-            title="Orphaned: no incoming connection. Wire this entity from upstream to resolve."
+            title="孤立实体：无上游连线。请从上游连入此实体以解析状态。"
           >
             ⚮
           </span>
@@ -660,7 +660,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
           id={entityRef.entity_id}
           anchorNodeId={nodeId}
           size={11}
-          title="Add this entity at this scene as context to the open conversation"
+          title="将此实体在此场景的状态作为上下文添加到当前打开的会话"
           stopPropagation
           className="absolute right-5 top-1/2 -translate-y-1/2 opacity-0 group-hover/chip:opacity-100 transition-opacity"
         />
@@ -670,7 +670,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
           <button
             className="absolute right-1.5 text-zinc-500 hover:text-red-400 text-[10px] nodrag"
             onClick={(e) => { e.stopPropagation(); removeEntityChip(nodeId, entityRef.entity_id) }}
-            title="Remove from this scene"
+            title="从当前场景移除"
           >
             ✕
           </button>
@@ -704,7 +704,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
         <div data-help-region="entity-chip:changes" className="px-2 pt-0.5 pb-1 space-y-0.5">
           {/* Section header — only shown when both groups have entries */}
           {(subChips.length > 0 || tempCMSubChips.length > 0) && awarenessSubChips.length > 0 && (
-            <div className="text-[8px] text-zinc-400 uppercase tracking-wider mb-0.5">Attributes</div>
+            <div className="text-[8px] text-zinc-400 uppercase tracking-wider mb-0.5">属性</div>
           )}
           {subChips.map((chip, i) => {
             // Map sub-chip field label → review_fields key to check if flagged
@@ -868,7 +868,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
           ))}
           {/* Section header — only shown when awareness exists alongside another group */}
           {awarenessSubChips.length > 0 && subChips.length > 0 && (
-            <div className="text-[8px] text-zinc-400 uppercase tracking-wider mt-0.5 mb-0.5">Awareness</div>
+            <div className="text-[8px] text-zinc-400 uppercase tracking-wider mt-0.5 mb-0.5">认知</div>
           )}
           {awarenessSubChips.map((rec) => {
             // Phase 1.21h — match the field key on the TARGET's EntityRef
@@ -1066,7 +1066,7 @@ const EntityChip = memo(function EntityChip({ nodeId, entityRef, onDragStart, on
 // the store via `updateNodeData`. Commit only fires when the user
 // actually typed (`editedRef`), so click-in-click-out with no edit
 // doesn't clobber a concurrent external title change.
-function SceneTitleInput({ id, title, updateNodeData, className, placeholder = 'Title…' }) {
+function SceneTitleInput({ id, title, updateNodeData, className, placeholder = '标题…' }) {
   const [focused, setFocused] = useState(false)
   const [draft, setDraft] = useState('')
   const editedRef = useRef(false)
@@ -1092,7 +1092,7 @@ function SceneTitleInput({ id, title, updateNodeData, className, placeholder = '
     <input
       className={className}
       name="node-title"
-      aria-label={placeholder || 'Title'}
+      aria-label={placeholder || '标题'}
       placeholder={placeholder}
       value={display}
       onChange={onChange}
@@ -2336,11 +2336,11 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
             <div data-help-region="scene-node:header" className="px-3 pt-2 pb-1">
               <div className="flex items-center gap-2 pb-1">
                 <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold bg-purple-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-                  Scene : Flashback
+                  场景 : 闪回
                 </span>
                 {!hasPovWire && !data.pov_entity_id && (
-                  <span className="text-[8px] text-zinc-500 uppercase tracking-wide bg-zinc-800/60 border border-zinc-700 px-1 py-0.5 rounded flex-shrink-0" title="No POV wire connected to this scene">
-                    No POV
+                  <span className="text-[8px] text-zinc-500 uppercase tracking-wide bg-zinc-800/60 border border-zinc-700 px-1 py-0.5 rounded flex-shrink-0" title="此场景未连接视角（POV）连线">
+                    无 POV
                   </span>
                 )}
                 <div className="flex-1" />
@@ -2349,13 +2349,13 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                     hovered ? 'text-zinc-500 hover:text-accent-400 opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                   onClick={handleOpenEditor}
-                  title="Open in text editor"
+                  title="在文本编辑器中打开"
                 >✎</button>
                 <AttachToChatButton
                   kind="scene"
                   id={id}
                   size={12}
-                  title="Add this scene as context to the open conversation"
+                  title="将此场景作为上下文添加到当前打开的会话"
                   stopPropagation
                   className={`nodrag flex-shrink-0 ${hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                 />
@@ -2364,7 +2364,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                     hovered ? 'text-zinc-600 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                   onClick={() => deleteNode(id)}
-                  title="Delete node"
+                  title="删除节点"
                 >×</button>
               </div>
               <SceneTitleInput
@@ -2383,19 +2383,19 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
             <div data-help-region="scene-node:header" className="px-3 pt-2 pb-1.5">
             <div className="flex items-center gap-2">
               <span className="text-[9px] text-purple-400 uppercase tracking-widest font-semibold bg-purple-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-                Scene
+                场景
               </span>
               {!hasPovWire && !data.pov_entity_id && (
-                <span className="text-[8px] text-zinc-500 uppercase tracking-wide bg-zinc-800/60 border border-zinc-700 px-1 py-0.5 rounded flex-shrink-0" title="No POV wire connected to this scene">
-                  No POV
+                <span className="text-[8px] text-zinc-500 uppercase tracking-wide bg-zinc-800/60 border border-zinc-700 px-1 py-0.5 rounded flex-shrink-0" title="此场景未连接视角（POV）连线">
+                  无 POV
                 </span>
               )}
               {povOrderIssue && (
                 <span
                   className="text-[8px] text-amber-400 uppercase tracking-wide bg-amber-900/30 border border-amber-700/60 px-1 py-0.5 rounded flex-shrink-0"
-                  title={`POV order regression: in ${povOrderIssue.currentChapterTitle}, previous POV scene was in ${povOrderIssue.previousChapterTitle}`}
+                  title={`POV 顺序倒退：当前场景位于 ${povOrderIssue.currentChapterTitle}，上一个 POV 场景位于 ${povOrderIssue.previousChapterTitle}`}
                 >
-                  ⚠ POV Order
+                  ⚠ POV 顺序
                 </span>
               )}
               {/* Spacer pushes circumstance marker + buttons to the right */}
@@ -2413,7 +2413,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                 kind="scene"
                 id={id}
                 size={12}
-                title="Add this scene as context to the open conversation"
+                title="将此场景作为上下文添加到当前打开的会话"
                 stopPropagation
                 className={`nodrag flex-shrink-0 ${hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
               />
@@ -2440,13 +2440,13 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                 const popoverContent = (
                   <div className="px-2 py-1.5 space-y-2 min-w-[240px]">
                     <div className="text-[9px] uppercase tracking-wider text-zinc-500">
-                      {data.title?.trim() || 'Scene'}
+                      {data.title?.trim() || '场景'}
                     </div>
                     {sceneCircs.length > 0 && (
                       <div className="space-y-1">
                         <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-zinc-400">
                           <CircumstanceTypeBadge size={11} />
-                          <span>At the scene level</span>
+                          <span>场景层级</span>
                         </div>
                         <div className="space-y-1">
                           {sceneCircs.map((c) => (
@@ -2467,7 +2467,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                       return (
                         <div key={bucketEntry.entityId} className="space-y-1">
                           <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-zinc-400">
-                            <span style={{ color: bucketEntry.dispColour }}>{bucketEntry.dispName || '(unnamed)'}</span>
+                            <span style={{ color: bucketEntry.dispColour }}>{bucketEntry.dispName || '(未命名)'}</span>
                           </div>
                           <div className="space-y-1">
                             {bucketEntry.circumstances.map((a) => (
@@ -2498,7 +2498,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                     <span
                       className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-zinc-800/80 hover:bg-zinc-800 nodrag flex-shrink-0"
                       style={{ border: `1px solid ${accentColor}` }}
-                      title="Active circumstances at this scene — click to open"
+                      title="当前场景生效的处境 — 点击打开"
                     >
                       <CircumstanceTypeBadge size={11} />
                       <span className="text-[9px] text-zinc-300 font-semibold">{total}</span>
@@ -2511,7 +2511,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                   hovered ? 'text-zinc-600 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
                 onClick={() => deleteNode(id)}
-                title="Delete node"
+                title="删除节点"
               >
                 ×
               </button>
@@ -2534,7 +2534,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                   hovered ? 'text-zinc-500 hover:text-accent-400 opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
                 onClick={handleOpenEditor}
-                title="Open in text editor"
+                title="在文本编辑器中打开"
               >
                 ✎
               </button>
@@ -2547,13 +2547,13 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
             <div className="px-3 pb-1 -mt-1">
               {data.parent_scene_id ? (
                 <span className="text-[9px] text-zinc-500 italic">
-                  Flashback of {(() => {
+                  闪回自 {(() => {
                     const parent = useProjectStore.getState().nodes.find((n) => n.id === data.parent_scene_id)
-                    return parent?.data?.title || 'Untitled Scene'
+                    return parent?.data?.title || '未命名场景'
                   })()}
                 </span>
               ) : (
-                <span className="text-[9px] text-amber-500">⚠ No parent scene. Wire a scene's output into this node.</span>
+                <span className="text-[9px] text-amber-500">⚠ 无父级场景。请将场景的输出端连入此节点。</span>
               )}
             </div>
           )}
@@ -2589,7 +2589,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                   onDragStart={handlePovDragStart}
                   onDragEnd={handlePovDragEnd}
                   onClick={(e) => e.stopPropagation()}
-                  title="Drag to attach POV to a character"
+                  title="拖动以将 POV 绑定到角色"
                   style={{ fontSize: 10, lineHeight: 1, left: 2, top: '50%', transform: 'translateY(-50%)', color: povColor }}
                 >⠿</span>
                 <span
@@ -2597,7 +2597,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                   draggable
                   onDragStart={handlePovDragStart}
                   onDragEnd={handlePovDragEnd}
-                  title="Drag to attach POV to a character"
+                  title="拖动以将 POV 绑定到角色"
                   style={{ width: 32, height: 16, color: povColor, backgroundColor: povDerived.bg, border: `1px solid ${povDerived.borderSubtle}`, borderRadius: 3 }}
                 >POV</span>
                 {povChainIndex != null && (
@@ -2605,14 +2605,14 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                 )}
                 <span className="text-[8px] ml-1.5 flex flex-col" style={{ color: povColor }}>
                   {!NON_CHARACTER_POV_TYPES.has(storyPovType) && (
-                    <span title="No character to attach to">⚠ No character</span>
+                    <span title="无可绑定的角色">⚠ 无角色</span>
                   )}
-                  {povNoPathToStart && <span title="No path to POV start node">⚠ No path to start</span>}
+                  {povNoPathToStart && <span title="未连接至 POV 起点节点">⚠ 未连至起点</span>}
                 </span>
                 <button
                   className="absolute right-1.5 text-zinc-500 hover:text-red-400 text-[12px] font-bold nodrag leading-none"
                   onClick={handleRemovePov}
-                  title="Remove POV from this scene"
+                  title="从此场景移除 POV"
                 >−</button>
                 <PortHandle nodeId={id} nodeType="sceneNode" type="target" position={Position.Left} id="pov-in"
                   style={povHandleStyles.in}
@@ -2649,7 +2649,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                   className="text-[8px] text-zinc-500 uppercase tracking-wider select-none flex-shrink-0"
                   style={{ padding: '1px 6px', borderBottom: '1px solid #52525b44' }}
                 >
-                  Description
+                  描述
                 </div>
                 <div
                   ref={descTextRef}
@@ -2696,7 +2696,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
           {hasChips && (
             <div data-help-region="scene-node:entities" className="px-2 pb-2 pt-1 border-t border-zinc-700/60 space-y-0.5">
               <div className="text-[9px] uppercase tracking-widest text-green-400/70 px-0.5 pb-0.5 select-none">
-                Entities
+                实体
               </div>
               {orderedChips.map((ref) => {
                 const chipHasPov = (hasPovWire || povNoPathToStart) && data.pov_entity_id === ref.entity_id
@@ -2735,7 +2735,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                           onDragStart={handlePovDragStart}
                           onDragEnd={handlePovDragEnd}
                           onClick={(e) => e.stopPropagation()}
-                          title="Drag to reassign POV to a different character"
+                          title="拖动以将 POV 重新分配给其他角色"
                           style={{ fontSize: 10, lineHeight: 1, left: 2, top: '50%', transform: 'translateY(-50%)', color: povColor }}
                         >⠿</span>
                         {/* Badge label — also draggable */}
@@ -2744,7 +2744,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                           draggable
                           onDragStart={handlePovDragStart}
                           onDragEnd={handlePovDragEnd}
-                          title="Drag to reassign POV to a different character"
+                          title="拖动以将 POV 重新分配给其他角色"
                           style={{
                             width: 32, height: 16,
                             color: povColor,
@@ -2757,7 +2757,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                           <span className="text-[9px] font-bold ml-1 flex-shrink-0" style={{ color: povColor }}>{povChainIndex}</span>
                         )}
                         {povNoPathToStart && (
-                          <span className="text-[8px] ml-1.5" style={{ color: povColor }} title="No path to POV start node">⚠ No path to start</span>
+                          <span className="text-[8px] ml-1.5" style={{ color: povColor }} title="未连接至 POV 起点节点">⚠ 未连至起点</span>
                         )}
                         {/* POV input port */}
                         <PortHandle
@@ -2802,12 +2802,12 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                         <button
                           className="text-zinc-600 hover:text-amber-400 text-[10px] opacity-0 group-hover/povchip:opacity-100 transition-opacity"
                           onClick={handleEjectPov}
-                          title="Detach POV from this character"
+                          title="从该角色解绑 POV"
                         >⏏</button>
                         <button
                           className="text-zinc-500 hover:text-red-400 text-[10px]"
                           onClick={handleRemovePov}
-                          title="Remove POV from this scene"
+                          title="从此场景移除 POV"
                         >✕</button>
                       </span>
                     </div>
@@ -2850,7 +2850,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
           {(relChipsAtScene.length > 0 || dropIndicator?.kind === 'relationship') && (
             <div data-help-region="scene-node:relationships" className="px-2 pb-2 pt-1 border-t border-zinc-700/60 space-y-0.5">
               <div className="text-[9px] uppercase tracking-widest text-violet-400/70 px-0.5 pb-0.5 select-none">
-                Relationships
+                关系
               </div>
               {relChipsAtScene.map((rel, i) => (
                 <Fragment key={rel.id}>
@@ -2883,7 +2883,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
                 className="text-[9px] uppercase tracking-widest px-0.5 pb-0.5 select-none"
                 style={{ color: `${KNOWLEDGE_COLOUR}b3` }}
               >
-                Knowledge
+                知识
               </div>
               {knowledgeChipsAtScene.map((k, i) => (
                 <Fragment key={k.id}>
@@ -2910,7 +2910,7 @@ function SceneNode({ id, data, selected, positionAbsoluteX, width }) {
           {/* Drop hint when dragging over (no chips yet) */}
           {isDragOver && !hasChips && (
             <div className="px-2 pb-2 pt-1 border-t border-zinc-700/60">
-              <div className="text-xs text-purple-400 text-center py-1">Drop to add entity</div>
+              <div className="text-xs text-purple-400 text-center py-1">松开以添加实体</div>
             </div>
           )}
           </div>{/* end belowDescRef wrapper */}

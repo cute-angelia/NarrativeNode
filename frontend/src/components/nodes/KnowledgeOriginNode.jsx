@@ -295,8 +295,8 @@ export default function KnowledgeOriginNode({ id, data, selected }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       title={isOrphan
-        ? 'Orphaned origin node — its Knowledge has been deleted; remove this node from the canvas'
-        : 'Knowledge origin — click to open the Knowledge Detail Panel.'}
+        ? '孤立初始节点 — 对应的知识已被删除；请从画布中移除此节点'
+        : '知识初始节点 — 点击打开知识详情面板'}
     >
       {/* Output port — wire-to-entity-target grants awareness at the
           target's chain position. Wire connect handler ships in a
@@ -354,7 +354,7 @@ export default function KnowledgeOriginNode({ id, data, selected }) {
           className="text-[9px] uppercase tracking-widest font-semibold px-1.5 py-0.5 rounded flex-shrink-0"
           style={{ color: KNOWLEDGE_COLOUR, backgroundColor: KNOWLEDGE_COLOUR + '22' }}
         >
-          NEW : KNOWLEDGE
+          新建 : 知识
         </span>
         <div className="flex items-center gap-1 nodrag">
           {knowledgeId && (
@@ -363,7 +363,7 @@ export default function KnowledgeOriginNode({ id, data, selected }) {
               id={knowledgeId}
               anchorNodeId={id}
               size={12}
-              title="Add this knowledge at its origin as context to the open conversation"
+              title="将此知识的初始状态作为上下文添加到当前打开的会话"
               stopPropagation
               className={hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}
             />
@@ -373,7 +373,7 @@ export default function KnowledgeOriginNode({ id, data, selected }) {
               hovered ? 'text-zinc-500 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             onClick={handleDeleteClick}
-            title="Delete this knowledge"
+            title="删除此知识"
           >
             ✕
           </button>
@@ -390,7 +390,7 @@ export default function KnowledgeOriginNode({ id, data, selected }) {
             outlineOffset: 2,
             borderRadius: 2,
           } : undefined}
-          title={avatarDrop.isDragOver ? 'Drop to apply as the knowledge\'s avatar at this anchor' : undefined}
+          title={avatarDrop.isDragOver ? '松开以应用为该知识在此锚点的头像' : undefined}
         >
         <ImageHoverPreview src={assetName ? `/api/project/assets/${assetName}` : null} borderColour={colour} size={100}>
           <span
@@ -415,7 +415,7 @@ export default function KnowledgeOriginNode({ id, data, selected }) {
             className="text-sm font-medium break-words leading-snug"
             style={{ color: isOrphan ? '#a1a1aa' : (knowledge?.colour || '#e4e4e7') }}
           >
-            {knowledge?.name || (isOrphan ? '(missing knowledge)' : '(unnamed)')}
+            {knowledge?.name || (isOrphan ? '(知识已丢失)' : '(未命名)')}
           </div>
         </div>
       </div>
@@ -446,7 +446,7 @@ export default function KnowledgeOriginNode({ id, data, selected }) {
                 padding: '1px 6px',
               }}
             >
-              <span className="text-zinc-500 uppercase tracking-wider">Description</span>
+              <span className="text-zinc-500 uppercase tracking-wider">描述</span>
             </div>
             <div
               ref={descTextRef}

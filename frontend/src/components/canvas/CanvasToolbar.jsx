@@ -90,7 +90,7 @@ export default function CanvasToolbar() {
             ref={btnRef}
             onClick={handleToggleMenu}
             data-help-region="canvas-overview:add_to_canvas"
-            title="Add to canvas"
+            title="添加到画布"
             className={`w-8 h-8 rounded-full flex items-center justify-center shadow transition-colors ${
               menuOpen
                 ? 'bg-accent-600 text-white'
@@ -113,7 +113,7 @@ export default function CanvasToolbar() {
                 const edges = useProjectStore.getState().edges
                 tidyWires(getNodes(), buildHandlePositionMap(edges, getInternalNode))
               }}
-              title="Tidy Wires (experimental — quality not yet sufficient for general use)"
+              title="整理连线（实验性功能——当前效果尚不足以用于常规使用）"
               className="w-5 h-5 rounded-full flex items-center justify-center shadow transition-colors bg-zinc-700 hover:bg-zinc-600 text-zinc-300 hover:text-zinc-100"
             >
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
@@ -134,7 +134,7 @@ export default function CanvasToolbar() {
           <button
             onClick={undo}
             disabled={!canUndo}
-            title="Undo (Ctrl+Z)"
+            title="撤销 (Ctrl+Z)"
             className={`px-2 py-1.5 text-sm rounded shadow transition-colors flex items-center justify-center ${
               canUndo
                 ? 'bg-zinc-700 text-zinc-200 hover:bg-zinc-600'
@@ -149,7 +149,7 @@ export default function CanvasToolbar() {
           <button
             onClick={redo}
             disabled={!canRedo}
-            title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
+            title="重做 (Ctrl+Y / Ctrl+Shift+Z)"
             className={`px-2 py-1.5 text-sm rounded shadow transition-colors flex items-center justify-center ${
               canRedo
                 ? 'bg-zinc-700 text-zinc-200 hover:bg-zinc-600'
@@ -174,12 +174,12 @@ export default function CanvasToolbar() {
         disabled={chaptersCount < 2 || mcpSessionActive}
         title={
           mcpSessionActive
-            ? 'Layout is locked to single-row during an MCP session (it restores when the session ends)'
+            ? 'MCP 会话期间布局已锁定为单行模式（会话结束后恢复）'
             : chaptersCount < 2
-              ? 'Row layout needs at least 2 chapters'
+              ? '多行布局至少需要 2 个章节'
               : canvasLayoutMode === 'multi'
-                ? 'Switch to single-row layout'
-                : 'Switch to multi-row layout'
+                ? '切换为单行布局'
+                : '切换为多行布局'
         }
         className={`w-8 h-8 mt-3 rounded flex items-center justify-center shadow transition-colors ${
           (chaptersCount < 2 || mcpSessionActive)

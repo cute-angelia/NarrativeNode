@@ -92,7 +92,7 @@ function SceneTimeModalMount() {
   const customs    = useEntitiesStore((s) => s.customs)
   if (!open) return null
   const initialState = node ? sceneNodeToDraft(node.data) : null
-  const sceneTitle   = node?.data?.title?.trim() || 'Untitled Scene'
+  const sceneTitle   = node?.data?.title?.trim() || '未命名场景'
   const handleSave = node
     ? (draft) => updateNodeData(sceneId, draftToSceneNodePatch(draft))
     : () => { /* dev-panel demo path — no scene to write to */ }
@@ -207,31 +207,31 @@ function SavePathModal({ onSave, onCancel, initialPath = null }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-zinc-800 border border-zinc-600 rounded-lg shadow-2xl w-[480px]">
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700">
-          <h2 className="text-sm font-semibold text-zinc-100">Save Project</h2>
+          <h2 className="text-sm font-semibold text-zinc-100">保存项目</h2>
           <button onClick={onCancel} className="text-zinc-400 hover:text-zinc-200">✕</button>
         </div>
         <form onSubmit={handleSubmit} className="p-4 space-y-3">
           <p className="text-xs text-zinc-400">
-            Choose where to save this project. Future saves will write to this location automatically.
+            选择保存此项目的位置。后续保存将自动写入该路径。
           </p>
           <input
             autoFocus
-            value={loading ? 'Loading…' : path}
+            value={loading ? '加载中…' : path}
             onChange={e => setPath(e.target.value)}
             disabled={loading}
-            placeholder="e.g. C:\Users\YourName\Documents\MyStory.nnz"
+            placeholder="例如：C:\Users\YourName\Documents\MyStory.nnz"
             className="w-full bg-zinc-700 text-sm text-zinc-100 px-3 py-2 rounded border border-zinc-600 focus:outline-none focus:border-accent-500 font-mono disabled:opacity-50"
           />
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onCancel} className="px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100">
-              Cancel
+              取消
             </button>
             <button
               type="submit"
               disabled={loading || !path.trim()}
               className="px-4 py-1.5 text-sm bg-accent-700 hover:bg-accent-600 text-white rounded disabled:opacity-50"
             >
-              Save
+              保存
             </button>
           </div>
         </form>
@@ -276,7 +276,7 @@ function TransientAlertBanner() {
       </span>
       <button
         onClick={clear}
-        aria-label="Dismiss"
+        aria-label="关闭提示"
         className={`ml-4 flex-shrink-0 ${isError ? 'text-red-300 hover:text-white' : 'text-zinc-400 hover:text-white'}`}
       >
         ✕
@@ -571,7 +571,7 @@ function App() {
   // Dynamic browser tab title
   useEffect(() => {
     const t = story?.title
-    document.title = (t && t !== 'Untitled Story') ? t + ' - NarrativeNode' : 'NarrativeNode'
+    document.title = (t && t !== 'Untitled Story' && t !== '未命名故事') ? t + ' - NarrativeNode' : 'NarrativeNode'
   }, [story?.title])
 
   // Apply accent colour palette to CSS custom properties
@@ -682,14 +682,14 @@ function App() {
 
       if (dirty) {
         const result = await confirm({
-          title: 'Opening a project from another instance',
+          title: '从另一个实例打开项目',
           message:
-            `Another instance of NarrativeNode wants to open:\n${fileName}\n\n` +
-            `You have unsaved changes in the current project.`,
+            `另一个 NarrativeNode 实例请求打开：\n${fileName}\n\n` +
+            `当前项目中还有未保存的更改。`,
           buttons: [
-            { label: 'Save and open',    value: 'save',    style: 'primary' },
-            { label: 'Discard and open', value: 'discard', style: 'danger' },
-            { label: 'Cancel',           value: 'cancel',  style: 'neutral' },
+            { label: '保存并打开', value: 'save',    style: 'primary' },
+            { label: '放弃并打开', value: 'discard', style: 'danger' },
+            { label: '取消',       value: 'cancel',  style: 'neutral' },
           ],
         })
 
@@ -895,12 +895,12 @@ function App() {
   async function guardUnsavedChanges(actionLabel) {
     if (!hasUnsavedChanges) return 'proceed'
     const result = await confirm({
-      title: 'Unsaved changes',
-      message: `You have unsaved changes. ${actionLabel} will discard them unless you save first.`,
+      title: '未保存的更改',
+      message: `当前有未保存的更改。除非先保存，否则${actionLabel}将会丢弃这些更改。`,
       buttons: [
-        { label: 'Save',                      value: 'save',    style: 'primary' },
-        { label: 'Continue without saving',   value: 'discard', style: 'danger'  },
-        { label: 'Cancel',                    value: 'cancel',  style: 'neutral' },
+        { label: '保存',         value: 'save',    style: 'primary' },
+        { label: '不保存并继续', value: 'discard', style: 'danger'  },
+        { label: '取消',         value: 'cancel',  style: 'neutral' },
       ],
     })
     if (result === 'cancel') return 'cancel'
@@ -929,19 +929,19 @@ function App() {
   }
 
   async function handleNewProject() {
-    const guard = await guardUnsavedChanges('Creating a new project')
+    const guard = await guardUnsavedChanges('新建项目')
     if (guard !== 'proceed') return
     await newProject()
   }
 
   async function handleLoadNative() {
-    const guard = await guardUnsavedChanges('Loading this project')
+    const guard = await guardUnsavedChanges('加载该项目')
     if (guard !== 'proceed') return
     await loadProjectNative()
   }
 
   async function handleLoadFromRecent(entry) {
-    const guard = await guardUnsavedChanges('Loading this project')
+    const guard = await guardUnsavedChanges('加载该项目')
     if (guard !== 'proceed') return
     await loadFromRecent(entry)
   }
@@ -957,7 +957,7 @@ function App() {
   // like nothing happened.
   async function handleOpenLibraryProject({ title, path }) {
     if (!path) return
-    const guard = await guardUnsavedChanges('Opening this project')
+    const guard = await guardUnsavedChanges('打开该项目')
     if (guard !== 'proceed') return
     // Close the library first so the loading overlay (driven by the load
     // action via `_loadingProject`) covers the canvas, not the library.
@@ -972,14 +972,14 @@ function App() {
   // (loadProjectNative bumps loadGeneration on a real load), so cancelling the
   // picker leaves you in the library.
   async function handleNewStoryFromLibrary() {
-    const guard = await guardUnsavedChanges('Creating a new project')
+    const guard = await guardUnsavedChanges('新建项目')
     if (guard !== 'proceed') return
     await newProject()
     useUiStore.getState().closeLibrary()
   }
 
   async function handleOpenFileFromLibrary() {
-    const guard = await guardUnsavedChanges('Loading this project')
+    const guard = await guardUnsavedChanges('加载该项目')
     if (guard !== 'proceed') return
     const before = useProjectStore.getState().loadGeneration
     await loadProjectNative()
@@ -1010,7 +1010,7 @@ function App() {
     const file = pendingDroppedProjectFile.file
     let cancelled = false
     ;(async () => {
-      const guard = await guardUnsavedChanges('Loading the dropped project')
+      const guard = await guardUnsavedChanges('加载拖入的项目')
       if (cancelled) return
       if (useUiStore.getState().pendingDroppedProjectFile?.id !== requestId) return
       if (guard !== 'proceed') {
@@ -1051,12 +1051,12 @@ function App() {
       try {
         const result = await useEntitiesStore.getState().importCharacterCardFile(file)
         if (!result) {
-          useUiStore.getState().showTransientAlert('Chosen file contains no character card data.')
+          useUiStore.getState().showTransientAlert('所选文件不包含角色卡数据。')
           return
         }
         useProjectStore.getState().addEntityNodeToCanvas(result.entity_node, undefined, { createdEntity: result.entity })
       } catch {
-        useUiStore.getState().showTransientAlert('Could not import the character card.')
+        useUiStore.getState().showTransientAlert('无法导入该角色卡。')
       }
     }
     input.click()
@@ -1145,7 +1145,7 @@ function App() {
             data-toc-toggle
             data-help-region="menu-bar:toc"
             onClick={toggleTocPanel}
-            title="Table of contents"
+            title="目录"
             className="w-7 h-7 flex items-center justify-center rounded transition-colors flex-shrink-0"
             style={{
               backgroundColor: tocPanelOpen ? 'rgba(82, 82, 91, 1)' : 'rgba(63, 63, 70, 1)',
@@ -1162,7 +1162,7 @@ function App() {
             data-timeline-toggle
             data-help-region="menu-bar:timeline"
             onClick={toggleTimelineNavPanel}
-            title="Timeline Navigator"
+            title="时间线导航"
             className="w-7 h-7 flex items-center justify-center rounded transition-colors flex-shrink-0"
             style={{
               backgroundColor: timelineNavPanelOpen ? 'rgba(82, 82, 91, 1)' : 'rgba(63, 63, 70, 1)',
@@ -1182,8 +1182,8 @@ function App() {
             onClick={() => useUiStore.getState().openGlobalSearch()}
             data-help-region="menu-bar:find"
             className="w-7 h-7 rounded text-white transition-colors flex-shrink-0 flex items-center justify-center bg-accent-700 hover:bg-accent-600"
-            title={`Find (${navigator.platform?.toLowerCase().includes('mac') ? 'Cmd' : 'Ctrl'}+F)`}
-            aria-label="Find"
+            title={`查找 (${navigator.platform?.toLowerCase().includes('mac') ? 'Cmd' : 'Ctrl'}+F)`}
+            aria-label="查找"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="6" cy="6" r="4" />
@@ -1201,8 +1201,8 @@ function App() {
             onClick={() => useUiStore.getState().toggleHelpMode()}
             data-help-region="menu-bar:help"
             className="w-7 h-7 rounded text-white transition-colors flex-shrink-0 flex items-center justify-center bg-accent-700 hover:bg-accent-600"
-            title="Help mode — click any element for help (Ctrl+H)"
-            aria-label="Help mode"
+            title="帮助模式 — 点击任意元素查看帮助 (Ctrl+H)"
+            aria-label="帮助模式"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
@@ -1220,8 +1220,8 @@ function App() {
             onClick={handleSave}
             data-help-region="menu-bar:save"
             className={`relative w-7 h-7 rounded text-white transition-colors flex-shrink-0 flex items-center justify-center ${savedRecently || autosavedRecently ? 'bg-green-700 hover:bg-green-600' : 'bg-accent-700 hover:bg-accent-600'}`}
-            title={`${savedRecently ? 'Saved ✓' : autosavedRecently ? 'Autosaved ✓' : hasUnsavedChanges ? 'Save (unsaved changes)' : 'Save'} (Ctrl+S)${activePath ? '\n' + activePath : '\nNo save location set'}`}
-            aria-label="Save"
+            title={`${savedRecently ? '已保存 ✓' : autosavedRecently ? '已自动保存 ✓' : hasUnsavedChanges ? '保存（有未保存的更改）' : '保存'} (Ctrl+S)${activePath ? '\n' + activePath : '\n尚未设置保存路径'}`}
+            aria-label="保存"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
@@ -1229,10 +1229,10 @@ function App() {
               <polyline points="7 3 7 8 15 8" />
             </svg>
             {(savedRecently || autosavedRecently) && (
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-300 border border-green-900" title="Saved" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-300 border border-green-900" title="已保存" />
             )}
             {!savedRecently && !autosavedRecently && hasUnsavedChanges && (
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-amber-900" title="Unsaved changes" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-amber-900" title="有未保存的更改" />
             )}
           </button>
 
@@ -1270,9 +1270,9 @@ function App() {
                 type="button"
                 onClick={beginEditTitle}
                 className="text-sm font-semibold text-zinc-200 hover:text-accent-300 truncate max-w-md transition-colors pointer-events-auto"
-                title={story?.title ? `${story.title}\n(click to edit)` : 'Click to set the story title'}
+                title={story?.title ? `${story.title === 'Untitled Story' ? '未命名故事' : story.title}\n（点击编辑）` : '点击设置故事标题'}
               >
-                {story?.title && story.title !== 'Untitled Story' ? story.title : 'Untitled Story'}
+                {story?.title && story.title !== 'Untitled Story' ? story.title : '未命名故事'}
               </button>
             )}
           </div>
@@ -1287,7 +1287,7 @@ function App() {
             <button
               onClick={toggleChapterHeaderCollapsed}
               className="w-6 h-6 flex items-center justify-center rounded transition-colors text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 flex-shrink-0 opacity-70 hover:opacity-100"
-              title="Show chapter header"
+              title="显示章节标题栏"
               style={{ fontSize: 11, lineHeight: 1 }}
             >
               {'\u25BC'}
@@ -1316,14 +1316,14 @@ function App() {
             href="/api/diagnostics/error-log"
             download="narrativenode-error.log"
             className="flex-shrink-0 text-red-300 hover:text-white underline"
-            title="Download the verbose backend error log (full tracebacks for every recent save / export failure). Useful for support."
+            title="下载详细的后端错误日志（包含近期保存/导出失败的完整堆栈信息），便于排查与反馈问题。"
           >
-            Download error log
+            下载错误日志
           </a>
           <button
             onClick={clearError}
             className="flex-shrink-0 text-red-300 hover:text-white"
-            title="Dismiss"
+            title="关闭"
           >
             ✕
           </button>
@@ -1338,8 +1338,7 @@ function App() {
           aren't being persisted. */}
       {backendDisconnected && (
         <div className="px-4 py-2 bg-red-900/80 text-red-100 text-xs border-b border-red-700 flex-shrink-0">
-          Lost connection to the NarrativeNode backend. Changes are not being saved.
-          Check the terminal window and restart NarrativeNode if needed.
+          与 NarrativeNode 后端的连接已断开，当前更改不会被保存。请检查终端窗口，如有需要请重启 NarrativeNode。
         </div>
       )}
 
@@ -1493,9 +1492,9 @@ function App() {
         <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-3 bg-zinc-950/80 backdrop-blur-sm">
           <div className="w-10 h-10 rounded-full border-2 border-zinc-600 border-t-accent-500 animate-spin" />
           <div className="text-sm text-zinc-200">
-            Opening {_loadingProjectTitle
-              ? <span className="font-medium text-zinc-50">{_loadingProjectTitle}</span>
-              : 'project'}…
+            正在打开{_loadingProjectTitle
+              ? <>「<span className="font-medium text-zinc-50">{_loadingProjectTitle}</span>」</>
+              : '项目'}…
           </div>
         </div>
       )}

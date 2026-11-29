@@ -100,7 +100,7 @@ export default function HelpModeController() {
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
           <path d="M12 17h.01" />
         </svg>
-        Help mode: click any element for its help. Esc to cancel.
+        帮助模式：点击任意元素查看对应帮助，按 Esc 取消。
       </div>
     </>
   )

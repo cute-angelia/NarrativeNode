@@ -243,7 +243,7 @@ export default function MediaPreviewTrayChip() {
       onClick={handleExpand}
       onWheel={handleWheel}
       data-help-region="media-preview-tray:chip"
-      title="Click to expand — mouse wheel to adjust volume"
+      title="点击展开 — 滚动鼠标滚轮可调节音量"
       className="flex items-center gap-2 bg-zinc-700 hover:bg-zinc-600 rounded px-1.5 py-1 cursor-pointer select-none max-w-[340px]"
     >
       {/* Hidden container for the pooled media element. display:none on the
@@ -265,7 +265,7 @@ export default function MediaPreviewTrayChip() {
         type="button"
         onClick={handleTogglePlay}
         data-help-region="media-preview-tray:play_pause"
-        title={playing ? 'Pause' : 'Play'}
+        title={playing ? '暂停' : '播放'}
         className="flex-shrink-0 text-zinc-200 hover:text-white text-xs leading-none px-1"
       >
         {playing ? '\u23F8' : '\u25B6'}
@@ -276,7 +276,7 @@ export default function MediaPreviewTrayChip() {
         type="button"
         onClick={handleDismiss}
         data-help-region="media-preview-tray:dismiss"
-        title="Stop and close"
+        title="停止并关闭"
         className="flex-shrink-0 text-zinc-400 hover:text-zinc-200 text-xs leading-none px-0.5"
       >
         ×

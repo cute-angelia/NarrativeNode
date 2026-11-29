@@ -183,8 +183,8 @@ export default function EditorToggleCorner() {
         data-help-region="dock:editor_toggle"
         onMouseDown={handleMouseDown}
         onContextMenu={handleContextMenu}
-        title={`${rightSidebarOpen ? 'Hide Editor panel' : 'Show Editor panel'}\n(drag or right click for layout)`}
-        aria-label="Toggle Editor panel"
+        title={`${rightSidebarOpen ? '隐藏编辑器面板' : '显示编辑器面板'}\n（拖拽或右键调整停靠布局）`}
+        aria-label="切换编辑器面板"
         className="absolute group transition-colors"
         style={{
           ...tabStyle,

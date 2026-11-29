@@ -255,7 +255,7 @@ export default function RelationshipChip({ nodeId, relationship, parentNodeType 
     if (effectiveState?.name) return effectiveState.name
     if (relationship.name) return relationship.name
     const parts = effectiveState?.participants || []
-    if (parts.length === 0) return 'Relationship'
+    if (parts.length === 0) return '关系'
     return participantsFallbackLabel(parts, getEntity, 3, relationship, resolveParticipantName)
   }, [relationship, effectiveState, getEntity, resolveParticipantName])
 
@@ -302,11 +302,11 @@ export default function RelationshipChip({ nodeId, relationship, parentNodeType 
 
     if (isCreationNode) {
       const ok = await confirm({
-        title: 'Delete relationship',
+        title: '删除关系',
         message: buildDeleteRelationshipMessage({ rel: relationship, getEntity, resolveName: resolveParticipantName }),
         buttons: [
-          { label: 'Delete from story', value: 'delete', style: 'danger' },
-          { label: 'Cancel', value: 'cancel', style: 'default' },
+          { label: '从故事中删除', value: 'delete', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'default' },
         ],
       })
       if (ok === 'delete') deleteObject('relationship', relationship.id)
@@ -316,11 +316,11 @@ export default function RelationshipChip({ nodeId, relationship, parentNodeType 
           .map((ent) => [ent.id, ent])
       )
       const ok = await confirm({
-        title: 'End relationship here',
+        title: '在此处结束关系',
         message: buildEndRelationshipMessage({ rel: relationship, getEntity, endNodeId: nodeId, nodes: storeNodes, entityMap, resolveName: resolveParticipantName }),
         buttons: [
-          { label: 'End here', value: 'end', style: 'danger' },
-          { label: 'Cancel', value: 'cancel', style: 'default' },
+          { label: '在此结束', value: 'end', style: 'danger' },
+          { label: '取消', value: 'cancel', style: 'default' },
         ],
       })
       if (ok === 'end') {
@@ -400,7 +400,7 @@ export default function RelationshipChip({ nodeId, relationship, parentNodeType 
         id={relationship.id}
         anchorNodeId={nodeId}
         size={10}
-        title="Add this relationship at this scene as context to the open conversation"
+        title="将此关系在此场景的状态作为上下文添加到当前打开的会话"
         stopPropagation
         className={`absolute top-0.5 right-5 transition-opacity ${hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       />
@@ -409,7 +409,7 @@ export default function RelationshipChip({ nodeId, relationship, parentNodeType 
       <button
         className={`absolute top-0.5 right-0.5 w-3.5 h-3.5 flex items-center justify-center rounded text-[9px] leading-none transition-all hover:bg-red-500/25 hover:text-red-400 nodrag ${hovered ? 'opacity-100 text-zinc-500' : 'opacity-0 pointer-events-none'}`}
         onClick={(e) => { e.stopPropagation(); handleDelete(e) }}
-        title="Delete relationship"
+        title="删除关系"
       >✕</button>
 
       {/* `NEW : RELATIONSHIP` origin-point badge for scene-born relationships.
@@ -420,9 +420,9 @@ export default function RelationshipChip({ nodeId, relationship, parentNodeType 
         <span
           className="text-[9px] uppercase tracking-widest font-semibold px-1.5 py-0.5 rounded flex-shrink-0 self-start mb-0.5"
           style={{ color: REL_COLOUR, backgroundColor: REL_COLOUR + '22' }}
-          title="Origin point of this relationship"
+          title="该关系的初始起点"
         >
-          NEW : RELATIONSHIP
+          新建 : 关系
         </span>
       )}
 

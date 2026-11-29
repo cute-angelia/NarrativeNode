@@ -141,7 +141,7 @@ export default function RelationshipOriginNode({ id, data, selected }) {
   // RelationshipLabelStack falls back to the pure participant-synthesis row.
   const resolvedName = effectiveState?.name || relationship?.name || null
   const labelNode = useMemo(() => {
-    if (!resolvedName && !participants.length) return 'Empty relationship'
+    if (!resolvedName && !participants.length) return '空关系'
     return (
       <RelationshipLabelStack
         name={resolvedName}
@@ -429,8 +429,8 @@ export default function RelationshipOriginNode({ id, data, selected }) {
       onDrop={handleDrop}
       data-dragover={isDragOver ? 'true' : undefined}
       title={isEmpty
-        ? 'Empty relationship — wire a NEW : ___ entity node (character / location / item / faction / custom / knowledge) in to add a participant'
-        : 'Relationship origin — click to open the Relationship Detail Panel'}
+        ? '空关系 — 连入一个「新建 : ___」实体节点（角色 / 地点 / 物品 / 阵营 / 自定义 / 知识）以添加参与者'
+        : '关系初始节点 — 点击打开关系详情面板'}
     >
       {/* Single input port — accepts multiple wires (entity origins converging on the origin node) */}
       <PortHandle
@@ -485,7 +485,7 @@ export default function RelationshipOriginNode({ id, data, selected }) {
           className="text-[9px] uppercase tracking-widest font-semibold px-1.5 py-0.5 rounded flex-shrink-0"
           style={{ color: REL_COLOUR, backgroundColor: REL_COLOUR + '22' }}
         >
-          NEW : RELATIONSHIP
+          新建 : 关系
         </span>
         <div className="flex items-center gap-1 nodrag">
           {relationshipId && (
@@ -494,7 +494,7 @@ export default function RelationshipOriginNode({ id, data, selected }) {
               id={relationshipId}
               anchorNodeId={id}
               size={12}
-              title="Add this relationship at its origin as context to the open conversation"
+              title="将此关系的初始状态作为上下文添加到当前打开的会话"
               stopPropagation
               className={hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}
             />
@@ -504,7 +504,7 @@ export default function RelationshipOriginNode({ id, data, selected }) {
               hovered ? 'text-zinc-500 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             onClick={handleDeleteClick}
-            title="Delete this relationship"
+            title="删除此关系"
           >
             ✕
           </button>
@@ -552,8 +552,8 @@ export default function RelationshipOriginNode({ id, data, selected }) {
       {/* ── Empty / proto state hint ── */}
       {isEmpty && (
         <div className="px-3 pb-2 text-[10px] text-zinc-500 italic leading-snug">
-          Wire a <span className="not-italic font-semibold text-violet-400">NEW : ___</span> node in to add a participant.<br />
-          <span className="text-[9px]">(character, location, item, faction, custom, knowledge)</span>
+          连入一个 <span className="not-italic font-semibold text-violet-400">新建 : ___</span> 节点以添加参与者。<br />
+          <span className="text-[9px]">（角色、地点、物品、阵营、自定义、知识）</span>
         </div>
       )}
 
@@ -581,7 +581,7 @@ export default function RelationshipOriginNode({ id, data, selected }) {
                 padding: '1px 6px',
               }}
             >
-              <span className="text-zinc-500 uppercase tracking-wider">Description</span>
+              <span className="text-zinc-500 uppercase tracking-wider">描述</span>
             </div>
             <div
               ref={descTextRef}

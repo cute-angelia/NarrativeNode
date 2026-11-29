@@ -33,6 +33,7 @@ import { usePovChain } from '../../utils/povSequence'
 import { OvumRedAvatar, isOvumRedEntity, setOvumRedSessionDisabled, getOvumRedAttributeStyle } from '../../effects/quarterlyForecasts'
 import { useProfileImageDropTarget } from '../../hooks/useProfileImageDropTarget'
 import AttachToChatButton from '../chat/AttachToChatButton'
+import { labelEntityType } from '../../utils/zhLabels'
 
 // Accent colour is now user-configurable via useAccentColor() hook
 
@@ -533,7 +534,7 @@ export default function EntityNode({ id, data, selected }) {
       }
       if (isOvumRedEntity(entity)) {
         payload.extraOption = {
-          label: "Don't let this happen again this session",
+          label: '本次会话中不再出现此事',
           onChange: (checked) => setOvumRedSessionDisabled(checked),
         }
       }
@@ -624,14 +625,14 @@ export default function EntityNode({ id, data, selected }) {
         {/* Header row: modifier badge + delete */}
         <div className="flex items-center justify-between px-3 pt-2 pb-1.5 flex-shrink-0">
           <span className="text-[9px] text-amber-400 uppercase tracking-widest font-semibold bg-amber-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-            MODIFIER
+            变更节点
           </span>
           <button
             className={`nodrag text-sm leading-none transition-opacity ${
               hovered ? 'text-zinc-600 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             onClick={(e) => { e.stopPropagation(); deleteNode(id) }}
-            title="Delete node"
+            title="删除节点"
           >
             ×
           </button>
@@ -639,7 +640,7 @@ export default function EntityNode({ id, data, selected }) {
         {/* Placeholder body */}
         <div className="flex-1 flex items-center justify-center px-3 pb-2">
           <div className="text-xs text-zinc-500 italic text-center leading-relaxed">
-            ← Wire an entity<br />to configure
+            ← 连入实体节点<br />以进行配置
           </div>
         </div>
         <PortHandle nodeId={id} nodeType="entityNode" type="source" position={Position.Right} style={ENTITY_HANDLE_STYLE} />
@@ -685,7 +686,7 @@ export default function EntityNode({ id, data, selected }) {
       onClick={handleNodeBodyClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      title={hasInput ? 'Entity modifier — select to edit overrides in sidebar' : 'Select to edit initial state in sidebar'}
+      title={hasInput ? '实体变更节点 — 点击在侧边栏中编辑变更内容' : '实体初始节点 — 点击在侧边栏中编辑初始状态'}
     >
       {/* Resize handle — single bottom-right grip, visible only when node is selected */}
       {selected && (
@@ -730,11 +731,11 @@ export default function EntityNode({ id, data, selected }) {
       <div className="flex items-center justify-between px-3 pt-2 pb-1.5">
         {hasInput ? (
           <span className="text-[9px] text-amber-400 uppercase tracking-widest font-semibold bg-amber-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-            MODIFIER : {type.toUpperCase()}
+            变更 : {labelEntityType(type)}
           </span>
         ) : (
           <span className="text-[9px] text-green-400 uppercase tracking-widest font-semibold bg-green-900/30 px-1.5 py-0.5 rounded flex-shrink-0">
-            NEW : {type.toUpperCase()}
+            新建 : {labelEntityType(type)}
           </span>
         )}
         <div className="flex items-center gap-1 nodrag">
@@ -752,8 +753,8 @@ export default function EntityNode({ id, data, selected }) {
               anchorNodeId={id}
               size={12}
               title={hasInput
-                ? 'Add this entity at this modifier as context to the open conversation'
-                : 'Add this entity at its origin as context to the open conversation'}
+                ? '将此实体在此变更节点的状态作为上下文添加到当前打开的会话'
+                : '将此实体的初始状态作为上下文添加到当前打开的会话'}
               stopPropagation
               className={hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}
             />
@@ -763,7 +764,7 @@ export default function EntityNode({ id, data, selected }) {
               hovered ? 'text-zinc-600 hover:text-red-400 opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             onClick={handleDeleteClick}
-            title="Delete node"
+            title="删除节点"
           >
             ×
           </button>
@@ -784,7 +785,7 @@ export default function EntityNode({ id, data, selected }) {
             outlineOffset: 2,
             borderRadius: 2,
           } : undefined}
-          title={avatarDrop.isDragOver ? 'Drop to apply as avatar at this anchor' : undefined}
+          title={avatarDrop.isDragOver ? '松开以应用为此锚点的头像' : undefined}
         >
         <ImageHoverPreview
           src={profileAsset ? `/api/project/assets/${profileAsset}` : null}
@@ -853,7 +854,7 @@ export default function EntityNode({ id, data, selected }) {
                     <div className="space-y-1">
                       <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-zinc-400">
                         <CircumstanceTypeBadge size={11} />
-                        <span>Circumstances</span>
+                        <span>处境</span>
                       </div>
                       <div className="space-y-1">
                         {circs.map((a) => (
@@ -872,7 +873,7 @@ export default function EntityNode({ id, data, selected }) {
                     <div className="space-y-1">
                       <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-zinc-400">
                         <MotivatorTypeBadge size={11} />
-                        <span>Motivators</span>
+                        <span>动机</span>
                       </div>
                       <div className="space-y-1">
                         {mots.map((a) => (
@@ -899,7 +900,7 @@ export default function EntityNode({ id, data, selected }) {
                   <span
                     className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-zinc-800/80 hover:bg-zinc-800 nodrag flex-shrink-0"
                     style={{ border: `1px solid ${colour}` }}
-                    title="Active circumstances + motivators — click to open"
+                    title="当前生效的处境与动机 — 点击打开"
                   >
                     {circs.length > 0 && (
                       <span className="inline-flex items-center gap-0.5">
@@ -930,7 +931,7 @@ export default function EntityNode({ id, data, selected }) {
         <div data-help-region={hasInput ? 'modifier:changes' : 'entity-origin:attributes'} className="px-2 pt-1.5 pb-1 space-y-0.5 border-t border-zinc-700/40">
           {/* Section header — only shown when both attributes AND relationships exist */}
           {relationshipSubChips.length > 0 && (
-            <div className="text-[7px] text-zinc-600 uppercase tracking-wider opacity-60 mb-0.5">Attributes</div>
+            <div className="text-[7px] text-zinc-600 uppercase tracking-wider opacity-60 mb-0.5">属性</div>
           )}
           {attrSubChips.map((chip, i) => {
             const LABEL_TO_KEY = { 'Name': 'name', 'Colour': 'colour', 'Description': 'description', 'Profile Image': 'profile_image' }
@@ -970,11 +971,11 @@ export default function EntityNode({ id, data, selected }) {
                       : (chip.attributeId
                           ? async () => {
                               const result = await confirm({
-                                title: 'Delete perspective',
-                                message: 'Delete this perspective from this entity? Any downstream changes to it will also be removed.',
+                                title: '删除看法',
+                                message: '确定从此实体删除这条看法吗？下游所有相关变更也将一并移除。',
                                 buttons: [
-                                  { label: 'Delete', value: 'delete', style: 'danger' },
-                                  { label: 'Cancel', value: 'cancel', style: 'neutral' },
+                                  { label: '删除', value: 'delete', style: 'danger' },
+                                  { label: '取消', value: 'cancel', style: 'neutral' },
                                 ],
                               })
                               if (result === 'delete') removeBaselineAttribute(data.entity_id, chip.attributeId)
@@ -1011,11 +1012,11 @@ export default function EntityNode({ id, data, selected }) {
                       : (chip.attributeId
                           ? async () => {
                               const result = await confirm({
-                                title: 'Delete attribute',
-                                message: `Delete "${chip.field}" from this entity? Any downstream changes to this attribute will also be removed.`,
+                                title: '删除属性',
+                                message: `确定从此实体删除属性“${chip.field}”吗？下游所有对该属性的变更也将一并移除。`,
                                 buttons: [
-                                  { label: 'Delete', value: 'delete', style: 'danger' },
-                                  { label: 'Cancel', value: 'cancel', style: 'neutral' },
+                                  { label: '删除', value: 'delete', style: 'danger' },
+                                  { label: '取消', value: 'cancel', style: 'neutral' },
                                 ],
                               })
                               if (result === 'delete') removeBaselineAttribute(data.entity_id, chip.attributeId)
@@ -1065,11 +1066,11 @@ export default function EntityNode({ id, data, selected }) {
                     : (!hasInput && chip.attributeId)
                       ? async () => {
                           const result = await confirm({
-                            title: 'Delete attribute',
-                            message: `Delete "${chip.field}" from this entity? Any downstream changes to this attribute will also be removed.`,
+                            title: '删除属性',
+                            message: `确定从此实体删除属性“${chip.field}”吗？下游所有对该属性的变更也将一并移除。`,
                             buttons: [
-                              { label: 'Delete', value: 'delete', style: 'danger' },
-                              { label: 'Cancel', value: 'cancel', style: 'neutral' },
+                              { label: '删除', value: 'delete', style: 'danger' },
+                              { label: '取消', value: 'cancel', style: 'neutral' },
                             ],
                           })
                           if (result === 'delete') removeBaselineAttribute(data.entity_id, chip.attributeId)
@@ -1139,7 +1140,7 @@ export default function EntityNode({ id, data, selected }) {
         <div data-help-region="entity-origin:relationships" className={`px-2 pb-1.5 space-y-0.5 overflow-visible${attrSubChips.length === 0 ? ' pt-1.5 border-t border-zinc-700/40' : ''}`}>
           {/* Section header — only shown when both relationships AND attributes exist */}
           {attrSubChips.length > 0 && (
-            <div className="text-[7px] text-zinc-600 uppercase tracking-wider opacity-60 mb-0.5">Relationships</div>
+            <div className="text-[7px] text-zinc-600 uppercase tracking-wider opacity-60 mb-0.5">关系</div>
           )}
           {relationshipSubChips.map(({ relationship, changeType, descChange, oldDesc, partnerNodeId }) => {
             // Origin node only — modifier nodes return [] from
@@ -1184,7 +1185,7 @@ export default function EntityNode({ id, data, selected }) {
       {awarenessSubChips.length > 0 && (
         <div className={`px-2 pb-1.5 space-y-0.5 overflow-visible${(attrSubChips.length === 0 && relationshipSubChips.length === 0) ? ' pt-1.5 border-t border-zinc-700/40' : ''}`}>
           {(attrSubChips.length > 0 || relationshipSubChips.length > 0) && (
-            <div className="text-[8px] text-zinc-400 uppercase tracking-wider mb-0.5">Awareness</div>
+            <div className="text-[8px] text-zinc-400 uppercase tracking-wider mb-0.5">认知</div>
           )}
           {awarenessSubChips.map((rec) => {
             // Awareness review flags live on each awareness object's
@@ -1324,7 +1325,7 @@ export default function EntityNode({ id, data, selected }) {
             className="text-[9px] uppercase tracking-widest px-0.5 pb-0.5 select-none"
             style={{ color: `${KNOWLEDGE_COLOUR}b3` }}
           >
-            Knowledge
+            知识
           </div>
           {knowledgeChipsAtNode.map((k) => (
             <KnowledgeChip key={k.id} nodeId={id} knowledge={k} parentNodeType="entityNode" />
@@ -1365,7 +1366,7 @@ export default function EntityNode({ id, data, selected }) {
               ) : !hasInput ? (
                 <span className="font-bold" style={{ color: '#4ade80' }}>+</span>
               ) : null}
-              <span className="text-zinc-500 uppercase tracking-wider">Description</span>
+              <span className="text-zinc-500 uppercase tracking-wider">描述</span>
             </div>
             {/* Description text — flex-1 grows when node is resized taller.
                 At minimum node height this is capped at ~3 lines and scrolls;

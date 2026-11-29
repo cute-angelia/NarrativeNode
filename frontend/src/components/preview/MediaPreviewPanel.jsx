@@ -676,10 +676,10 @@ export default function MediaPreviewPanel() {
               onClick={handleReplaceClick}
               disabled={uploading}
               data-help-region="media-preview:replace_media"
-              title={uploading ? 'Uploading…' : 'Replace this media file'}
+              title={uploading ? '上传中…' : '替换此媒体文件'}
               className="text-[10px] text-zinc-400 hover:text-zinc-100 bg-zinc-700 hover:bg-zinc-600 rounded px-2 py-0.5 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {uploading ? 'Uploading…' : 'Replace Media'}
+              {uploading ? '上传中…' : '替换媒体'}
             </button>
             <input
               ref={fileInputRef}
@@ -694,7 +694,7 @@ export default function MediaPreviewPanel() {
           type="button"
           onClick={handleCollapseClick}
           data-help-region="media-preview:collapse"
-          title="Collapse to tray"
+          title="收起到顶栏托盘"
           className="text-zinc-400 hover:text-zinc-100 text-sm leading-none px-1 flex-shrink-0"
         >
           −
@@ -703,7 +703,7 @@ export default function MediaPreviewPanel() {
           type="button"
           onClick={(e) => { e.stopPropagation(); dismissPreview() }}
           data-help-region="media-preview:close"
-          title="Close preview"
+          title="关闭预览"
           className="text-zinc-400 hover:text-red-400 text-sm leading-none px-1 flex-shrink-0"
         >
           ✕
@@ -719,7 +719,7 @@ export default function MediaPreviewPanel() {
         size ? 'flex-1 min-h-0' : ''
       }`}>
         {!assetUrl && (
-          <div className="text-xs text-zinc-500 italic py-8 px-12">No media file</div>
+          <div className="text-xs text-zinc-500 italic py-8 px-12">暂无媒体文件</div>
         )}
         {assetUrl && kind === 'image' && (
           <img
@@ -751,7 +751,7 @@ export default function MediaPreviewPanel() {
         )}
         {assetUrl && !kind && (
           <div className="text-xs text-zinc-500 italic py-8 px-12">
-            Unsupported file type: {assetName}
+            不支持的文件类型：{assetName}
           </div>
         )}
       </div>
@@ -764,7 +764,7 @@ export default function MediaPreviewPanel() {
         <div
           onMouseDown={handleResizeMouseDown}
           data-help-region="media-preview:resize_handle"
-          title="Drag to resize (aspect locked)"
+          title="拖拽以调整大小（锁定纵横比）"
           className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize flex items-end justify-end"
           style={{ touchAction: 'none' }}
         >

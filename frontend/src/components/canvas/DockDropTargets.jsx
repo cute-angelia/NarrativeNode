@@ -124,7 +124,7 @@ export default function DockDropTargets() {
               borderBottomLeftRadius: 6,
               borderRight: 'none',
             }}
-            ariaLabel="Drop here to dock to the right sidebar"
+            ariaLabel="拖放到此处以停靠至右侧边栏"
           />
           {/* Halfway (midheight) target — only when the drop would
               result in TWO panels sharing this zone. Drop here forces
@@ -145,7 +145,7 @@ export default function DockDropTargets() {
                 borderBottomLeftRadius: 6,
                 borderRight: 'none',
               }}
-              ariaLabel="Drop here to dock to the right sidebar (stacked)"
+              ariaLabel="拖放到此处以停靠至右侧边栏（上下堆叠）"
             />
           )}
         </>
@@ -168,7 +168,7 @@ export default function DockDropTargets() {
               borderTopRightRadius: 6,
               borderBottom: 'none',
             }}
-            ariaLabel="Drop here to dock to the bottom"
+            ariaLabel="拖放到此处以停靠至底部"
           />
           {otherInBottom && (
             <DropBox
@@ -185,7 +185,7 @@ export default function DockDropTargets() {
                 borderTopRightRadius: 6,
                 borderBottom: 'none',
               }}
-              ariaLabel="Drop here to dock to the bottom (side-by-side)"
+              ariaLabel="拖放到此处以停靠至底部（左右并排）"
             />
           )}
         </>

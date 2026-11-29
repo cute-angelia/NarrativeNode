@@ -94,7 +94,7 @@ export default function KnowledgeChip({ nodeId, knowledge, parentNodeType = 'sce
     [knowledge, nodeOrder, nodeId, storeNodes],
   )
 
-  const displayName = effective?.name || knowledge.name || '(unnamed)'
+  const displayName = effective?.name || knowledge.name || '(未命名)'
   const displayColour = effective?.colour || knowledge.colour || KNOWLEDGE_COLOUR
   const profileRef = effective?.profile_image_ref ?? knowledge.profile_image_ref ?? null
   const assetName = profileRef ? profileRef.replace(/^assets\//, '') : null
@@ -187,11 +187,11 @@ export default function KnowledgeChip({ nodeId, knowledge, parentNodeType = 'sce
   async function handleRemove(e) {
     e.stopPropagation()
     const ok = await confirm({
-      title: 'Remove Knowledge from scene',
-      message: `Remove "${displayName}" from this scene? Any changes recorded for it here will be discarded.`,
+      title: '从场景中移除知识',
+      message: `确定从当前场景移除“${displayName}”吗？在此场景中为它记录的所有变更都将被丢弃。`,
       buttons: [
-        { label: 'Remove', value: 'ok', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'default' },
+        { label: '移除', value: 'ok', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'default' },
       ],
     })
     if (ok === 'ok') removeKnowledgeReferencesAtScene(knowledge.id, nodeId)
@@ -222,7 +222,7 @@ export default function KnowledgeChip({ nodeId, knowledge, parentNodeType = 'sce
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={handleClick}
-      title={`${displayName} — click to open Knowledge Detail Panel at this scene`}
+      title={`${displayName} — 点击在当前场景打开知识详情面板`}
     >
       {/* Output port — action-only awareness-grant emitter. Mirrors
           `<KnowledgeOriginNode>`'s output exactly: drag the wire onto an
@@ -254,7 +254,7 @@ export default function KnowledgeChip({ nodeId, knowledge, parentNodeType = 'sce
         id={knowledge.id}
         anchorNodeId={nodeId}
         size={10}
-        title="Add this knowledge at this scene as context to the open conversation"
+        title="将此知识在此场景的状态作为上下文添加到当前打开的会话"
         stopPropagation
         className={`absolute top-0.5 right-5 transition-opacity ${hovered ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       />
@@ -265,7 +265,7 @@ export default function KnowledgeChip({ nodeId, knowledge, parentNodeType = 'sce
       <button
         className={`absolute top-0.5 right-0.5 w-3.5 h-3.5 flex items-center justify-center rounded text-[11px] font-bold leading-none transition-all hover:bg-red-500/25 hover:text-red-400 nodrag ${hovered ? 'opacity-100 text-zinc-500' : 'opacity-0 pointer-events-none'}`}
         onClick={handleRemove}
-        title="Remove this Knowledge from this scene"
+        title="从当前场景移除此知识"
       >−</button>
 
       {/* `NEW : KNOWLEDGE` badge when this scene IS the Knowledge's creation
@@ -276,9 +276,9 @@ export default function KnowledgeChip({ nodeId, knowledge, parentNodeType = 'sce
         <span
           className="text-[9px] uppercase tracking-widest font-semibold px-1.5 py-0.5 rounded flex-shrink-0 self-start mb-0.5"
           style={{ color: KNOWLEDGE_COLOUR, backgroundColor: KNOWLEDGE_COLOUR + '22' }}
-          title="Creation point of this Knowledge"
+          title="该知识的创建起点"
         >
-          NEW : KNOWLEDGE
+          新建 : 知识
         </span>
       )}
 
@@ -336,7 +336,7 @@ export default function KnowledgeChip({ nodeId, knowledge, parentNodeType = 'sce
           {hasNoOrigin && (
             <span
               className="text-red-400 text-[10px] leading-none"
-              title="No creation anchor on canvas. Add an origin point at a scene (drag from library onto a scene) or as a Knowledge origin node (drag onto empty canvas)."
+              title="画布上尚无创建锚点。请在场景中添加起点（从库拖入场景），或作为知识初始节点放置（拖到空白画布）。"
             >∅</span>
           )}
         </div>

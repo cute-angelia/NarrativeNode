@@ -4,15 +4,16 @@ import { useProjectStore } from '../../store/projectStore'
 import { useEntitiesStore } from '../../store/entitiesStore'
 import { useEntityById } from '../../hooks/useEntityById'
 import { computeEffectiveState } from '../../utils/narrativeChain'
+import { labelEntityType } from '../../utils/zhLabels'
 import ImageHoverPreview from '../ui/ImageHoverPreview'
 
 // Colour + label palette for the node-state badge. Kept in sync visually with
 // the identical palette in `AlertsPanel.jsx` so chain-position badges in the
 // preview header read the same way as alert badges that navigate to canvas nodes.
 const NODE_BADGE_STYLES = {
-  scene:    { label: 'SCENE',    labelCls: 'text-purple-400', bgCls: 'bg-purple-900/30 hover:bg-purple-900/50' },
-  origin:   { label: 'NEW',      labelCls: 'text-green-400',  bgCls: 'bg-green-900/30 hover:bg-green-900/50'  },
-  modifier: { label: 'MODIFIER', labelCls: 'text-amber-400',  bgCls: 'bg-amber-900/30 hover:bg-amber-900/50'  },
+  scene:    { label: '场景', labelCls: 'text-purple-400', bgCls: 'bg-purple-900/30 hover:bg-purple-900/50' },
+  origin:   { label: '初始', labelCls: 'text-green-400',  bgCls: 'bg-green-900/30 hover:bg-green-900/50'  },
+  modifier: { label: '变更', labelCls: 'text-amber-400',  bgCls: 'bg-amber-900/30 hover:bg-amber-900/50'  },
 }
 
 /**
@@ -50,8 +51,8 @@ function NodeStateBadge({ nodeId }) {
   let style, label, name
   if (node.type === 'sceneNode') {
     style = NODE_BADGE_STYLES.scene
-    label = 'SCENE'
-    name = node.data?.title || node.data?.description || 'Untitled Scene'
+    label = '场景'
+    name = node.data?.title || node.data?.description || '未命名场景'
   } else if (node.type === 'entityNode') {
     const entityId = node.data?.entity_id
     let entity = null
@@ -59,15 +60,15 @@ function NodeStateBadge({ nodeId }) {
       entity = [...entCharacters, ...entLocations, ...entItems, ...entFactions, ...entCustoms, ...(entKnowledges || [])]
         .find((e) => e.id === entityId)
     }
-    const typeName = entity?.type ? entity.type.toUpperCase() : ''
+    const typeName = entity?.type ? (entity.type === 'knowledge' ? '知识' : labelEntityType(entity.type)) : ''
     if (node.data?.is_modifier) {
       style = NODE_BADGE_STYLES.modifier
-      label = 'MODIFIER' + (typeName ? ` : ${typeName}` : '')
-      name = node.data?.name_change || entity?.name || 'Unknown'
+      label = '变更' + (typeName ? ` : ${typeName}` : '')
+      name = node.data?.name_change || entity?.name || '未知'
     } else {
       style = NODE_BADGE_STYLES.origin
-      label = 'NEW' + (typeName ? ` : ${typeName}` : '')
-      name = entity?.name || 'Unknown'
+      label = '初始' + (typeName ? ` : ${typeName}` : '')
+      name = entity?.name || '未知'
     }
   } else {
     return null
@@ -77,7 +78,7 @@ function NodeStateBadge({ nodeId }) {
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); if (focusNode) focusNode(nodeId) }}
-      title={`Focus on this ${node.type === 'sceneNode' ? 'scene' : (node.data?.is_modifier ? 'modifier node' : 'origin node')}`}
+      title={`定位到此${node.type === 'sceneNode' ? '场景' : (node.data?.is_modifier ? '变更节点' : '初始节点')}`}
       className={`inline-flex items-center gap-1 px-1.5 py-0 rounded text-[10px] uppercase tracking-wide font-semibold cursor-pointer transition-colors flex-shrink-0 ${style.bgCls}`}
     >
       <span className={style.labelCls}>{label}</span>
@@ -142,7 +143,7 @@ export default function PreviewSourceBadge({ source }) {
     // chat panel itself is the natural home, no canvas focus
     // possible).
     const accent = source.colour || '#a78bfa'
-    const filename = source.title || 'Attachment'
+    const filename = source.title || '附件'
     const sizeLabel = _formatBytes(source.size)
     return (
       <div className="flex items-center gap-2 min-w-0 px-1 py-0.5" data-help-region="badge:preview_source">
@@ -209,7 +210,7 @@ export default function PreviewSourceBadge({ source }) {
     // Prefer live node data; fall back to the descriptor snapshot if the node
     // was deleted from the canvas while the preview is still open.
     const badgeColour = liveRefColour ?? source.colour ?? undefined
-    const badgeTitle = liveRefTitle ?? source.title ?? 'Untitled'
+    const badgeTitle = liveRefTitle ?? source.title ?? '未命名'
     // Single pill matching the AlertNodeBadge style: coloured bg tint using
     // the node colour at ~20% alpha, coloured label, white title. Matches the
     // NodeStateBadge and the orphaned-entity alert badge visual convention.
@@ -218,7 +219,7 @@ export default function PreviewSourceBadge({ source }) {
         type="button"
         onClick={handleClick}
         data-help-region="badge:preview_source"
-        title="Click to focus source node on the canvas"
+        title="点击在画布上定位到源节点"
         className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide font-semibold cursor-pointer transition-colors min-w-0"
         style={badgeColour ? {
           backgroundColor: `${badgeColour}22`,  // ~13% alpha tint of the node colour
@@ -228,7 +229,7 @@ export default function PreviewSourceBadge({ source }) {
           className="flex-shrink-0"
           style={badgeColour ? { color: badgeColour } : undefined}
         >
-          REFERENCE : MEDIA
+          参考 : 媒体
         </span>
         <span className="text-zinc-100 normal-case tracking-normal font-semibold truncate">
           {badgeTitle}
@@ -245,7 +246,7 @@ export default function PreviewSourceBadge({ source }) {
     // EntityAvatar's own URL resolution: `assets/...` paths route through
     // the project-asset endpoint; `data:` URLs render directly. Click →
     // opens the entity's origin detail panel, same as the attribute branch.
-    const displayName = source.entityName || 'Entity'
+    const displayName = source.entityName || '实体'
     const displayColour = source.entityColour || '#888888'
     const profileRef = source.fileRef || source.url || null
     let thumbSrc = null
@@ -264,7 +265,7 @@ export default function PreviewSourceBadge({ source }) {
         onClick={handleClick}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick(e) }}
         data-help-region="badge:preview_source"
-        title="Click to focus this entity in the details sidebar"
+        title="点击在详情侧边栏中查看此实体"
         className="flex items-center gap-2 min-w-0 cursor-pointer hover:bg-zinc-700/40 rounded px-1 py-0.5 transition-colors"
       >
         {thumbSrc && (
@@ -282,7 +283,7 @@ export default function PreviewSourceBadge({ source }) {
           >
             {displayName}
           </span>
-          <span className="text-[10px] text-zinc-400 truncate max-w-[220px]">Profile image</span>
+          <span className="text-[10px] text-zinc-400 truncate max-w-[220px]">头像图片</span>
         </div>
       </div>
     )
@@ -292,10 +293,10 @@ export default function PreviewSourceBadge({ source }) {
   // profile image / attribute name, falling back to the source descriptor's snapshot
   // values if the entity was deleted while the preview is still open.
   const effectiveAttr = effectiveState?.attributes?.find((a) => a.id === source.attributeId) || null
-  const displayEntityName  = effectiveState?.name          ?? source.entityName    ?? 'Entity'
+  const displayEntityName  = effectiveState?.name          ?? source.entityName    ?? '实体'
   const displayEntityColour = effectiveState?.colour       ?? source.entityColour  ?? null
   const displayProfileRef  = effectiveState?.profile_image_ref ?? source.profileImageRef ?? null
-  const displayAttrName    = effectiveAttr?.name           ?? source.attributeName ?? 'Attribute'
+  const displayAttrName    = effectiveAttr?.name           ?? source.attributeName ?? '属性'
 
   const assetName = displayProfileRef ? displayProfileRef.replace(/^assets\//, '') : null
   const imgBorder = displayEntityColour ? `1.5px solid ${displayEntityColour}` : '1.5px solid #888888'
@@ -310,7 +311,7 @@ export default function PreviewSourceBadge({ source }) {
       onClick={handleClick}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick(e) }}
       data-help-region="badge:preview_source"
-      title="Click to focus source in the entity details sidebar"
+      title="点击在实体详情侧边栏中定位来源"
       className="flex items-center gap-2 min-w-0 cursor-pointer hover:bg-zinc-700/40 rounded px-1 py-0.5 transition-colors"
     >
       {assetName ? (

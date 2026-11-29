@@ -53,14 +53,14 @@ function byLastOpenedDesc(a, b) {
 // descending is the reverse of the sorted list (see sortEntries). Default is
 // 'recent' descending (matches the historical recency order).
 const SORT_KEYS = [
-  ['recent', 'Recent'],     // last_opened
-  ['title', 'Title'],
-  ['modified', 'Modified'], // file mtime (NOT last_opened)
-  ['series', 'Series'],
+  ['recent', '最近打开'],   // last_opened
+  ['title', '标题'],
+  ['modified', '修改时间'], // file mtime (NOT last_opened)
+  ['series', '系列'],
 ]
 
 function entryTitle(e) {
-  return (e.title || 'Untitled')
+  return (e.title || '未命名')
 }
 
 // The mtime shown on the card: the resolved path's last-modified, else the
@@ -117,13 +117,13 @@ function orderByHint(members, order, fallback) {
 function shelfLabel(shelf) {
   if (shelf.title) return shelf.title
   switch (shelf.type) {
-    case 'recents': return 'Recents'
-    case 'favourites': return 'Favourites'
-    case 'series': return shelf.series || 'Series'
+    case 'recents': return '最近打开'
+    case 'favourites': return '收藏'
+    case 'series': return shelf.series || '系列'
     case 'tag': return `#${shelf.tag || ''}`
-    case 'custom': return 'Collection'
-    case 'all': return 'All Stories'
-    default: return 'Shelf'
+    case 'custom': return '合集'
+    case 'all': return '全部故事'
+    default: return '书架'
   }
 }
 
@@ -182,7 +182,7 @@ function groupMembers(group, entries, showHidden) {
 function entryToCard(entry) {
   return {
     id: entry.id,
-    title: entry.title || 'Untitled',
+    title: entry.title || '未命名',
     description: entry.description || '',
     tags: entry.tags || [],
     series: entry.series,
@@ -265,12 +265,12 @@ function ShelfPager({ page, pageCount, onPrev, onNext, onGoto }) {
 
   if (!show) return null
   return (
-    <div ref={ref} className="flex items-center justify-center gap-2 mt-2" title="Scroll to change pages">
+    <div ref={ref} className="flex items-center justify-center gap-2 mt-2" title="滚动鼠标滚轮翻页">
       <button
         type="button"
         onClick={onPrev}
         disabled={page === 0}
-        title="Previous page"
+        title="上一页"
         className="text-zinc-400 hover:text-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed"
       >
         <PagerChevron dir="left" />
@@ -281,7 +281,7 @@ function ShelfPager({ page, pageCount, onPrev, onNext, onGoto }) {
             key={i}
             type="button"
             onClick={() => onGoto(i)}
-            title={`Page ${i + 1}`}
+            title={`第 ${i + 1} 页`}
             className={`h-1.5 rounded-full transition-all ${
               i === page ? 'w-4 bg-accent-400' : 'w-1.5 bg-zinc-600 hover:bg-zinc-400'
             }`}
@@ -292,7 +292,7 @@ function ShelfPager({ page, pageCount, onPrev, onNext, onGoto }) {
         type="button"
         onClick={onNext}
         disabled={page === pageCount - 1}
-        title="Next page"
+        title="下一页"
         className="text-zinc-400 hover:text-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed"
       >
         <PagerChevron dir="right" />
@@ -435,7 +435,7 @@ function ShelfGroup({ group, members, index, dragIndex, mergeTarget, onDragStart
           draggable
           onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; onDragStartGroup?.(index) }}
           onDragEnd={() => onDragEndGroup?.()}
-          title="Drag to reorder shelves"
+          title="拖拽以调整书架顺序"
           className="cursor-grab self-center opacity-0 group-hover:opacity-100 transition-opacity text-zinc-500 hover:text-zinc-300"
         >
           <GripDots />
@@ -444,7 +444,7 @@ function ShelfGroup({ group, members, index, dragIndex, mergeTarget, onDragStart
         <button
           type="button"
           onClick={() => onRemoveShelf?.(group.shelves[group.shelves.length - 1].id)}
-          title={rowCount > 1 ? 'Remove a row from this group' : 'Remove this shelf'}
+          title={rowCount > 1 ? '从此分组移除一行' : '移除此书架'}
           className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity text-zinc-500 hover:text-red-300 normal-case leading-none"
         >
           {rowCount > 1 ? '−' : '×'}
@@ -455,10 +455,10 @@ function ShelfGroup({ group, members, index, dragIndex, mergeTarget, onDragStart
           <div className={`text-xs italic rounded border border-dashed px-3 py-8 text-center ${
             addMode ? 'border-accent-500/60 text-accent-200' : 'border-zinc-700 text-zinc-600'
           }`}>
-            {addMode ? 'Drop to add to this collection' : 'Empty. Drag stories here to add them.'}
+            {addMode ? '松开以添加到此合集' : '空空如也。将故事拖拽到此处即可添加。'}
           </div>
         ) : (
-          <div className="text-xs text-zinc-600 italic">Empty.</div>
+          <div className="text-xs text-zinc-600 italic">暂无内容。</div>
         )
       ) : (
         <>
@@ -562,11 +562,11 @@ function ShelfGroup({ group, members, index, dragIndex, mergeTarget, onDragStart
 }
 
 const SHELF_TYPE_OPTIONS = [
-  ['recents', 'Recents'],
-  ['series', 'Series'],
-  ['tag', 'Tag'],
-  ['custom', 'Collection'],
-  ['all', 'All stories'],
+  ['recents', '最近打开'],
+  ['series', '系列'],
+  ['tag', '标签'],
+  ['custom', '合集'],
+  ['all', '全部故事'],
 ]
 
 // Inline picker for a new shelf (design doc §4). Recents / Series / Tag /
@@ -615,7 +615,7 @@ function AddShelfPicker({ entries, onAdd, onCancel }) {
 
       {type === 'recents' && (
         <label className="flex items-center gap-1 text-xs text-zinc-400 normal-case tracking-normal">
-          Count
+          数量
           <input
             type="number"
             min="1"
@@ -628,10 +628,10 @@ function AddShelfPicker({ entries, onAdd, onCancel }) {
 
       {type === 'series' && (
         seriesOptions.length === 0 ? (
-          <span className="text-xs text-zinc-600 italic normal-case tracking-normal">No series in the library yet.</span>
+          <span className="text-xs text-zinc-600 italic normal-case tracking-normal">项目库中暂无系列。</span>
         ) : (
           <select value={series} onChange={(e) => setSeries(e.target.value)} className={fieldCls}>
-            <option value="">Pick a series…</option>
+            <option value="">选择系列…</option>
             {seriesOptions.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         )
@@ -639,10 +639,10 @@ function AddShelfPicker({ entries, onAdd, onCancel }) {
 
       {type === 'tag' && (
         tagOptions.length === 0 ? (
-          <span className="text-xs text-zinc-600 italic normal-case tracking-normal">No tags in the library yet.</span>
+          <span className="text-xs text-zinc-600 italic normal-case tracking-normal">项目库中暂无标签。</span>
         ) : (
           <select value={tag} onChange={(e) => setTag(e.target.value)} className={fieldCls}>
-            <option value="">Pick a tag…</option>
+            <option value="">选择标签…</option>
             {tagOptions.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         )
@@ -653,7 +653,7 @@ function AddShelfPicker({ entries, onAdd, onCancel }) {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Collection name…"
+          placeholder="合集名称…"
           className={`w-48 ${fieldCls}`}
         />
       )}
@@ -664,14 +664,14 @@ function AddShelfPicker({ entries, onAdd, onCancel }) {
         disabled={!canAdd}
         className="text-xs px-3 py-1 rounded bg-accent-600 hover:bg-accent-500 text-white disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        Add
+        添加
       </button>
       <button
         type="button"
         onClick={onCancel}
         className="text-xs px-2 py-1 rounded border border-zinc-600 text-zinc-300 hover:text-zinc-100"
       >
-        Cancel
+        取消
       </button>
     </div>
   )
@@ -689,14 +689,14 @@ function AddShelfControl({ entries, onAdd }) {
           onClick={() => setOpen(true)}
           className="text-xs uppercase tracking-wider text-zinc-500 hover:text-zinc-300"
         >
-          + Add shelf
+          + 添加书架
         </button>
       </section>
     )
   }
   return (
     <section>
-      <h2 className="text-xs uppercase tracking-wider text-zinc-400 mb-2">Add shelf</h2>
+      <h2 className="text-xs uppercase tracking-wider text-zinc-400 mb-2">添加书架</h2>
       <AddShelfPicker
         entries={entries}
         onAdd={(spec) => { onAdd(spec); setOpen(false) }}
@@ -744,8 +744,8 @@ function ShowHiddenToggle({ showHidden, onToggle }) {
       type="button"
       onClick={onToggle}
       title={showHidden
-        ? 'Showing hidden projects. Click to hide them again.'
-        : 'Show hidden projects so you can restore them.'}
+        ? '当前显示已隐藏的项目，点击再次隐藏。'
+        : '显示已隐藏的项目以便恢复。'}
       className={`p-1 rounded transition-colors ${
         showHidden ? 'text-accent-300 hover:text-accent-200' : 'text-zinc-600 hover:text-zinc-400'
       }`}
@@ -768,14 +768,14 @@ function AllTabView({ entries, query, onQueryChange, expandedKey, onToggleExpand
           (right) — keeps each in its horizontal lane without wasting rows. */}
       <div className="grid grid-cols-[1fr_minmax(0,28rem)_1fr] items-center gap-3">
         <div className="text-[11px] text-zinc-500">
-          {visible.length} {visible.length === 1 ? 'story' : 'stories'}{term ? ' matching' : ''}
+          {term ? `找到 ${visible.length} 个匹配故事` : `共 ${visible.length} 个故事`}
         </div>
         <div className="relative w-full justify-self-center">
           <input
             type="text"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search title, description, tags (or #tag for tags only)…"
+            placeholder="搜索标题、简介、标签（或输入 #标签 仅搜标签）…"
             className="w-full bg-zinc-800 text-xs text-zinc-100 px-2.5 py-1.5 pr-7 rounded border border-zinc-700 focus:outline-none focus:border-accent-500"
           />
           {query && (
@@ -783,7 +783,7 @@ function AllTabView({ entries, query, onQueryChange, expandedKey, onToggleExpand
               type="button"
               onClick={() => onQueryChange('')}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 leading-none"
-              title="Clear"
+              title="清空"
             >
               ×
             </button>
@@ -791,7 +791,7 @@ function AllTabView({ entries, query, onQueryChange, expandedKey, onToggleExpand
         </div>
         <div className="flex items-center gap-2 justify-self-end">
           <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-            <span className="text-zinc-500">Sort</span>
+            <span className="text-zinc-500">排序</span>
             <select
               value={sortKey}
               onChange={(e) => onSortKeyChange(e.target.value)}
@@ -802,7 +802,7 @@ function AllTabView({ entries, query, onQueryChange, expandedKey, onToggleExpand
             <button
               type="button"
               onClick={onToggleSortDir}
-              title={sortDir === 'asc' ? 'Ascending (click for descending)' : 'Descending (click for ascending)'}
+              title={sortDir === 'asc' ? '升序（点击切换为降序）' : '降序（点击切换为升序）'}
               className="px-1.5 py-0.5 rounded border border-zinc-700 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 leading-none"
             >
               {sortDir === 'asc' ? '↑' : '↓'}
@@ -813,7 +813,7 @@ function AllTabView({ entries, query, onQueryChange, expandedKey, onToggleExpand
       </div>
 
       {visible.length === 0 ? (
-        <div className="text-xs text-zinc-600 italic">No stories match.</div>
+        <div className="text-xs text-zinc-600 italic">没有匹配的故事。</div>
       ) : (
         <div className="flex flex-col gap-4">
           {chunk(visible, PAGE_SIZE).map((row, ri) => (
@@ -947,7 +947,7 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
       setEntries(lib.data?.entries || [])
       setShelves(layout.data?.shelves || [])
     } catch {
-      setError('Could not load the library.')
+      setError('无法加载项目库。')
     } finally {
       if (!silent) setLoading(false)
     }
@@ -978,14 +978,14 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
 
   const handleRemove = useCallback(async (card) => {
     // Phase 5.6a — warn when removing a favourite / pinned entry.
-    const flags = [card.favourite && 'a favourite', card.pinned && 'pinned to a default location'].filter(Boolean)
-    const warn = flags.length ? ` Note: this project is ${flags.join(' and ')}.` : ''
+    const flags = [card.favourite && '已收藏', card.pinned && '已固定默认位置'].filter(Boolean)
+    const warn = flags.length ? `注意：该项目${flags.join('且')}。` : ''
     const result = await confirm({
-      title: 'Remove from library',
-      message: `Remove "${card.title}" from the NarrativeNode library?${warn} Your project file is NOT deleted: this only removes it from the library (its library entry and cached cover), and you can add it back later. The file on disk is left untouched.`,
+      title: '从项目库移除',
+      message: `确定要将“${card.title}”从 NarrativeNode 项目库中移除吗？${warn}你的项目文件不会被删除：此操作仅移除项目库条目和缓存封面，之后可随时重新添加，磁盘上的原文件将保留不动。`,
       buttons: [
-        { label: 'Remove from library', value: 'remove', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'secondary' },
+        { label: '从项目库移除', value: 'remove', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'secondary' },
       ],
     })
     if (result !== 'remove') return
@@ -1004,11 +1004,11 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
   // .nnz files are never deleted). Confirms first, then reports the result.
   const handleCleanup = useCallback(async () => {
     const go = await confirm({
-      title: 'Clean up library',
-      message: 'Re-check every project’s file locations, forget paths that no longer exist, and remove any project whose files are all missing? Your project files are not deleted, only their library entries.',
+      title: '清理项目库',
+      message: '是否重新检查所有项目的文件位置，清除已失效的路径记录，并移除所有文件均已缺失的项目条目？你的项目文件本身不会被删除，仅清理项目库索引记录。',
       buttons: [
-        { label: 'Clean up', value: 'go', style: 'danger' },
-        { label: 'Cancel', value: 'cancel', style: 'secondary' },
+        { label: '清理', value: 'go', style: 'danger' },
+        { label: '取消', value: 'cancel', style: 'secondary' },
       ],
     })
     if (go !== 'go') return
@@ -1018,11 +1018,11 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
       const removed = data?.entries_removed || 0
       const stripped = data?.paths_stripped || 0
       await confirm({
-        title: 'Library cleaned up',
+        title: '项目库清理完成',
         message: (removed || stripped)
-          ? `Removed ${removed} project${removed === 1 ? '' : 's'} whose files were all missing${stripped ? `, and tidied ${stripped} stale path${stripped === 1 ? '' : 's'}` : ''}.`
-          : 'Everything is already up to date; there was nothing to clean up.',
-        buttons: [{ label: 'OK', value: 'ok', style: 'secondary' }],
+          ? `已移除 ${removed} 个文件全部缺失的项目条目${stripped ? `，并清理了 ${stripped} 条失效路径` : ''}。`
+          : '所有项目记录均为最新状态，无需清理。',
+        buttons: [{ label: '确定', value: 'ok', style: 'secondary' }],
       })
     } catch { /* leave the library as-is on failure */ }
   }, [load])
@@ -1038,15 +1038,15 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
         await load({ silent: true })
       } else if (data?.mismatch) {
         await confirm({
-          title: 'That is a different story',
-          message: `The file you picked is "${data.picked_title}", not "${card.title}", so nothing was changed. Pick the matching .nnz to locate this project.`,
-          buttons: [{ label: 'OK', value: 'ok', style: 'secondary' }],
+          title: '选择了不同的故事文件',
+          message: `你选择的文件是“${data.picked_title}”，而不是“${card.title}”，因此未做任何更改。请选择对应的 .nnz 文件以定位此项目。`,
+          buttons: [{ label: '确定', value: 'ok', style: 'secondary' }],
         })
       } else if (data?.error) {
         await confirm({
-          title: 'Could not locate',
+          title: '无法定位文件',
           message: data.error,
-          buttons: [{ label: 'OK', value: 'ok', style: 'secondary' }],
+          buttons: [{ label: '确定', value: 'ok', style: 'secondary' }],
         })
       }
       // cancelled → no-op
@@ -1202,7 +1202,7 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
         <button
           type="button"
           onClick={() => onSettings?.()}
-          title="Settings"
+          title="设置"
           className="absolute top-2 left-2 z-20 p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors"
         >
           <GearIcon className="w-4 h-4" />
@@ -1219,7 +1219,7 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
             style={{ accentColor: accent }}
             className="cursor-pointer"
           />
-          Show Library on Startup
+          启动时显示项目库
         </label>
 
         {/* Left panel — branding / welcome. The Welcome-modal content folds
@@ -1231,15 +1231,15 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
           <div className="h-16 flex-shrink-0" />
           <AccentLogo className="w-24 h-24 flex-shrink-0" />
           <div className="mt-3 flex-shrink-0">
-            <div className="text-lg font-semibold text-zinc-100">Welcome to NarrativeNode</div>
-            <div className="mt-1 text-xs text-zinc-500">Your story library</div>
+            <div className="text-lg font-semibold text-zinc-100">欢迎使用 NarrativeNode</div>
+            <div className="mt-1 text-xs text-zinc-500">你的故事项目库</div>
           </div>
           {/* A random tip, anchored near the bottom (mt-auto). The bottom
               margin reserves room for the upcoming "Show library on startup"
               checkbox (242) so it isn't crowded. */}
           {tip && (
             <div className="mt-auto w-full flex-shrink-0 text-[11px] italic text-zinc-500 leading-snug">
-              <span className="not-italic text-zinc-400">Tip: </span>{tip}
+              <span className="not-italic text-zinc-400">提示：</span>{tip}
             </div>
           )}
           {/* New + Open: cover-styled action tiles, centred vertically against
@@ -1247,15 +1247,15 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
               shift them off-centre). */}
           <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 px-6 flex gap-3">
             <WelcomeActionTile
-              label="New"
-              title="Start a new blank story"
+              label="新建"
+              title="新建空白故事"
               accent={accent}
               icon={<PlusIcon className="w-8 h-8" />}
               onClick={() => onNewStory?.()}
             />
             <WelcomeActionTile
-              label="Open"
-              title="Open a saved story from a file"
+              label="打开"
+              title="从文件打开已保存的故事"
               accent={accent}
               icon={<FolderOpenIcon className="w-8 h-8" />}
               onClick={() => onOpenFile?.()}
@@ -1268,19 +1268,19 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
           <button
             type="button"
             onClick={handleCleanup}
-            title="Re-check project file locations, forget paths that no longer exist, and remove any project whose files are all missing. Your project files are not deleted."
+            title="重新检查项目文件位置，清除失效路径并移除所有文件均缺失的项目条目。你的项目文件不会被删除。"
             className="absolute bottom-2 right-2 z-20 text-[11px] text-zinc-500 hover:text-zinc-300 border border-zinc-700 hover:border-zinc-600 rounded px-2 py-0.5 transition-colors"
           >
-            Cleanup
+            清理
           </button>
         </aside>
 
         {/* Right — the shelves. */}
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="grid grid-cols-3 items-center px-4 py-3 border-b border-zinc-700 flex-shrink-0">
-            <h1 className="text-base font-semibold text-zinc-100">Library</h1>
+            <h1 className="text-base font-semibold text-zinc-100">项目库</h1>
             <div className="flex items-center gap-1 text-xs justify-self-center">
-              {[['main', 'Shelves'], ['all', 'All']].map(([id, label]) => (
+              {[['main', '书架'], ['all', '全部']].map(([id, label]) => (
                 <button
                   key={id}
                   type="button"
@@ -1299,15 +1299,15 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
               type="button"
               onClick={closeLibrary}
               className="justify-self-end px-3 py-1.5 text-xs rounded border border-zinc-600 text-zinc-300 hover:bg-zinc-700/50"
-              title="Close the library and return to the editor"
+              title="关闭项目库并返回编辑器"
             >
-              Close
+              关闭
             </button>
           </div>
 
           <div data-help-region="projects:shelves" className="flex-1 overflow-y-auto px-6 py-5">
             {loading && (
-              <div className="text-sm text-zinc-500">Loading library…</div>
+              <div className="text-sm text-zinc-500">正在加载项目库…</div>
             )}
 
             {error && (
@@ -1316,8 +1316,8 @@ export default function LibraryView({ onOpenProject, onNewStory, onOpenFile, onS
 
             {isEmpty && (
               <div className="flex flex-col items-center justify-center gap-2 text-center py-16">
-                <div className="text-sm text-zinc-400">Your story library is empty</div>
-                <div className="text-xs text-zinc-600">Open or save a project to add it here.</div>
+                <div className="text-sm text-zinc-400">你的故事项目库暂无内容</div>
+                <div className="text-xs text-zinc-600">打开或保存项目即可将其添加到此处。</div>
               </div>
             )}
 

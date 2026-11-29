@@ -35,17 +35,17 @@ const HideIcon = () => ico(<>
 </>)
 
 export const MODES = [
-  { key: 'all', label: 'Show all wires', tip: 'Show every wire (default).', Icon: ShowAllIcon },
-  { key: 'chosen', label: 'Chosen only', tip: 'Show only the wire types you check below.', Icon: ChosenIcon },
-  { key: 'selection_chosen', label: 'Selection + chosen', tip: "Show the selected item's wires, plus the wire types you check below.", Icon: SelectionChosenIcon },
-  { key: 'hide', label: 'Hide all wires', tip: 'Hide every wire. A wire shows only while you are drawing a new one.', Icon: HideIcon },
+  { key: 'all', label: '显示全部连线', tip: '显示所有连线（默认）。', Icon: ShowAllIcon },
+  { key: 'chosen', label: '仅显示所选类型', tip: '仅显示下方勾选的连线类型。', Icon: ChosenIcon },
+  { key: 'selection_chosen', label: '选中项 + 所选类型', tip: '显示当前选中对象的连线，以及下方勾选的连线类型。', Icon: SelectionChosenIcon },
+  { key: 'hide', label: '隐藏全部连线', tip: '隐藏所有连线，仅在绘制新连线时临时显示。', Icon: HideIcon },
 ]
 
 // The three checkbox wire types (relationship rides with narrative).
 export const WIRE_TYPES = [
   { key: 'pov', label: 'POV' },
-  { key: 'narrative', label: 'Narrative' },
-  { key: 'concept', label: 'Concept' },
+  { key: 'narrative', label: '叙事' },
+  { key: 'concept', label: '概念' },
 ]
 
 const ALL_TYPES = { pov: true, narrative: true, concept: true }
@@ -103,8 +103,8 @@ export default function WireVisibilityControl() {
       <ControlButton
         data-help-region="canvas-overview:wire_visibility"
         onClick={() => setPopoutOpen((o) => !o)}
-        title={`Wire visibility: ${active.label}. Click to choose a mode.`}
-        aria-label={`Wire visibility: ${active.label}`}
+        title={`连线可见性：${active.label}。点击选择模式。`}
+        aria-label={`连线可见性：${active.label}`}
       >
         <ActiveIcon />
       </ControlButton>
@@ -136,7 +136,7 @@ export default function WireVisibilityControl() {
           {showChecks && (
             <>
               <div className="border-t border-zinc-700 my-1" />
-              <div className="px-2.5 pt-0.5 pb-1 text-[10px] uppercase tracking-wider text-zinc-500">Show wire types</div>
+              <div className="px-2.5 pt-0.5 pb-1 text-[10px] uppercase tracking-wider text-zinc-500">显示连线类型</div>
               {WIRE_TYPES.map((t) => (
                 <label
                   key={t.key}

@@ -24,6 +24,7 @@ import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
 import { KNOWLEDGE_COLOUR, RelationshipIcon } from '../ui/IdentityBadges'
 import { TYPE_ICONS } from '../../utils/entityHelpers'
+import { ENTITY_TYPE_PLURAL_LABELS } from '../../utils/zhLabels'
 
 // Phase 1.21c: `knowledge` removed from ENTITY_TYPES - Knowledge is a
 // first-class object, not an Entity subtype, so it doesn't open the
@@ -33,11 +34,11 @@ import { TYPE_ICONS } from '../../utils/entityHelpers'
 // Icons are pulled from TYPE_ICONS so the menu stays locked to the
 // canonical library / chip glyphs - no risk of menu / library drift.
 const ENTITY_TYPES = [
-  { type: 'character', label: 'Character' },
-  { type: 'location',  label: 'Location'  },
-  { type: 'item',      label: 'Item'      },
-  { type: 'faction',   label: 'Faction'   },
-  { type: 'custom',    label: 'Custom'    },
+  { type: 'character', label: ENTITY_TYPE_PLURAL_LABELS.character },
+  { type: 'location',  label: ENTITY_TYPE_PLURAL_LABELS.location  },
+  { type: 'item',      label: ENTITY_TYPE_PLURAL_LABELS.item      },
+  { type: 'faction',   label: ENTITY_TYPE_PLURAL_LABELS.faction   },
+  { type: 'custom',    label: ENTITY_TYPE_PLURAL_LABELS.custom    },
 ]
 
 export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
@@ -81,7 +82,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
                 lineHeight: 1,
               }}
             >POV</span>
-            Add POV Start
+            添加 POV 起点
           </button>
           <div className="border-t border-zinc-700 my-1" />
         </>
@@ -97,15 +98,15 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
         onClick={pick(() => addSceneNode(flowPosition))}
       >
         <span className="text-accent-400 font-bold">+</span>
-        Add Scene
+        添加场景
       </button>
       <button
         data-help-region="add-nodes-menu:flashback"
         className={btnCls}
         onClick={pick(() => addFlashbackNode(flowPosition))}
       >
-        <span className="text-purple-400 text-[9px] font-semibold">FB</span>
-        Add Flashback Scene
+        <span className="text-purple-400 text-[9px] font-semibold">闪回</span>
+        添加闪回场景
       </button>
 
       <div className="border-t border-zinc-700 my-1" />
@@ -119,7 +120,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
           onClick={pick(() => openNewEntityModal(type, flowPosition))}
         >
           <span>{TYPE_ICONS[type]}</span>
-          Add {label}
+          添加{label}
         </button>
       ))}
 
@@ -149,7 +150,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
             lineHeight: 1,
           }}
         >{TYPE_ICONS.knowledge}</span>
-        Add Knowledge
+        添加知识
       </button>
 
       {/* Empty relationship origin node - user wires participants in afterwards */}
@@ -159,7 +160,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
         onClick={pick(() => addEmptyRelationshipOriginNode(flowPosition))}
       >
         <RelationshipIcon size={12} />
-        Add Relationship
+        添加关系
       </button>
 
       {/* Modifier node - no library tab equivalent, sits at the end of
@@ -172,7 +173,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
         onClick={pick(() => addModifierEntityNode(flowPosition))}
       >
         <span className="text-amber-400">{'✏'}</span>
-        Add Modifier Node
+        添加变更节点
       </button>
 
       <div className="border-t border-zinc-700 my-1" />
@@ -184,7 +185,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
         onClick={pick(() => addReferenceNode(flowPosition, 'note'))}
       >
         <span className="text-zinc-400">{'✎'}</span>
-        Add Reference Note
+        添加参考笔记
       </button>
       <button
         data-help-region="add-nodes-menu:reference_media"
@@ -192,7 +193,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
         onClick={pick(() => addReferenceNode(flowPosition, 'media'))}
       >
         <span className="text-zinc-400">{'▣'}</span>
-        Add Reference Media
+        添加参考媒体
       </button>
       <button
         data-help-region="add-nodes-menu:reference_concept"
@@ -200,7 +201,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
         onClick={pick(() => addReferenceNode(flowPosition, 'concept'))}
       >
         <span className="text-zinc-400">{'◇'}</span>
-        Add Concept
+        添加概念
       </button>
 
       <div className="border-t border-zinc-700 my-1" />
@@ -212,7 +213,7 @@ export default function AddNodesMenuBody({ flowPosition = null, onClose }) {
         onClick={pick(() => addGroupNode(flowPosition))}
       >
         <span className="text-zinc-400">{'⧉'}</span>
-        Add Group
+        添加分组
       </button>
     </>
   )

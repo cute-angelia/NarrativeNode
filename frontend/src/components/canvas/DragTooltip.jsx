@@ -56,7 +56,7 @@ function resolveSourceEntityId(activeDrag, projectState) {
 }
 
 function RelChipLabel({ rel, getEntity, resolveName }) {
-  if (!rel) return <RelationshipLabelChip name="this relationship" />
+  if (!rel) return <RelationshipLabelChip name="此关系" />
   if (rel.name && rel.name.trim()) {
     return <RelationshipLabelChip name={rel.name.trim()} />
   }
@@ -66,7 +66,7 @@ function RelChipLabel({ rel, getEntity, resolveName }) {
       .map((c) => c.entity_id)
   ))
   return (
-    <RelationshipLabelChip name="Relationship">
+    <RelationshipLabelChip name="关系">
       <ParticipantsFallbackLabel
         participants={joinIds.map((id) => ({ entity_id: id }))}
         getEntity={getEntity}
@@ -97,10 +97,10 @@ function buildDragMessage({
 
   const sceneBadge = () => <NodeBadge nodeId={targetNodeId} nodes={nodes} entityMap={entityMap} />
   const sourceSceneBadge = () => <NodeBadge nodeId={sourceNodeId} nodes={nodes} entityMap={entityMap} />
-  const entityBadge = (ent) => ent ? <EntityAvatarName entity={ent} /> : <span className="text-zinc-400 italic">this entity</span>
+  const entityBadge = (ent) => ent ? <EntityAvatarName entity={ent} /> : <span className="text-zinc-400 italic">此实体</span>
   const knowledgeBadge = () => sourceKnowledge
-    ? <KnowledgeLabelChip name={sourceKnowledge.name || '(unnamed)'} />
-    : <span className="text-zinc-400 italic">this Knowledge</span>
+    ? <KnowledgeLabelChip name={sourceKnowledge.name || '（未命名）'} />
+    : <span className="text-zinc-400 italic">此知识</span>
 
   // Knowledge awareness-grant source -- chip-out or origin-node-out.
   // Action-only drops resolve to either an awareness write at the
@@ -108,16 +108,16 @@ function buildDragMessage({
   if (src.payload === PAYLOAD.KNOWLEDGE_AWARENESS_GRANT) {
     if (tgt.kind === 'entity-in') {
       if (flags.isTargetModifier) {
-        return <>Grant {entityBadge(targetEntity)} awareness of {knowledgeBadge()} at this modifier</>
+        return <>在此变更节点处使 {entityBadge(targetEntity)} 知晓 {knowledgeBadge()}</>
       }
-      return <>Grant {entityBadge(targetEntity)} awareness of {knowledgeBadge()} (at origin)</>
+      return <>使 {entityBadge(targetEntity)} 知晓 {knowledgeBadge()}（在初始节点）</>
     }
     if (tgt.kind === 'chip-in') {
-      return <>Grant {entityBadge(targetEntity)} awareness of {knowledgeBadge()} at {sceneBadge()}</>
+      return <>在 {sceneBadge()} 中使 {entityBadge(targetEntity)} 知晓 {knowledgeBadge()}</>
     }
     if (tgt.kind === 'flow-in') {
       if (flags.knowledgeAlreadyChippedAtTarget) return null  // silent no-op; no tooltip
-      return <>Manual-anchor {knowledgeBadge()} at {sceneBadge()}</>
+      return <>在 {sceneBadge()} 中手动锚定 {knowledgeBadge()}</>
     }
     return null  // silent reject for other target shapes
   }
@@ -125,7 +125,7 @@ function buildDragMessage({
   // POV source -> any scene target except rel-in: branch A (POV attach or reassignment)
   if (src.payload === PAYLOAD.POV) {
     if (target.nodeType === 'sceneNode' && tgt.kind !== 'rel-in-scene') {
-      return <>Attach <PovStartGlyph /> chain to {sceneBadge()}</>
+      return <>将 <PovStartGlyph /> 链连接至 {sceneBadge()}</>
     }
     return null
   }
@@ -133,63 +133,63 @@ function buildDragMessage({
   // Broadcast source
   if (src.kind === 'broadcast') {
     if (flags.isFlashbackTarget) {
-      return <>Mark {sceneBadge()} as flashback of {sourceSceneBadge()}</>
+      return <>将 {sceneBadge()} 设为 {sourceSceneBadge()} 的闪回场景</>
     }
-    return <>Broadcast all entities from {sourceSceneBadge()} to {sceneBadge()}</>
+    return <>将 {sourceSceneBadge()} 中的所有实体广播至 {sceneBadge()}</>
   }
 
   // Narrative-flow source (chip-out / entity-out)
   if (tgt.kind === 'rel-origin-in') {
     if (src.kind === 'entity-out' && flags.isEntityOrigin) {
-      return <>Add {entityBadge(sourceEntity)} as participant (at relationship origin)</>
+      return <>将 {entityBadge(sourceEntity)} 添加为参与者（在关系初始节点）</>
     }
     return null
   }
 
   if (tgt.kind === 'rel-in-entity') {
-    return <>Add {entityBadge(sourceEntity)} as faction member</>
+    return <>将 {entityBadge(sourceEntity)} 添加为阵营成员</>
   }
 
   if (tgt.kind === 'rel-in-scene') {
-    return <>Add {entityBadge(sourceEntity)} as participant in <RelChipLabel rel={targetRel} getEntity={getEntity} /></>
+    return <>将 {entityBadge(sourceEntity)} 添加为 <RelChipLabel rel={targetRel} getEntity={getEntity} /> 的参与者</>
   }
 
   if (tgt.kind === 'entity-in') {
     if (flags.isTargetModifier) {
       if (flags.isTargetModifierBlank) {
-        return <>Turns this node into a <NodeBadge nodeId={targetNodeId} nodes={nodes} entityMap={entityMap} /> for {entityBadge(sourceEntity)}</>
+        return <>将此节点设为 {entityBadge(sourceEntity)} 的 <NodeBadge nodeId={targetNodeId} nodes={nodes} entityMap={entityMap} /></>
       }
-      return <>Wire {entityBadge(sourceEntity)} through this modifier</>
+      return <>将 {entityBadge(sourceEntity)} 连入此变更节点</>
     }
     if (src.kind === 'entity-out') {
-      return <>Create relationship between {entityBadge(sourceEntity)} and {entityBadge(targetEntity)}</>
+      return <>在 {entityBadge(sourceEntity)} 与 {entityBadge(targetEntity)} 之间创建关系</>
     }
     return null
   }
 
   if (tgt.kind === 'chip-in') {
     if (flags.isSameEntity) {
-      return <>Wire {entityBadge(sourceEntity)} into {sceneBadge()}</>
+      return <>将 {entityBadge(sourceEntity)} 连入 {sceneBadge()}</>
     }
     if (flags.isSourceEntityInTargetScene) {
-      return <>Create relationship between {entityBadge(sourceEntity)} and {entityBadge(targetEntity)} at {sceneBadge()}</>
+      return <>在 {sceneBadge()} 中创建 {entityBadge(sourceEntity)} 与 {entityBadge(targetEntity)} 的关系</>
     }
-    return <>Create relationship + add {entityBadge(sourceEntity)} to {sceneBadge()}</>
+    return <>创建关系并将 {entityBadge(sourceEntity)} 添加至 {sceneBadge()}</>
   }
 
   if (tgt.kind === 'pov-in') {
     if (flags.isSourceEntityInTargetScene) {
-      if (flags.isCharacter) return <>Attach <PovStartGlyph /> to {entityBadge(sourceEntity)}</>
+      if (flags.isCharacter) return <>将 <PovStartGlyph /> 关联至 {entityBadge(sourceEntity)}</>
       return null
     }
     if (flags.isCharacter) {
-      return <>Add {entityBadge(sourceEntity)} to {sceneBadge()} and attach <PovStartGlyph /></>
+      return <>将 {entityBadge(sourceEntity)} 添加至 {sceneBadge()} 并关联 <PovStartGlyph /></>
     }
-    return <>Add {entityBadge(sourceEntity)} to {sceneBadge()}</>
+    return <>将 {entityBadge(sourceEntity)} 添加至 {sceneBadge()}</>
   }
 
   if (tgt.kind === 'flow-in') {
-    return <>Wire {entityBadge(sourceEntity)} into {sceneBadge()}</>
+    return <>将 {entityBadge(sourceEntity)} 连入 {sceneBadge()}</>
   }
 
   return null
